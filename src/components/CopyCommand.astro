@@ -1,0 +1,100 @@
+---
+interface Props {
+  command: string;
+  label?: string;
+  prompt?: string;
+}
+
+const { command, label = 'Copy command', prompt = '$' } = Astro.props;
+---
+
+<div class="copy">
+  <span class="prompt" aria-hidden="true">{prompt}</span>
+  <code class="cmd" tabindex="0">{command}</code>
+  <button type="button" class="btn" data-copy={command} aria-label={label}>Copy</button>
+  <span class="status" role="status" aria-live="polite"></span>
+</div>
+
+<script>
+  const COPIED_MS = 1800;
+
+  for (const button of document.querySelectorAll<HTMLButtonElement>('.copy .btn')) {
+    let resetTimer: ReturnType<typeof setTimeout> | undefined;
+    button.addEventListener('click', async () => {
+      clearTimeout(resetTimer);
+      const text = button.dataset.copy ?? '';
+      const status = button.parentElement?.querySelector('.status');
+      try {
+        await navigator.clipboard.writeText(text);
+        button.textContent = 'Copied';
+        if (status) status.textContent = 'Command copied';
+      } catch {
+        const code = button.parentElement?.querySelector('.cmd');
+        if (code) window.getSelection()?.selectAllChildren(code);
+        button.textContent = 'Selected';
+        if (status) status.textContent = 'Copy failed. The command is selected, press Command C or Control C.';
+      }
+      resetTimer = setTimeout(() => {
+        button.textContent = 'Copy';
+        if (status) status.textContent = '';
+      }, COPIED_MS);
+    });
+  }
+</script>
+
+<style>
+  .copy {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-width: 0;
+    max-width: 100%;
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-family: var(--font-mono);
+    font-size: 0.95rem;
+  }
+
+  .prompt {
+    color: var(--muted);
+    user-select: none;
+  }
+
+  .cmd {
+    flex: 1;
+    min-width: 0;
+    background: none;
+    padding: 0;
+    font-size: inherit;
+    overflow-x: auto;
+    white-space: nowrap;
+  }
+
+  .btn {
+    flex: none;
+    min-height: 2.5rem;
+    min-width: 4.75rem;
+    padding: 0 0.9rem;
+    border: 1px solid var(--ink);
+    border-radius: 7px;
+    background: var(--ink);
+    color: var(--paper);
+    font: 500 0.85rem var(--font-body);
+    cursor: pointer;
+  }
+
+  .btn:hover {
+    background: var(--accent);
+    border-color: var(--accent);
+  }
+
+  .status {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+</style>

@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Header from '../components/Header.astro';
+import Hero from '../components/Hero.astro';
+import Steps from '../components/Steps.astro';
+import Features from '../components/Features.astro';
+import Privacy from '../components/Privacy.astro';
+import Pricing from '../components/Pricing.astro';
+import Footer from '../components/Footer.astro';
+import { SITE_DESCRIPTION, SITE_TITLE } from '../data/site.js';
+---
+
+<Base title={SITE_TITLE} description={SITE_DESCRIPTION}>
+  <div id="top"></div>
+  <Header />
+  <main id="main">
+    <Hero />
+    <Steps />
+    <Features />
+    <Privacy />
+    <Pricing />
+  </main>
+  <Footer />
+</Base>

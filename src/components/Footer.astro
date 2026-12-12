@@ -1,0 +1,43 @@
+---
+import { LICENSE_URL, REPO_URL } from '../data/site.js';
+
+const year = new Date().getFullYear();
+---
+
+<footer class="footer">
+  <div class="wrap row">
+    <p>© {year} Tell Once. Made to keep your context yours.</p>
+    <nav aria-label="Footer">
+      <a href={REPO_URL}>GitHub</a>
+      <a href={LICENSE_URL}>License</a>
+      <a href={`${REPO_URL}/issues`}>Report an issue</a>
+    </nav>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    border-top: 1px solid var(--line);
+    padding-block: 2rem 3rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .row {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 1rem;
+  }
+
+  nav {
+    display: flex;
+    gap: 1.25rem;
+  }
+
+  nav a {
+    text-decoration: none;
+    display: inline-block;
+    padding-block: 0.5rem;
+  }
+</style>

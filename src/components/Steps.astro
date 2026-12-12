@@ -1,0 +1,125 @@
+---
+import CopyCommand from './CopyCommand.astro';
+import { PLUGIN_COMMANDS } from '../data/site.js';
+
+const STEPS = [
+  { cmd: 'tellonce init', text: 'Creates your file and imports what you already have in CLAUDE.md, AGENTS.md and GEMINI.md.' },
+  { cmd: 'tellonce edit', text: 'Tidy it up in your own editor. It is plain markdown.' },
+  { cmd: 'tellonce check', text: 'Flags a file that is too long, dates that have passed, rules that clash, and secrets.' },
+  { cmd: 'tellonce sync', text: 'Writes it into every tool. Change one line later and run it again.' },
+];
+---
+
+<section id="how" class="section" aria-labelledby="how-title">
+  <div class="wrap">
+    <p class="eyebrow">How it works</p>
+    <h2 id="how-title" class="section-title">Up and running in about a minute.</h2>
+
+    <ol class="steps">
+      {
+        STEPS.map((step, index) => (
+          <li>
+            <span class="num" aria-hidden="true">{String(index + 1).padStart(2, '0')}</span>
+            <code>{step.cmd}</code>
+            <p>{step.text}</p>
+          </li>
+        ))
+      }
+    </ol>
+
+    <div id="start" class="plugin">
+      <div>
+        <h3>In Claude Code</h3>
+        <p>
+          The plugin includes everything, so you do not need npm. When you mention something lasting, Claude asks{' '}
+          <em>Save to your context?</em> and saves only on yes.
+        </p>
+      </div>
+      <div class="cmds">
+        {PLUGIN_COMMANDS.map((cmd) => <CopyCommand command={cmd} prompt=">" label={`Copy: ${cmd}`} />)}
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .steps {
+    list-style: none;
+    padding: 0;
+    margin: 3rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 2rem;
+  }
+
+  .steps li {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .num {
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    color: var(--accent);
+  }
+
+  .steps code {
+    justify-self: start;
+  }
+
+  .steps p {
+    color: var(--muted);
+    font-size: 0.97rem;
+  }
+
+  .plugin {
+    margin-top: 4rem;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem;
+    align-items: center;
+    padding: 2rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--paper-raised);
+  }
+
+  .plugin h3 {
+    font-size: 1.6rem;
+    margin-bottom: 0.6rem;
+  }
+
+  .plugin p {
+    color: var(--muted);
+  }
+
+  .cmds {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+    min-width: 0;
+  }
+
+  .cmds :global(.copy) {
+    font-size: 0.82rem;
+  }
+
+  @media (max-width: 56rem) {
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    .plugin {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 1.5rem;
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .steps {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

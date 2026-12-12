@@ -1,0 +1,78 @@
+---
+const FEATURES = [
+  {
+    title: 'Asks before saving',
+    text: 'In Claude Code, when you say something lasting, Claude asks Save to your context? Yes, No or Edit. Nothing is written without a yes.',
+  },
+  {
+    title: 'Health check',
+    text: 'Warns when the file is too long for AI tools to follow, when two rules contradict, and when a password, key or phone number is about to reach an AI.',
+  },
+  {
+    title: 'Private sections',
+    text: 'Add (private) to any heading and that part stays on your laptop. Your AI tools never see it.',
+  },
+  {
+    title: 'Off the record',
+    text: 'Mark a session private and nothing from it is saved.',
+  },
+  {
+    title: 'Undo anything',
+    text: 'Every change is backed up. Undo one change, or take Tell Once out completely and get your original files back.',
+  },
+  {
+    title: 'Plays nicely',
+    text: 'Tell Once only edits its own marked block. Anything else you wrote in those files stays exactly as it was.',
+  },
+];
+---
+
+<section class="section" aria-labelledby="features-title">
+  <div class="wrap">
+    <p class="eyebrow">What you get</p>
+    <h2 id="features-title" class="section-title">Small tool. Careful by default.</h2>
+    <dl class="grid">
+      {
+        FEATURES.map((feature) => (
+          <div>
+            <dt>{feature.title}</dt>
+            <dd>{feature.text}</dd>
+          </div>
+        ))
+      }
+    </dl>
+  </div>
+</section>
+
+<style>
+  .grid {
+    margin: 3rem 0 0;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem 2rem;
+  }
+
+  dt {
+    font-family: var(--font-display);
+    font-size: 1.35rem;
+    margin-bottom: 0.4rem;
+  }
+
+  dd {
+    margin: 0;
+    color: var(--muted);
+    font-size: 0.97rem;
+  }
+
+  @media (max-width: 56rem) {
+    .grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+  }
+
+  @media (max-width: 34rem) {
+    .grid {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

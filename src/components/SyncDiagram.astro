@@ -1,0 +1,210 @@
+---
+const TOOLS = [
+  { name: 'Claude Code', file: '~/.claude/CLAUDE.md' },
+  { name: 'Codex', file: '~/.codex/AGENTS.md' },
+  { name: 'Gemini CLI', file: '~/.gemini/GEMINI.md' },
+  { name: 'Cursor', file: '.cursor/rules/tellonce.mdc' },
+];
+const NEW_RULE = '- No dashes in my writing';
+---
+
+<figure class="diagram" aria-labelledby="diagram-caption">
+  <div class="source">
+    <p class="path">~/.tellonce/context.md</p>
+    <pre><code><span class="h"># About me</span>
+- Product designer, 5 years
+
+<span class="h"># My rules</span>
+- British spelling
+<mark>{NEW_RULE}</mark>
+
+<span class="h"># Job search (private)</span>
+<span class="private">- Never synced</span></code></pre>
+  </div>
+
+  <div class="arrow" aria-hidden="true">
+    <span>sync</span>
+  </div>
+
+  <ul class="targets">
+    {
+      TOOLS.map((tool, index) => (
+        <li style={`--i: ${index}`}>
+          <p class="path">
+            <strong>{tool.name}</strong>
+            <span>{tool.file}</span>
+          </p>
+          <pre><code><span class="marker">&lt;!-- tellonce:start --&gt;</span>
+<span class="h"># My rules</span>
+- British spelling
+<mark class="arrive">{NEW_RULE}</mark>
+<span class="marker">&lt;!-- tellonce:end --&gt;</span></code></pre>
+        </li>
+      ))
+    }
+  </ul>
+
+  <figcaption id="diagram-caption">
+    Add a rule once. It appears in every tool. The private section never leaves your file.
+  </figcaption>
+</figure>
+
+<style>
+  .diagram {
+    margin: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto minmax(0, 1.25fr);
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .source,
+  .targets li {
+    background: var(--paper-raised);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    padding: 0.9rem 1rem 1rem;
+  }
+
+  .source {
+    box-shadow: 0 1px 0 var(--line), 0 18px 40px -24px rgb(0 0 0 / 0.25);
+  }
+
+  .path {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    gap: 0.25rem 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+    padding-bottom: 0.5rem;
+    border-bottom: 1px dashed var(--line);
+  }
+
+  .path strong {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  pre {
+    margin: 0;
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  code {
+    background: none;
+    padding: 0;
+    font-size: inherit;
+  }
+
+  .h {
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  .private {
+    color: var(--muted);
+    text-decoration: line-through;
+  }
+
+  .marker {
+    color: var(--muted);
+    font-size: 0.68rem;
+  }
+
+  mark {
+    background: var(--accent-soft);
+    color: var(--ink);
+    border-radius: 3px;
+    padding: 0 0.2em;
+    margin-inline: -0.2em;
+  }
+
+  .arrow {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+    display: grid;
+    place-items: center;
+  }
+
+  .arrow span {
+    padding: 0.3rem 0.6rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    background: var(--paper);
+  }
+
+  .arrow::before,
+  .arrow::after {
+    content: '';
+    width: 1px;
+    height: 2.5rem;
+    background: var(--line);
+  }
+
+  .targets {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+  }
+
+  .targets pre {
+    font-size: 0.74rem;
+  }
+
+  .arrive {
+    animation: arrive 0.6s cubic-bezier(0.2, 0.7, 0.2, 1) both;
+    animation-delay: calc(0.9s + var(--i) * 0.12s);
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      background: transparent;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  figcaption {
+    grid-column: 1 / -1;
+    font-size: 0.9rem;
+    color: var(--muted);
+    text-align: center;
+    margin-top: 0.5rem;
+  }
+
+  @media (max-width: 56rem) {
+    .diagram {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .arrow {
+      grid-auto-flow: column;
+      gap: 0.75rem;
+    }
+
+    .arrow::before,
+    .arrow::after {
+      width: 2.5rem;
+      height: 1px;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .targets {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

@@ -1,0 +1,58 @@
+---
+import CopyCommand from './CopyCommand.astro';
+import SyncDiagram from './SyncDiagram.astro';
+import { INSTALL_COMMAND } from '../data/site.js';
+---
+
+<section class="hero wrap" aria-labelledby="hero-title">
+  <div class="intro">
+    <p class="eyebrow">Free for personal use · Local only</p>
+    <h1 id="hero-title">Tell your AI once.<br />Every tool remembers.</h1>
+    <p class="lede">
+      You tell Claude Code how you write. Then Codex. Then Cursor. Then something changes and you fix it in
+      four places. Tell Once keeps it in one plain markdown file on your laptop and writes it into each tool.
+    </p>
+    <div id="install" class="actions">
+      <CopyCommand command={INSTALL_COMMAND} label="Copy install command" />
+      <p class="note">Needs Node.js 18 or newer. macOS, Linux and Windows. Using Claude Code? <a href="#start">Install the plugin</a>.</p>
+    </div>
+  </div>
+  <SyncDiagram />
+</section>
+
+<style>
+  .hero {
+    padding-block: clamp(2.5rem, 7vw, 5rem) var(--space-section);
+    display: grid;
+    gap: clamp(3rem, 6vw, 4.5rem);
+  }
+
+  .intro {
+    max-width: 54rem;
+  }
+
+  .intro .lede {
+    max-width: 44rem;
+  }
+
+  h1 {
+    font-size: clamp(2.6rem, 7vw, 4.6rem);
+  }
+
+  .lede {
+    font-size: 1.15rem;
+    margin-top: 1.5rem;
+  }
+
+  .actions {
+    margin-top: 2rem;
+    display: grid;
+    gap: 0.75rem;
+    max-width: 30rem;
+  }
+
+  .note {
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+</style>
