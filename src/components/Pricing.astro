@@ -1,74 +1,97 @@
 ---
-import { REPO_URL } from '../data/site.js';
+import { WAITLIST_URL } from '../data/site.js';
 
 const PLANS = [
   {
-    name: 'Personal',
-    price: 'Free',
-    note: 'Forever',
-    text: 'The full command-line tool and Claude Code plugin, for one person.',
-    points: ['Sync to Claude Code, Codex, Gemini CLI and Cursor', 'Health check, private sections, undo', 'Local only'],
-    available: true,
+    name: 'Free trial',
+    price: '$0',
+    per: '30 days',
+    text: 'Everything included. No card needed. Then pick a plan.',
+    tag: '',
+    featured: false,
   },
   {
-    name: 'Mac app',
-    price: 'One-time',
-    note: 'Coming soon',
-    text: 'Edit your context in a simple window. No terminal needed.',
-    points: ['Everything in Personal', 'For people who do not use a terminal'],
-    available: false,
+    name: 'Monthly',
+    price: '$5',
+    per: '/month',
+    text: 'Cancel any time.',
+    tag: '',
+    featured: false,
   },
   {
-    name: 'Sync',
-    price: 'Yearly',
-    note: 'Coming soon',
-    text: 'Keep the same context on your laptop and your desktop.',
-    points: ['End-to-end encrypted', 'Strictly optional'],
-    available: false,
+    name: 'Yearly',
+    price: '$39',
+    per: '/year',
+    text: 'Save 35% compared with paying monthly.',
+    tag: 'Best value',
+    featured: true,
   },
   {
-    name: 'Teams',
-    price: 'Per person',
-    note: 'Coming soon',
-    text: 'One shared context for the whole team, in every tool.',
-    points: ['Rules members cannot edit', 'Add and remove people', 'History of every change'],
-    available: false,
+    name: 'Lifetime',
+    price: '$59',
+    per: 'once',
+    text: 'Founding members only. Pay once, keep it for good.',
+    tag: 'First 200',
+    featured: false,
   },
+];
+
+const INCLUDED = [
+  'Terminal tool and Claude Code plugin',
+  'Mac app: no terminal, no setup',
+  'Claude Code, Codex, Gemini CLI, Cursor, Antigravity, VS Code Copilot',
+  'Short version for ChatGPT and Claude.ai',
+  'Profiles for work, personal and clients',
+  'Health check, private sections, undo',
+  'Local only. No account, no tracking',
 ];
 ---
 
 <section id="pricing" class="section" aria-labelledby="pricing-title">
   <div class="wrap">
     <p class="eyebrow">Pricing</p>
-    <h2 id="pricing-title" class="section-title">Free for you. Paid when you share it.</h2>
-    <p class="lede">Personal use is free, with every feature. Paid plans are for sharing context and for a Mac app.</p>
+    <h2 id="pricing-title" class="section-title">Try it free for 30 days. Then pick a plan.</h2>
+    <p class="lede">Every plan includes everything. The only difference is how you pay.</p>
 
     <ul class="plans">
       {
         PLANS.map((plan) => (
-          <li class:list={['plan', { current: plan.available }]}>
+          <li class:list={['plan', { featured: plan.featured }]}>
             <div class="top">
               <h3>{plan.name}</h3>
-              <span class:list={['badge', { soon: !plan.available }]}>{plan.note}</span>
+              {plan.tag && <span class="badge">{plan.tag}</span>}
             </div>
-            <p class="price">{plan.price}</p>
+            <p class="price">
+              {plan.price}
+              <span class="per">{plan.per}</span>
+            </p>
             <p class="text">{plan.text}</p>
-            <ul class="points">
-              {plan.points.map((point) => (
-                <li>{point}</li>
-              ))}
-            </ul>
-            {plan.available && (
-              <a class="cta" href="#install">
-                Install free
-              </a>
-            )}
           </li>
         ))
       }
     </ul>
 
-    <p class="follow">Want to know when the paid plans arrive? <a href={`${REPO_URL}/releases`}>Watch releases on GitHub</a>.</p>
+    <div class="included">
+      <h3>Every plan includes</h3>
+      <ul>
+        {INCLUDED.map((item) => <li>{item}</li>)}
+      </ul>
+    </div>
+
+    <div class="action">
+      {
+        WAITLIST_URL ? (
+          <a class="cta" href={WAITLIST_URL}>
+            Join the waitlist
+          </a>
+        ) : (
+          <p class="cta pending" aria-disabled="true">
+            Launching soon. Waitlist opens shortly.
+          </p>
+        )
+      }
+      <p class="follow">Developers, students and contributors can ask for a discount code.</p>
+    </div>
   </div>
 </section>
 
@@ -85,14 +108,14 @@ const PLANS = [
   .plan {
     display: flex;
     flex-direction: column;
-    gap: 0.75rem;
+    gap: 0.6rem;
     padding: 1.5rem;
     border: 1px solid var(--line);
     border-radius: var(--radius);
   }
 
-  .plan.current {
-    border-color: var(--ink);
+  .plan.featured {
+    border-color: var(--accent);
     background: var(--paper-raised);
   }
 
@@ -101,10 +124,11 @@ const PLANS = [
     justify-content: space-between;
     align-items: baseline;
     gap: 0.5rem;
+    min-height: 1.75rem;
   }
 
   h3 {
-    font-size: 1.4rem;
+    font-size: 1.35rem;
   }
 
   .badge {
@@ -117,53 +141,76 @@ const PLANS = [
     white-space: nowrap;
   }
 
-  .badge.soon {
-    background: var(--code-bg);
-    color: var(--muted);
-  }
-
   .price {
     font-family: var(--font-display);
-    font-size: 2rem;
+    font-size: 2.4rem;
     line-height: 1;
+  }
+
+  .per {
+    font-family: var(--font-body);
+    font-size: 0.95rem;
+    color: var(--muted);
+    margin-left: 0.3rem;
   }
 
   .text {
     color: var(--muted);
+    font-size: 0.93rem;
+  }
+
+  .included {
+    margin-top: 2rem;
+    padding: 1.5rem;
+    border: 1px dashed var(--line);
+    border-radius: var(--radius);
+  }
+
+  .included h3 {
+    font-size: 1.15rem;
+    margin-bottom: 1rem;
+  }
+
+  .included ul {
+    list-style: none;
+    margin: 0;
+    padding: 0;
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.5rem 2rem;
     font-size: 0.95rem;
   }
 
-  .points {
-    list-style: none;
-    margin: 0.25rem 0 0;
-    padding: 0.75rem 0 0;
-    border-top: 1px dashed var(--line);
-    display: grid;
-    gap: 0.4rem;
-    font-size: 0.9rem;
-  }
-
-  .points li {
+  .included li {
     padding-left: 1.1rem;
     position: relative;
   }
 
-  .points li::before {
+  .included li::before {
     content: '';
     position: absolute;
     left: 0;
-    top: 0.6em;
+    top: 0.65em;
     width: 0.45rem;
     height: 1px;
     background: var(--accent);
   }
 
+  .action {
+    margin-top: 2rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
+  }
+
   .cta {
-    margin-top: auto;
+    margin: 0;
     display: inline-flex;
     justify-content: center;
     align-items: center;
     min-height: 2.75rem;
+    padding: 0 1.4rem;
     border-radius: 7px;
     background: var(--ink);
     color: var(--paper);
@@ -176,8 +223,12 @@ const PLANS = [
     color: var(--paper);
   }
 
+  .cta.pending {
+    background: var(--code-bg);
+    color: var(--muted);
+  }
+
   .follow {
-    margin-top: 2rem;
     color: var(--muted);
     font-size: 0.95rem;
   }
@@ -188,8 +239,9 @@ const PLANS = [
     }
   }
 
-  @media (max-width: 34rem) {
-    .plans {
+  @media (max-width: 40rem) {
+    .plans,
+    .included ul {
       grid-template-columns: minmax(0, 1fr);
     }
   }

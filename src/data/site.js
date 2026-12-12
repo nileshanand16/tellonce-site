@@ -5,6 +5,8 @@ export const SITE_DESCRIPTION =
 export const REPO_URL = 'https://github.com/nileshanand16/tellonce';
 export const LICENSE_URL = `${REPO_URL}/blob/main/LICENSE`;
 export const INSTALL_COMMAND = 'npm install -g tellonce';
+// Paste the Tally (or other) waitlist form link here. While empty, the site shows "Waitlist opens soon".
+export const WAITLIST_URL = '';
 export const PLUGIN_COMMANDS = [
   '/plugin marketplace add nileshanand16/tellonce',
   '/plugin install tellonce@tellonce',
