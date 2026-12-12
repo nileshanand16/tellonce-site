@@ -1,0 +1,64 @@
+---
+import { REPO_URL } from '../data/site.js';
+---
+
+<header class="header wrap">
+  <a class="mark" href="#top" aria-label="Tell Once, back to top">
+    <span class="dot" aria-hidden="true"></span>Tell Once
+  </a>
+  <nav aria-label="Main">
+    <a href="#how">How it works</a>
+    <a href="#privacy">Privacy</a>
+    <a href="#pricing">Pricing</a>
+    <a href={REPO_URL}>GitHub</a>
+  </nav>
+</header>
+
+<style>
+  .header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding-block: 1.25rem;
+  }
+
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.55rem;
+    font-family: var(--font-display);
+    font-size: 1.3rem;
+    font-weight: 600;
+    text-decoration: none;
+  }
+
+  .dot {
+    width: 0.6rem;
+    height: 0.6rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  nav {
+    display: flex;
+    gap: 1.5rem;
+    font-size: 0.95rem;
+  }
+
+  nav a {
+    text-decoration: none;
+    color: var(--muted);
+    padding-block: 0.5rem;
+  }
+
+  nav a:hover {
+    color: var(--ink);
+  }
+
+  @media (max-width: 40rem) {
+    nav a:not(:last-child) {
+      display: none;
+    }
+  }
+</style>
