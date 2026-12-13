@@ -1,125 +1,264 @@
 ---
-// Why not a symlink: the first objection a developer has, answered row by row.
-// Every Tell Once tick is in the terminal tool today. The Cursor row is the Solo plan.
-import { SOLO, TERMINAL } from '../data/site.js';
+// Compare: Tell Once against free sync scripts (Ruler, rulesync) and the memory built into each AI app.
+// Competitor cells were checked against the Ruler and rulesync READMEs and docs on STATUS_CHECKED.
+// Ruler and rulesync both have a global mode, and Ruler can revert from backups. Keep every cell true.
+import { STATUS_CHECKED, TERMINAL } from '../data/site.js';
 
-type Cell = boolean | string;
-const rows: { what: string; link: Cell; once: Cell }[] = [
-  { what: 'Same rules in Claude Code, Codex and Gemini CLI', link: true, once: true },
-  { what: 'Keeps your own notes in each tool file', link: false, once: true },
-  { what: 'Redacts passwords, keys and phone numbers it recognises', link: false, once: true },
-  { what: 'Private notes that never reach the AI', link: false, once: true },
-  { what: 'Warns about clashing rules and dates that have passed', link: false, once: true },
-  { what: 'Backs up every file before it changes it', link: false, once: true },
-  { what: 'Claude offers to save new rules as you work', link: false, once: 'With the plugin' },
-  { what: 'Writes Cursor rules in their own format', link: false, once: `${SOLO.name} plan` },
-  { what: 'Price', link: 'Free', once: `From $${TERMINAL.monthly} a month` },
+type Mark = 'yes' | 'partly' | 'no' | 'soon';
+const LABEL: Record<Mark, string> = { yes: 'Yes', partly: 'Partly', no: 'No', soon: 'Not yet' };
+
+const cols = [
+  { name: 'Free sync scripts', sub: 'such as Ruler, rulesync' },
+  { name: 'Built-in AI memory', sub: 'inside each app' },
 ];
+
+const rows: { what: string; note?: string; marks: [Mark, Mark, Mark]; texts?: [string?, string?, string?] }[] = [
+  {
+    what: 'One file about you, used by every tool',
+    note: 'Free scripts do this with their global mode. Built-in memory stays separate in each app.',
+    marks: ['yes', 'yes', 'no'],
+  },
+  {
+    what: 'Works without a terminal',
+    note: 'Tell Once is a terminal tool today. A Mac app is planned.',
+    marks: ['soon', 'no', 'yes'],
+  },
+  { what: 'Hides keys and passwords it recognises before an AI sees them', marks: ['yes', 'no', 'no'] },
+  { what: 'Private notes that are never shared', marks: ['yes', 'no', 'no'] },
+  { what: 'You can read every word the AI is told', marks: ['yes', 'yes', 'partly'] },
+  {
+    what: 'Undo changes, get your original files back',
+    note: 'Tell Once keeps the last 20 changes per file. Ruler can revert. rulesync cannot.',
+    marks: ['yes', 'partly', 'partly'],
+  },
+  { what: 'Health check for clashing or out of date rules', marks: ['yes', 'no', 'no'] },
+];
+
+const prices = [`From $${TERMINAL.monthly} a month`, 'Free', 'Included with each app'];
 ---
 
 <section class="section" id="why" aria-labelledby="why-title">
-  <div class="wrap grid">
+  <div class="wrap">
     <div class="head" data-reveal>
-      <p class="kicker">Why not a symlink?</p>
-      <h2 class="title" id="why-title">A symlink copies the file. That is all it does.</h2>
-      <p class="lead">If one identical file is all you need, a symlink is free and works. Tell Once is for the rest.</p>
+      <p class="kicker">Compare</p>
+      <h2 class="title" id="why-title">What you get that free tools do not.</h2>
+      <p class="lead">
+        A symlink copies one file and does nothing else. Free sync scripts are good at copying rules. Tell Once also
+        protects what is in them.
+      </p>
     </div>
 
-    <div class="table card" role="table" aria-label="Symlink compared with Tell Once" data-reveal>
-      <div class="tr th" role="row">
-        <span role="columnheader"><span class="sr">Feature</span></span>
-        <span role="columnheader">Symlink</span>
-        <span role="columnheader">Tell Once</span>
-      </div>
-      {
-        rows.map((r) => (
-          <div class="tr" role="row">
-            <span class="what" role="rowheader">
-              {r.what}
-            </span>
-            {[r.link, r.once].map((c) => (
-              <span role="cell" class="cell">
-                {c === true ? (
-                  <span class="yes">
-                    ✓<span class="sr"> Yes</span>
-                  </span>
-                ) : c === false ? (
-                  <span class="no">
-                    ✕<span class="sr"> No</span>
-                  </span>
-                ) : (
-                  <span class="txt">{c}</span>
-                )}
-              </span>
-            ))}
-          </div>
-        ))
-      }
+    <div class="scroll" data-reveal>
+      <table class="cmp">
+        <thead>
+          <tr>
+            <th scope="col"><span class="sr">Feature</span></th>
+            <th scope="col" class="us">
+              <span class="us-name"><span class="dot" aria-hidden="true"></span>Tell Once</span>
+            </th>
+            {
+              cols.map((c) => (
+                <th scope="col">
+                  <span class="c-name">{c.name}</span>
+                  <span class="c-sub">{c.sub}</span>
+                </th>
+              ))
+            }
+          </tr>
+        </thead>
+        <tbody>
+          {
+            rows.map((r) => (
+              <tr>
+                <th scope="row">
+                  <span class="what">{r.what}</span>
+                  {r.note && <span class="note">{r.note}</span>}
+                </th>
+                {r.marks.map((m, i) => (
+                  <td class={i === 0 ? 'us' : ''}>
+                    <span class={`mark mark-${m} ${i === 0 ? 'mine' : ''}`}>
+                      <span class="ic" aria-hidden="true">
+                        {m === 'yes' && (
+                          <svg viewBox="0 0 16 16" width="10" height="10">
+                            <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+                          </svg>
+                        )}
+                      </span>
+                      <span class="lbl">{LABEL[m]}</span>
+                    </span>
+                  </td>
+                ))}
+              </tr>
+            ))
+          }
+          <tr class="price">
+            <th scope="row"><span class="what">Price</span></th>
+            {prices.map((p, i) => <td class={i === 0 ? 'us strong' : ''}>{p}</td>)}
+          </tr>
+        </tbody>
+      </table>
     </div>
+    <p class="src" data-reveal>Free tools checked against their own docs on {STATUS_CHECKED}.</p>
   </div>
 </section>
 
 <style>
-  .grid {
-    display: grid;
-    grid-template-columns: 1fr 1.4fr;
-    align-items: start;
-    gap: 3rem;
-  }
-
   .head {
-    position: sticky;
-    top: calc(var(--nav) + 2rem);
+    max-width: 48rem;
   }
 
-  .table {
-    overflow: hidden;
+  .scroll {
+    margin-top: 3rem;
+    overflow-x: auto;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-xl);
+    background: var(--surface);
   }
 
-  .tr {
-    display: grid;
-    grid-template-columns: 1fr 6rem 8.5rem;
-    align-items: center;
-    gap: 1rem;
-    padding: 0.875rem 1.25rem;
+  .cmp {
+    width: 100%;
+    min-width: 40rem;
+    border-collapse: collapse;
+  }
+
+  th,
+  td {
+    padding: 1.125rem 1.5rem;
     border-top: 1px solid var(--hairline);
+    text-align: left;
+    vertical-align: top;
   }
 
-  .tr:first-child {
+  thead th {
     border-top: 0;
+    vertical-align: bottom;
+    padding-block: 1.5rem 1.25rem;
   }
 
-  .th {
-    background: var(--surface-2);
-    color: var(--mute);
-    font-size: 0.8125rem;
-    font-weight: 500;
+  thead th:first-child,
+  tbody th {
+    width: 40%;
   }
 
-  .th span:last-child {
+  /* The Tell Once column: a faint red wash, the same red as the logo dot. */
+  .us {
+    background: rgb(255 87 87 / 0.05);
+  }
+
+  .us-name,
+  .c-name {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
     color: var(--ink);
+    font-size: 1rem;
+    font-weight: 600;
+  }
+
+  .dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--stripe-start);
+  }
+
+  .c-sub {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--ash);
+    font-size: 0.8125rem;
+    font-weight: 400;
   }
 
   .what {
+    display: block;
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .note {
+    display: block;
+    margin-top: 0.375rem;
+    color: var(--mute);
+    font-size: 0.8125rem;
+    font-weight: 400;
+  }
+
+  .mark {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 0.9375rem;
+  }
+
+  .ic {
+    display: grid;
+    place-items: center;
+    width: 1.125rem;
+    height: 1.125rem;
+    border-radius: 50%;
+    flex: none;
+  }
+
+  .mark-yes .ic {
+    background: var(--ink);
+    color: var(--canvas);
+  }
+
+  .mark-yes.mine .ic {
+    background: var(--stripe-start);
+    color: #fff;
+  }
+
+  .mark-yes .lbl,
+  .mark-partly .lbl {
+    color: var(--body);
+  }
+
+  .mark-partly .ic {
+    border: 1.5px solid var(--mute);
+    background: linear-gradient(90deg, var(--mute) 50%, transparent 50%);
+  }
+
+  .mark-no .ic,
+  .mark-soon .ic {
+    border: 1.5px solid var(--hairline-strong);
+  }
+
+  .mark-no .lbl {
+    color: var(--ash);
+  }
+
+  .mark-soon .ic {
+    border-style: dashed;
+    border-color: var(--yellow);
+  }
+
+  .mark-soon .lbl {
+    color: var(--yellow);
+  }
+
+  .price th,
+  .price td {
+    background: var(--surface-2);
     color: var(--body);
     font-size: 0.9375rem;
   }
 
-  .cell {
-    font-size: 0.875rem;
+  .price td.us {
+    background: rgb(255 87 87 / 0.07);
   }
 
-  .yes {
-    color: var(--green);
+  .strong {
+    color: var(--ink) !important;
     font-weight: 600;
   }
 
-  .no {
+  .src {
+    margin-top: 0.875rem;
     color: var(--ash);
-  }
-
-  .txt {
-    color: var(--body);
+    font-size: 0.75rem;
   }
 
   .sr {
@@ -131,26 +270,10 @@ const rows: { what: string; link: Cell; once: Cell }[] = [
     white-space: nowrap;
   }
 
-  @media (max-width: 64rem) {
-    .grid {
-      grid-template-columns: 1fr;
-      gap: 2rem;
-    }
-
-    .head {
-      position: static;
-    }
-  }
-
-  @media (max-width: 30rem) {
-    .tr {
-      grid-template-columns: 1fr 3.5rem 5.5rem;
-      gap: 0.5rem;
-      padding: 0.75rem 1rem;
-    }
-
-    .what {
-      font-size: 0.875rem;
+  @media (max-width: 40rem) {
+    th,
+    td {
+      padding: 0.875rem 1rem;
     }
   }
 </style>
