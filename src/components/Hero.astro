@@ -63,7 +63,7 @@ const PROMISES = [`${TRIAL_DAYS} days free, no card`, 'Your file never leaves yo
           <form class="add" data-add>
             <label class="sr" for="board-rule">Add a rule to your context file</label>
             <span class="dash" aria-hidden="true">-</span>
-            <input id="board-rule" type="text" maxlength="44" autocomplete="off" spellcheck="false" placeholder="Type a rule and press Return" />
+            <input id="board-rule" type="text" maxlength="90" autocomplete="off" spellcheck="false" placeholder="Type a rule and press Return" />
             <kbd aria-hidden="true">↵</kbd>
           </form>
         </div>
@@ -107,8 +107,14 @@ const PROMISES = [`${TRIAL_DAYS} days free, no card`, 'Your file never leaves yo
   const MAX_TOOL_LINES = 2;
   const SWING_MAX_DEG = 4;
   const SWING_FACTOR = 3.5;
-  // Same idea as the real tool: anything that looks like a key or token is hidden before a tool sees it.
-  const SECRET = /\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{6,}\b|\b(?:ghp|gho|xox[abp])[-_][A-Za-z0-9-]{8,}\b|\b[A-Za-z0-9]{32,}\b/g;
+  // A small copy of the real tool's patterns (src/secrets.js): labelled values ("password: x",
+  // "my password is x", "api key = x") and well-known key formats are hidden before a tool sees them.
+  const LABELLED =
+    /\b(password|passwd|pwd|passcode|passphrase|pin|otp|secret|api[ _-]?key|access[ _-]?key|token|credentials?)\b(\s*(?:\bis\b\s*:?|=>|->|:|=)\s*|\s+(?=\S*[\d@#$%^&*!]))(\S+)/gi;
+  const KEY_FORMATS =
+    /\bsk-ant-[\w-]{12,}|\bsk-(?:proj-|svcacct-)?[\w-]{20,}|\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{6,}|\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{12,}|\bgithub_pat_\w{12,}|\bglpat-[\w-]{12,}|\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bxox[abprs]-[A-Za-z0-9-]{8,}|\bAIza[\w-]{20,}|\bhf_[A-Za-z0-9]{20,}|\bnpm_[A-Za-z0-9]{20,}|\beyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]{10,}|\b[A-Za-z0-9]{32,}\b/g;
+  const hideSecrets = (text: string) =>
+    text.replace(LABELLED, (_match, label: string, sep: string) => `${label}${sep}[hidden]`).replace(KEY_FORMATS, '[hidden]');
 
   const board = document.querySelector<HTMLElement>('[data-board]');
   const wires = board?.querySelector<SVGSVGElement>('[data-wires]');
@@ -266,12 +272,18 @@ const PROMISES = [`${TRIAL_DAYS} days free, no card`, 'Your file never leaves yo
     document.dispatchEvent(new CustomEvent('tellonce:sync', { detail: { syncing } }));
   }
 
+  const queue: string[] = [];
+
   async function addRule(raw: string) {
     const text = raw.trim();
-    if (!text || !rules || busy) return;
+    if (!text || !rules) return;
+    if (busy) {
+      queue.push(text);
+      return;
+    }
     busy = true;
     announce(true);
-    const safe = text.replace(SECRET, '[hidden]');
+    const safe = hideSecrets(text);
     const hidSecret = safe !== text;
     rules.append(span('rule new', `- ${text}\n`));
     while (rules.children.length > MAX_RULES) rules.firstElementChild?.remove();
@@ -290,6 +302,8 @@ const PROMISES = [`${TRIAL_DAYS} days free, no card`, 'Your file never leaves yo
     );
     announce(false);
     busy = false;
+    const next = queue.shift();
+    if (next) addRule(next);
   }
 
   form?.addEventListener('submit', (event) => {
