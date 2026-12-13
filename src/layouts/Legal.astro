@@ -1,0 +1,111 @@
+---
+// Shared frame for the privacy policy and terms: same header and footer as the home page, one readable column.
+import Base from './Base.astro';
+import Header from '../components/Header.astro';
+import Footer from '../components/Footer.astro';
+import { LEGAL } from '../data/site.js';
+
+interface Props {
+  title: string;
+  heading: string;
+  summary: string;
+}
+
+const { title, heading, summary } = Astro.props;
+---
+
+<Base title={`${title} · Tell Once`} description={summary}>
+  <div id="top"></div>
+  <Header />
+  <main id="main" class="legal-page">
+    <article class="wrap doc">
+      <header class="doc-head">
+        <p class="eyebrow">{title}</p>
+        <h1>{heading}</h1>
+        <p class="summary">{summary}</p>
+        <p class="updated">Last updated {LEGAL.updated}</p>
+      </header>
+      <div class="prose">
+        <slot />
+      </div>
+    </article>
+  </main>
+  <Footer />
+</Base>
+
+<style>
+  .legal-page {
+    padding-block: clamp(3rem, 8vw, 6rem) 1rem;
+  }
+
+  .doc {
+    max-width: 44rem;
+  }
+
+  .doc-head {
+    display: grid;
+    gap: 0.9rem;
+    padding-bottom: 2rem;
+    border-bottom: 1px solid var(--line);
+  }
+
+  h1 {
+    font-size: clamp(2.6rem, 6vw, 3.8rem);
+  }
+
+  .summary {
+    font-size: 1.15rem;
+    color: var(--ink-2);
+  }
+
+  .updated {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .prose {
+    padding-top: 1rem;
+    color: var(--ink-2);
+    line-height: 1.7;
+  }
+
+  .prose :global(h2) {
+    margin: 2.5rem 0 0.75rem;
+    font-size: 1.6rem;
+    color: var(--ink);
+  }
+
+  .prose :global(p + p),
+  .prose :global(ul),
+  .prose :global(p + ul),
+  .prose :global(ul + p) {
+    margin-top: 0.8rem;
+  }
+
+  .prose :global(ul) {
+    padding-left: 1.2rem;
+  }
+
+  .prose :global(li + li) {
+    margin-top: 0.35rem;
+  }
+
+  .prose :global(strong) {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .prose :global(a) {
+    color: var(--signal-ink);
+    text-decoration: underline;
+    text-underline-offset: 3px;
+  }
+
+  .prose :global(.callout) {
+    margin-top: 1.5rem;
+    padding: 1.1rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--win);
+  }
+</style>

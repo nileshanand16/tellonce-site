@@ -18,8 +18,10 @@ Needs Node.js 22.23.4 or newer.
 ## Where things are
 
 - `src/pages/index.astro`: the page, made of the sections below
-- `src/components/`: one file per section (Hero, Steps, Features, Privacy, Pricing, Footer)
-- `src/data/site.js`: links and the install command, in one place
+- `src/components/`: one file per section (Hero, Steps, Features, Touches, Never, Compare, Onboarding, Pricing, Footer)
+- `src/data/site.js`: links, prices and the install command, in one place
+- `src/pages/privacy.astro`, `src/pages/terms.astro`: legal pages, using `src/layouts/Legal.astro`
+- `src/scripts/`: small client scripts for motion
 - `src/styles/global.css`: colours, fonts and spacing. Light and dark mode follow the visitor's system.
 
 ## Publishing
