@@ -1,6 +1,6 @@
 ---
-// Exactly which files Tell Once writes, and what one of them looks like before and after a sync.
-// The "after" text is the real result of `tellonce sync` on a file that was not imported.
+// Exactly which files Tell Once writes, and how to undo or preview it.
+// The live demo (Try.astro) shows what a synced file looks like.
 import { TOOLS, TOOLS_PLANNED } from '../data/site.js';
 ---
 
@@ -32,30 +32,6 @@ import { TOOLS, TOOLS_PLANNED } from '../data/site.js';
     <p class="planned" data-reveal>
       Not built yet: {TOOLS_PLANNED.join(', ')}. They are planned for Solo and are not on this list until they work.
     </p>
-
-    <div class="diff" data-reveal>
-      <figure class="pane card">
-        <figcaption><span class="mono">~/.claude/CLAUDE.md</span><span class="badge">Before</span></figcaption>
-        <pre><span class="mine"># My notes
-
-Run tests with make test.</span></pre>
-      </figure>
-      <figure class="pane card">
-        <figcaption><span class="mono">~/.claude/CLAUDE.md</span><span class="badge badge-green">After sync</span></figcaption>
-        <pre><span class="block">&lt;!-- tellonce:start --&gt;
-&lt;!-- Managed by Tell Once. Edit ~/.tellonce/context.md and run `tellonce sync`. Changes made here are overwritten. --&gt;
-
-# My rules
-
-- Write in British English
-
-&lt;!-- tellonce:end --&gt;</span>
-
-<span class="mine"># My notes
-
-Run tests with make test.</span></pre>
-      </figure>
-    </div>
 
     <div class="notes" data-reveal>
       <div>
@@ -131,51 +107,6 @@ Run tests with make test.</span></pre>
     font-size: 0.875rem;
   }
 
-  .diff {
-    display: grid;
-    grid-template-columns: 1fr 1.5fr;
-    gap: 1rem;
-    margin-top: 3rem;
-  }
-
-  .pane {
-    min-width: 0;
-    overflow: hidden;
-  }
-
-  figcaption {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.75rem 1rem;
-    border-bottom: 1px solid var(--hairline);
-    background: var(--surface-2);
-    color: var(--mute);
-    font-size: 0.8125rem;
-  }
-
-  pre {
-    margin: 0;
-    padding: 1rem 1.25rem;
-    overflow-x: auto;
-    font-size: 0.8125rem;
-    line-height: 1.7;
-  }
-
-  .mine {
-    color: var(--body);
-  }
-
-  .block {
-    display: inline-block;
-    min-width: 100%;
-    padding-left: 0.75rem;
-    margin-left: -0.75rem;
-    border-left: 2px solid var(--green);
-    color: var(--green);
-  }
-
   .notes {
     display: grid;
     grid-template-columns: repeat(4, 1fr);
@@ -204,10 +135,6 @@ Run tests with make test.</span></pre>
     .tools,
     .notes {
       grid-template-columns: repeat(2, 1fr);
-    }
-
-    .diff {
-      grid-template-columns: 1fr;
     }
   }
 
