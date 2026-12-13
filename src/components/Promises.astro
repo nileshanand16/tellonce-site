@@ -1,0 +1,138 @@
+---
+// Privacy: what Tell Once never does, each with a way to check it yourself.
+import { LICENCE, PAYMENT_PROVIDER } from '../data/site.js';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const promises = [
+  {
+    title: 'Never sends your file anywhere',
+    check: `The only network calls are licence key checks with ${PAYMENT_PROVIDER}: when you add or remove a key, and about every ${LICENCE.recheckDays} days after. They send the key, the words "Tell Once CLI" with your system type, and an id for this copy of Tell Once. ${PAYMENT_PROVIDER} also sees your IP address, like any website. Watch it in a network monitor such as Little Snitch or LuLu.`,
+  },
+  {
+    title: 'Never asks you to make an account',
+    check: 'There is no sign up and no login. During the trial nothing goes online at all.',
+  },
+  {
+    title: 'Never tracks what you do',
+    check: 'No analytics and no crash reports in the tool. This website has no cookies and no trackers. Look at the page source.',
+  },
+  {
+    title: 'Never shows your private sections to an AI',
+    check: 'Run tellonce show --synced to print exactly what your tools see. Private sections are not there, and secrets it recognises read [redacted]. Secret detection matches known patterns, so a password written in plain words can slip through.',
+  },
+  {
+    title: 'Never edits your own lines in a file it did not import',
+    check: 'In a file it did not import, everything outside the tellonce:start and tellonce:end markers stays as you wrote it.',
+  },
+  {
+    title: 'Never holds your files hostage',
+    check: 'If the trial ends or you stop paying, your file stays and your tools keep what was synced. tellonce unsync always works.',
+  },
+];
+---
+
+<section class="section" id="privacy" aria-labelledby="privacy-title">
+  <div class="wrap">
+    <div class="head" data-reveal>
+      <p class="kicker">Privacy</p>
+      <h2 class="title" id="privacy-title">What Tell Once will never do.</h2>
+      <p class="lead">
+        Promises are easy to write, so each one comes with a way to check it yourself.{' '}
+        <a class="inline-link" href={`${base}/privacy/`}>Read the privacy policy</a>
+      </p>
+    </div>
+
+    <ul class="list" data-reveal>
+      {
+        promises.map((p, i) => (
+          <li class="item">
+            <span class="n mono" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
+            <h3>{p.title}</h3>
+            <p>
+              <span class="label">How to check</span>
+              {p.check}
+            </p>
+          </li>
+        ))
+      }
+    </ul>
+
+    <p class="caveat" data-reveal>
+      One thing Tell Once cannot control: your AI tools send their instruction files to their own servers as part of your
+      chats, under their own privacy policies. Keep anything that must stay on your computer in a private section.
+    </p>
+  </div>
+</section>
+
+<style>
+  .head {
+    max-width: 48rem;
+  }
+
+  .list {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    margin-top: 3rem;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .item {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    column-gap: 1rem;
+    row-gap: 0.5rem;
+    padding: 1.75rem 1.5rem 1.75rem 0;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  .item:nth-child(even) {
+    padding-left: 1.5rem;
+    border-left: 1px solid var(--hairline);
+  }
+
+  .n {
+    grid-row: span 2;
+    color: var(--ash);
+    font-size: 0.8125rem;
+    line-height: 1.9;
+  }
+
+  h3 {
+    font-size: 1.125rem;
+    line-height: 1.4;
+  }
+
+  .item p {
+    color: var(--mute);
+    font-size: 0.875rem;
+  }
+
+  .label {
+    display: block;
+    margin-bottom: 0.25rem;
+    color: var(--body);
+    font-size: 0.75rem;
+    font-weight: 500;
+    letter-spacing: 0.4px;
+  }
+
+  .caveat {
+    max-width: 48rem;
+    margin-top: 2rem;
+    color: var(--ash);
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 48rem) {
+    .list {
+      grid-template-columns: 1fr;
+    }
+
+    .item:nth-child(even) {
+      padding-left: 0;
+      border-left: 0;
+    }
+  }
+</style>

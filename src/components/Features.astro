@@ -1,545 +1,174 @@
 ---
-import Window from './Window.astro';
-
-const FEATURES = [
-  {
-    id: 'ask',
-    name: 'Asks before saving',
-    kind: 'Claude Code',
-    text: 'When you say something lasting, Claude asks first. Nothing is written without a yes.',
-  },
-  {
-    id: 'check',
-    name: 'Health check',
-    kind: 'tellonce check',
-    text: 'Warns about length, rules that clash, old dates, and passwords, keys or phone numbers before an AI sees them.',
-  },
-  {
-    id: 'private',
-    name: 'Private sections',
-    kind: 'Markdown',
-    text: 'Add (private) to any heading and that part never leaves your laptop. Your AI tools never see it.',
-  },
-  {
-    id: 'record',
-    name: 'Off the record',
-    kind: 'Session',
-    text: 'Mark a session private and nothing from it is saved.',
-  },
-  {
-    id: 'undo',
-    name: 'Undo anything',
-    kind: 'Backups',
-    text: 'Every change is backed up. Undo one, or remove Tell Once and get your original files back.',
-  },
-  {
-    id: 'block',
-    name: 'Plays nicely',
-    kind: 'Marked block',
-    text: 'Tell Once only edits its own marked block. Everything else in those files stays as it was.',
-  },
-];
+// Features: six things the terminal tool does today, each with a small honest illustration.
+// Lines in the illustrations are real CLI output or real file syntax.
 ---
 
-<section id="features" class="section" aria-labelledby="features-title">
+<section class="section" id="features" aria-labelledby="features-title">
   <div class="wrap">
-    <div class="desk-head" data-reveal>
-      <p class="eyebrow">Features</p>
-      <h2 id="features-title">Small tool. <em>Careful by default.</em></h2>
-      <p>Pick one to see it work. Arrow keys work too.</p>
+    <div class="head" data-reveal>
+      <p class="kicker">Features</p>
+      <h2 class="title" id="features-title">Small tool. Careful by default.</h2>
     </div>
 
-    <div data-reveal>
-      <Window title={`What's inside · ${FEATURES.length} items`} class="feat-win" active>
-        <div class="split" data-features>
-          <div class="list" role="listbox" aria-label="Features" tabindex="0" data-list>
-            <div class="list-head" aria-hidden="true"><span>Name</span><span>Kind</span></div>
-            {
-              FEATURES.map((f, i) => (
-                <div
-                  class="row"
-                  role="option"
-                  id={`feat-${f.id}`}
-                  data-id={f.id}
-                  aria-selected={i === 0 ? 'true' : 'false'}
-                >
-                  <span class="row-name">
-                    <svg viewBox="0 0 14 16" aria-hidden="true">
-                      <path d="M1 1.5h8l4 4v9H1z" fill="#fff" stroke="currentColor" stroke-width="1" />
-                      <path d="M9 1.5v4h4" fill="none" stroke="currentColor" stroke-width="1" />
-                    </svg>
-                    {f.name}
-                  </span>
-                  <span class="row-kind">{f.kind}</span>
-                </div>
-              ))
-            }
-          </div>
-
-          <div class="preview">
-            {
-              FEATURES.map((f, i) => (
-                <div class="pv" data-pv={f.id} hidden={i !== 0}>
-                  <div class="stage">
-                    {f.id === 'ask' && (
-                      <div class="chat" data-ask>
-                        <p class="me">We use Postgres 16 for every new service.</p>
-                        <div class="ai">
-                          <span>Save to your context?</span>
-                          <span class="btns">
-                            <button type="button" class="b primary" data-yes>
-                              Yes
-                            </button>
-                            <button type="button" class="b" data-no>
-                              Not now
-                            </button>
-                          </span>
-                          <span class="done" data-done aria-live="polite" />
-                        </div>
-                      </div>
-                    )}
-                    {f.id === 'check' && (
-                      <ul class="checks">
-                        <li>
-                          <b class="w">!</b> File is getting long
-                        </li>
-                        <li>
-                          <b class="w">!</b> Two rules contradict
-                        </li>
-                        <li>
-                          <b class="x">×</b> API key about to reach an AI
-                        </li>
-                        <li>
-                          <b class="o">✓</b> No dates have passed
-                        </li>
-                      </ul>
-                    )}
-                    {f.id === 'private' && (
-                      <pre class="md">
-                        <span class="hd">## Work</span>
-                        <span>- Ship small pull requests</span>
-                        <span class="hd">
-                          ## Clients <em>(private)</em>
-                        </span>
-                        <span class="blur">- Acme renewal is due in March</span>
-                        <span class="blur">- Call Dana before quoting</span>
-                      </pre>
-                    )}
-                    {f.id === 'record' && (
-                      <div class="record">
-                        <button type="button" class="switch" role="switch" aria-checked="false" data-switch>
-                          <span class="knob" />
-                          <span class="sr">Off the record</span>
-                        </button>
-                        <p data-rec aria-live="polite">Saving as usual</p>
-                      </div>
-                    )}
-                    {f.id === 'undo' && (
-                      <ul class="history">
-                        <li>
-                          <code>a41c</code> sync to 4 tools <span>now</span>
-                        </li>
-                        <li>
-                          <code>9e02</code> added 2 rules <span>2h ago</span>
-                        </li>
-                        <li>
-                          <code>77bd</code> first import <span>yesterday</span>
-                        </li>
-                      </ul>
-                    )}
-                    {f.id === 'block' && (
-                      <pre class="md">
-                        <span class="keep"># Notes you wrote yourself</span>
-                        <span class="keep">Run tests with make test.</span>
-                        <span class="ours">{'<!-- tellonce:start -->'}</span>
-                        <span class="ours">- British spelling</span>
-                        <span class="ours">{'<!-- tellonce:end -->'}</span>
-                        <span class="keep">Anything below stays as it was.</span>
-                      </pre>
-                    )}
-                  </div>
-                  <h3>{f.name}</h3>
-                  <p>{f.text}</p>
-                </div>
-              ))
-            }
-          </div>
+    <div class="grid" data-reveal>
+      <article class="feat card">
+        <div class="art">
+          <p class="mono line bad">That looks like a secret (password: pl********). Not saved.</p>
+          <p class="mono line">- Phone <span class="warn">[redacted]</span></p>
         </div>
-      </Window>
+        <h3>Secrets kept out</h3>
+        <p>
+          Passwords and API keys it recognises are refused when you add them. Phone numbers, emails and private keys in
+          the file are replaced with [redacted] before a tool sees them. It matches known patterns, so check with tellonce
+          show --synced.
+        </p>
+      </article>
+
+      <article class="feat card">
+        <div class="art">
+          <p class="mono line"># Work</p>
+          <p class="mono line">- Ship small pull requests</p>
+          <p class="mono line dim"># Clients (private)</p>
+          <p class="mono line dim">- Call Dana before quoting</p>
+        </div>
+        <h3>Private sections</h3>
+        <p>
+          Add (private) to a heading, or wrap lines in a private comment, and that part is never synced. It stays in your
+          file only.
+        </p>
+      </article>
+
+      <article class="feat card">
+        <div class="art">
+          <p class="mono line warn">! These may contradict each other:</p>
+          <p class="mono line">"Always use tabs"</p>
+          <p class="mono line">"Never use tabs"</p>
+        </div>
+        <h3>Health check</h3>
+        <p>Warns when the file gets too long, a date has passed, two rules clash or a number disagrees with itself.</p>
+      </article>
+
+      <article class="feat card">
+        <div class="art">
+          <p class="mono line dim">$ tellonce private on</p>
+          <p class="mono line ok">● Private mode on everywhere until 14/12/2026,</p>
+          <p class="mono line ok">  1:48:26 pm. Nothing will be saved.</p>
+        </div>
+        <h3>Off the record</h3>
+        <p>
+          Turn private mode on for one Claude Code session or everywhere. Tell Once saves nothing to your context while it
+          is on, and it turns itself off after 12 hours unless you choose another length. Your AI tool still keeps its
+          own chat history.
+        </p>
+      </article>
+
+      <article class="feat card">
+        <div class="art">
+          <p class="mono line">65c3dd  replace  ~/.tellonce/context.md, ~/.claude/CLAUDE.md, …</p>
+          <p class="mono line">68830c  sync     ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md, …</p>
+          <p class="mono line dim">$ tellonce restore 65c3dd</p>
+        </div>
+        <h3>Undo anything</h3>
+        <p>
+          Every change gets an id. Undo any of the last 20 changes to a file with tellonce restore, or take Tell Once out
+          of every tool with tellonce unsync.
+        </p>
+      </article>
+
+      <article class="feat card">
+        <div class="art">
+          <p class="mono line dim">$ tellonce projects</p>
+          <p class="mono line">Claude Code  every project, except 1 switched off</p>
+          <p class="mono line">  <span class="dim">off</span> ~/work/client-app</p>
+          <p class="mono line dim">  … more lines cut</p>
+        </div>
+        <h3>Choose where Claude Code uses it</h3>
+        <p>
+          With the plugin: every project by default, or only the folders you switch on. You can also start one session
+          without it.
+        </p>
+      </article>
     </div>
   </div>
 </section>
 
-<script>
-  const root = document.querySelector<HTMLElement>('[data-features]');
-  const list = root?.querySelector<HTMLElement>('[data-list]');
-  const rows = [...(root?.querySelectorAll<HTMLElement>('.row') ?? [])];
-  const panes = [...(root?.querySelectorAll<HTMLElement>('[data-pv]') ?? [])];
-  let current = 0;
-
-  function select(index: number) {
-    current = (index + rows.length) % rows.length;
-    rows.forEach((row, i) => row.setAttribute('aria-selected', String(i === current)));
-    panes.forEach((pane, i) => (pane.hidden = i !== current));
-    list?.setAttribute('aria-activedescendant', rows[current].id);
-  }
-
-  rows.forEach((row, i) => row.addEventListener('click', () => select(i)));
-  list?.addEventListener('keydown', (event) => {
-    if (event.key === 'ArrowDown') select(current + 1);
-    else if (event.key === 'ArrowUp') select(current - 1);
-    else return;
-    event.preventDefault();
-  });
-
-  const ask = root?.querySelector<HTMLElement>('[data-ask]');
-  const done = ask?.querySelector<HTMLElement>('[data-done]');
-  const answer = (saved: boolean) => {
-    if (!ask || !done) return;
-    ask.classList.add('answered');
-    done.textContent = saved ? '✓ Saved to context.md' : 'Okay, nothing saved.';
-  };
-  ask?.querySelector('[data-yes]')?.addEventListener('click', () => answer(true));
-  ask?.querySelector('[data-no]')?.addEventListener('click', () => answer(false));
-
-  const toggle = root?.querySelector<HTMLButtonElement>('[data-switch]');
-  const rec = root?.querySelector<HTMLElement>('[data-rec]');
-  toggle?.addEventListener('click', () => {
-    const on = toggle.getAttribute('aria-checked') !== 'true';
-    toggle.setAttribute('aria-checked', String(on));
-    if (rec) rec.textContent = on ? 'Off the record. Nothing is saved.' : 'Saving as usual';
-  });
-</script>
-
 <style>
-  .split {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
-    min-height: 24rem;
+  .head {
+    max-width: 48rem;
   }
 
-  .list {
-    border-right: 1px solid var(--line);
-    font-size: 0.88rem;
-    outline: none;
-  }
-
-  .list-head,
-  .row {
+  .grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) 8.5rem;
+    grid-template-columns: repeat(3, 1fr);
     gap: 1rem;
-    padding: 0.42rem 1rem;
+    margin-top: 3rem;
   }
 
-  .list-head {
-    border-bottom: 1px solid var(--line-soft);
-    font-size: 0.72rem;
-    font-weight: 600;
-    color: var(--muted);
-  }
-
-  .row {
-    cursor: default;
-  }
-
-  .row:nth-child(odd) {
-    background: var(--bar);
-  }
-
-  .row[aria-selected='true'] {
-    background: var(--ink);
-    color: #fff;
-  }
-
-  .list:not(:focus-visible) .row[aria-selected='true'] {
-    background: var(--ink);
-  }
-
-  .row-name {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.55rem;
-  }
-
-  .row-name svg {
-    width: 0.8rem;
-    height: 0.95rem;
-    color: var(--faint);
-  }
-
-  .row[aria-selected='true'] .row-name svg {
-    color: var(--ink);
-  }
-
-  .row-kind {
-    color: var(--muted);
-    font-size: 0.8rem;
-  }
-
-  .row[aria-selected='true'] .row-kind {
-    color: rgb(255 255 255 / 0.8);
-  }
-
-  .preview {
-    padding: 1.25rem;
-    background: var(--bar);
-  }
-
-  .pv {
+  .feat {
     display: grid;
-    gap: 0.4rem;
-    animation: show 0.3s var(--ease-out);
+    grid-template-rows: auto auto 1fr;
+    gap: 0.625rem;
+    padding: 1.5rem;
   }
 
-  .pv[hidden] {
-    display: none;
-  }
-
-  @keyframes show {
-    from {
-      opacity: 0;
-      translate: 0 4px;
-    }
-  }
-
-  .stage {
+  .art {
     display: grid;
     align-content: center;
-    min-height: 12.5rem;
-    margin-bottom: 0.75rem;
-    padding: 1.1rem;
-    border: 1px solid var(--line-soft);
-    border-radius: 8px;
-    background: var(--win);
-    font-size: 0.88rem;
-  }
-
-  .pv h3 {
-    font-size: 1.2rem;
-    letter-spacing: -0.015em;
-  }
-
-  .pv > p {
-    color: var(--muted);
-    max-width: 42ch;
-  }
-
-  /* Ask before saving */
-  .chat {
-    display: grid;
-    gap: 0.55rem;
-  }
-
-  .me,
-  .ai {
-    max-width: 85%;
-    padding: 0.55rem 0.8rem;
-    border-radius: 12px;
-    line-height: 1.4;
-  }
-
-  .me {
-    justify-self: end;
-    background: var(--ink);
-    color: #fff;
-    border-bottom-right-radius: 4px;
-  }
-
-  .ai {
-    justify-self: start;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.5rem 0.8rem;
-    background: var(--line-soft);
-    border-bottom-left-radius: 4px;
-  }
-
-  .btns {
-    display: inline-flex;
-    gap: 0.35rem;
-  }
-
-  .b {
-    padding: 0.2rem 0.7rem;
-    border: 1px solid var(--line);
-    border-radius: 5px;
-    background: var(--win);
-    font: 600 0.78rem var(--font-body);
-    cursor: pointer;
-  }
-
-  .b.primary {
-    border-color: var(--ink);
-    background: var(--ink);
-    color: #fff;
-  }
-
-  .done {
-    display: none;
-    font-weight: 600;
-    color: var(--ok);
-  }
-
-  .chat:global(.answered) .btns {
-    display: none;
-  }
-
-  .chat:global(.answered) .done {
-    display: inline;
-  }
-
-  /* Health check */
-  .checks {
-    display: grid;
-    gap: 0.5rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .checks li {
-    display: flex;
-    align-items: center;
-    gap: 0.6rem;
-  }
-
-  .checks b {
-    display: inline-grid;
-    place-items: center;
-    width: 1.15rem;
-    height: 1.15rem;
-    border-radius: 50%;
-    color: #fff;
-    font-size: 0.7rem;
-  }
-
-  .w {
-    background: var(--warn);
-  }
-
-  .x {
-    background: var(--bad);
-  }
-
-  .o {
-    background: var(--ok);
-  }
-
-  /* Markdown snippets */
-  .md {
-    display: grid;
-    margin: 0;
-    font-size: 0.8rem;
-    line-height: 1.7;
-    white-space: normal;
-  }
-
-  .hd {
-    color: var(--ink);
-    font-weight: 600;
-  }
-
-  .md em {
-    font-style: normal;
-    color: var(--bad);
-  }
-
-  .blur {
-    filter: blur(3.5px);
-  }
-
-  .keep {
-    color: var(--faint);
-  }
-
-  .ours {
-    background: var(--sel);
-  }
-
-  /* Off the record */
-  .record {
-    display: grid;
-    justify-items: center;
-    gap: 0.75rem;
-    color: var(--muted);
-  }
-
-  .switch {
-    position: relative;
-    width: 3.6rem;
-    height: 2rem;
-    border: 0;
-    border-radius: 999px;
-    background: var(--line);
-    cursor: pointer;
-    transition: background 0.3s;
-  }
-
-  .knob {
-    position: absolute;
-    left: 0.2rem;
-    top: 0.2rem;
-    width: 1.6rem;
-    height: 1.6rem;
-    border-radius: 50%;
-    background: #fff;
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.3);
-    transition: translate 0.35s cubic-bezier(0.3, 1.5, 0.5, 1);
-  }
-
-  .switch[aria-checked='true'] {
-    background: var(--ok);
-  }
-
-  .switch[aria-checked='true'] .knob {
-    translate: 1.6rem 0;
-  }
-
-  /* Undo */
-  .history {
-    display: grid;
-    gap: 0;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    border: 1px solid var(--line-soft);
-    border-radius: 6px;
+    gap: 0.25rem;
+    min-height: 7.5rem;
+    margin-bottom: 0.875rem;
+    padding: 1rem;
     overflow: hidden;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    background: var(--canvas);
   }
 
-  .history li {
-    display: flex;
-    gap: 0.6rem;
-    padding: 0.45rem 0.7rem;
-    font-size: 0.82rem;
+  .line {
+    overflow: hidden;
+    color: var(--body);
+    font-size: 0.75rem;
+    line-height: 1.6;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  .history li:first-child {
-    background: var(--sel);
+  .ok {
+    color: var(--green);
   }
 
-  .history li + li {
-    border-top: 1px solid var(--line-soft);
+  .warn {
+    color: var(--yellow);
   }
 
-  .history code {
-    color: var(--ink);
+  .bad {
+    color: var(--red);
   }
 
-  .history span {
-    margin-left: auto;
-    color: var(--faint);
+  .dim {
+    color: var(--ash);
   }
 
-  @media (max-width: 50rem) {
-    .split {
-      grid-template-columns: minmax(0, 1fr);
+  h3 {
+    font-size: 1.125rem;
+    line-height: 1.4;
+    letter-spacing: 0.2px;
+  }
+
+  .feat > p {
+    color: var(--mute);
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 64rem) {
+    .grid {
+      grid-template-columns: repeat(2, 1fr);
     }
-    .list {
-      border-right: 0;
-      border-bottom: 1px solid var(--line);
+  }
+
+  @media (max-width: 40rem) {
+    .grid {
+      grid-template-columns: 1fr;
     }
   }
 </style>

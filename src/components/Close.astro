@@ -1,0 +1,136 @@
+---
+// Get started: what a visitor can actually do today (nothing to install yet), and what launch looks like.
+import { TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
+
+const launch = [
+  { cmd: 'npm install -g tellonce', note: 'Install the terminal tool. Not published yet.' },
+  { cmd: 'tellonce init', note: 'Creates your file and imports what you already have.' },
+  { cmd: 'tellonce sync', note: `Writes it into your tools. Your ${TRIAL_DAYS} day trial starts the first time Tell Once checks it, usually here.` },
+];
+---
+
+<section class="section close" id="start" aria-labelledby="start-title">
+  <div class="wrap inner card" data-reveal>
+    <div class="copy">
+      <p class="kicker">Get started</p>
+      <h2 class="title" id="start-title">Stop repeating yourself.</h2>
+      <p class="lead">
+        Tell Once is not released yet. Join the early access list and you get your download link when the terminal tool
+        is ready, plus a small number of launch updates.
+      </p>
+      <div class="ctas">
+        {
+          WAITLIST_URL ? (
+            <a class="btn btn-primary" href={WAITLIST_URL}>
+              Join early access
+            </a>
+          ) : (
+            <span class="btn" aria-disabled="true">
+              Early access opens soon
+            </span>
+          )
+        }
+        <a class="btn btn-secondary" href="#status">See what is built</a>
+      </div>
+    </div>
+
+    <div class="term" aria-label="What install will look like at launch">
+      <div class="term-bar">
+        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="badge">At launch</span>
+      </div>
+      <ol>
+        {
+          launch.map((l) => (
+            <li>
+              <code>
+                <span class="p" aria-hidden="true">$</span> {l.cmd}
+              </code>
+              <span class="note">{l.note}</span>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .inner {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 3rem;
+    padding: clamp(1.5rem, 4vw, 3rem);
+    background: var(--surface);
+  }
+
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+    margin-top: 2rem;
+  }
+
+  .term {
+    overflow: hidden;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-lg);
+    background: var(--canvas);
+  }
+
+  .term-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0.625rem 0.875rem;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--surface-2);
+  }
+
+  .dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--surface-4);
+    border: 1px solid var(--hairline);
+  }
+
+  ol {
+    display: grid;
+    gap: 1rem;
+    margin: 0;
+    padding: 1.25rem;
+    list-style: none;
+  }
+
+  li {
+    display: grid;
+    gap: 0.25rem;
+  }
+
+  code {
+    color: var(--on-dark);
+    font-size: 0.875rem;
+  }
+
+  .p {
+    color: var(--ash);
+  }
+
+  .note {
+    color: var(--ash);
+    font-size: 0.8125rem;
+  }
+
+  @media (max-width: 56rem) {
+    .inner {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

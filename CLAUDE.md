@@ -11,7 +11,8 @@
 
 ## Keep the two repos in step
 - Plan names on the site must match what the CLI prints (`PLAN_LABELS` in the CLI's `src/license.js`):
-  **Personal** is terminal tools only, **Pro** adds Cursor, Antigravity, VS Code Copilot and the ChatGPT version.
+  **Terminal** is terminal tools only (Claude Code, Codex CLI, Gemini CLI); **Solo** adds Cursor and the ChatGPT
+  version today, and VS Code Copilot, Antigravity and Windsurf once they are built. Never list an unbuilt tool as working.
 - The trial length here (`TRIAL_DAYS` in `src/data/site.js`) must match `TRIAL_DAYS` in the CLI.
 - The CLI's `BUY_URL` points at this site's `#pricing` section. If the site moves, update `BUY_URL` too.
 
@@ -23,7 +24,9 @@
 - `src/pages/index.astro`: the home page, made of one component per section in `src/components/`
 - `src/pages/privacy.astro`, `src/pages/terms.astro`: legal pages, using `src/layouts/Legal.astro`
 - `src/data/site.js`: every link, price and limit. Change numbers only here; components read them.
-- `src/styles/global.css`: colours, type and spacing. Light and dark mode follow the visitor's system.
+- `src/styles/global.css`: colours, type and spacing. Dark only, following Raycast's design language
+  (surface ladder, hairline borders, no shadows, Inter with ss03, one white primary button, red stripes once in the hero).
+- Every terminal output on the site must be real output from the CLI (only `~` path shortening and marked cuts).
 - `src/scripts/`: small client scripts for motion
 
 ## Rules

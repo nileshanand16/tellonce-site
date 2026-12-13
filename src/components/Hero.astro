@@ -1,838 +1,512 @@
 ---
-import Window from './Window.astro';
-import { TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
+// Hero: the red stripe band (once per page), the promise, and a command palette that shows
+// the real terminal tool. Every output below was printed by tellonce 0.1.0 in a test home folder;
+// only the home path is shortened to ~ and one long list is cut where marked.
+import { PROOF, TRIAL_DAYS } from '../data/site.js';
 
-const STARTER_RULES = ['Write in British English', 'Keep answers short', 'Ask before deleting files'];
+type Line = { t: string; k?: 'cmd' | 'ok' | 'warn' | 'dim' | 'bad' };
+const escapeHtml = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+type Command = { id: string; title: string; hint: string; tone: string; out: Line[] };
 
-// Starting spots on the board (wide screens only). x is a share of the board width.
-const TOOLS = [
-  { id: 'claude', file: 'CLAUDE.md', app: 'Claude Code', pos: '--x:61%;--y:22px' },
-  { id: 'codex', file: 'AGENTS.md', app: 'Codex', pos: '--x:67%;--y:156px' },
-  { id: 'gemini', file: 'GEMINI.md', app: 'Gemini CLI', pos: '--x:61%;--y:290px' },
-  { id: 'cursor', file: 'tellonce.mdc', app: 'Cursor', pos: '--x:67%;--y:424px' },
+const commands: Command[] = [
+  {
+    id: 'sync',
+    title: 'Sync my context to my tools',
+    hint: 'tellonce sync',
+    tone: 'green',
+    out: [
+      { t: '$ tellonce sync', k: 'cmd' },
+      { t: '  → Claude Code        ~/.claude/CLAUDE.md added (your existing text kept below)', k: 'ok' },
+      { t: '  → Codex              ~/.codex/AGENTS.md created', k: 'ok' },
+      { t: '  → Gemini CLI         ~/.gemini/GEMINI.md created', k: 'ok' },
+      { t: 'Synced 10 lines (about 40 tokens), 1 secret/personal value(s) redacted' },
+    ],
+  },
+  {
+    id: 'show',
+    title: 'Show exactly what my AI tools see',
+    hint: 'tellonce show --synced',
+    tone: 'blue',
+    out: [
+      { t: '$ tellonce show --synced', k: 'cmd' },
+      { t: '# About me' },
+      { t: '' },
+      { t: '- I build developer tools in TypeScript' },
+      { t: '- Phone [redacted]', k: 'warn' },
+      { t: '' },
+      { t: '# My rules' },
+      { t: '' },
+      { t: '- Write in British English' },
+      { t: '- Keep answers short' },
+      { t: '- Ask before deleting files' },
+    ],
+  },
+  {
+    id: 'check',
+    title: 'Check for clashes and old dates',
+    hint: 'tellonce check',
+    tone: 'yellow',
+    out: [
+      { t: '$ tellonce check', k: 'cmd' },
+      { t: '~/.tellonce/context.md: 8 lines, about 40 tokens reach your AI tools', k: 'dim' },
+      { t: '' },
+      { t: '! line 14: These may contradict each other:', k: 'warn' },
+      { t: '      line 14: "Always use tabs"' },
+      { t: '      line 15: "Never use tabs"' },
+      { t: '! line 16: Date has passed (1 March 2026): "Launch is on 1 March 2026". Update or remove it.', k: 'warn' },
+      { t: '! line 17: Different numbers for the same thing (4 years vs 5 years):', k: 'warn' },
+      { t: '      line 17: "I have 4 years of experience"' },
+      { t: '      line 18: "I have 5 years of experience"' },
+      { t: '' },
+      { t: '0 to fix, 3 warnings, 0 notes' },
+    ],
+  },
+  {
+    id: 'add',
+    title: 'Save a new rule',
+    hint: 'tellonce add',
+    tone: 'red',
+    out: [
+      { t: '$ tellonce add rules "Ask before deleting files" --no-sync', k: 'cmd' },
+      { t: '+ Saved to My rules: Ask before deleting files', k: 'ok' },
+      { t: '' },
+      { t: '$ tellonce add rules "Staging DB password: plum-otter-42"', k: 'cmd' },
+      { t: 'That looks like a secret (password: pl********). Not saved. Use --force to save it anyway.', k: 'bad' },
+    ],
+  },
+  {
+    id: 'restore',
+    title: 'Undo a change',
+    hint: 'tellonce restore',
+    tone: 'blue',
+    out: [
+      { t: '$ tellonce restore', k: 'cmd' },
+      { t: 'Recent changes (newest first):' },
+      { t: '  65c3dd  14/12/2026, 1:48:26 am  replace  ~/.tellonce/context.md, ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md, ~/.gemini/GEMINI.md' },
+      { t: '  68830c  14/12/2026, 1:48:26 am  sync     ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md, ~/.gemini/GEMINI.md' },
+      { t: '  … 5 older changes cut from this example', k: 'dim' },
+      { t: '' },
+      { t: 'Undo one with `tellonce restore <id>`. Each undo is recorded too, so it can be undone.' },
+    ],
+  },
+  {
+    id: 'private',
+    title: 'Go off the record',
+    hint: 'tellonce private on',
+    tone: 'green',
+    out: [
+      { t: '$ tellonce private on', k: 'cmd' },
+      { t: '● Private mode on everywhere until 14/12/2026, 1:48:26 pm. Nothing will be saved.', k: 'ok' },
+    ],
+  },
 ];
-
-const PROMISES = [`${TRIAL_DAYS} days free, no card`, 'Your file never leaves your Mac', 'Undo any change'];
 ---
 
 <section class="hero" aria-labelledby="hero-title">
-  <div class="wrap intro">
-    <p class="status-pill" data-enter style="--d:0">
-      <i aria-hidden="true"></i> Early access · Mac app in development
-    </p>
-    <h1 id="hero-title" data-enter style="--d:1">Tell your AI once.<br /><em>Every tool remembers.</em></h1>
-    <p class="lede" data-enter style="--d:2">
-      Write down how you like to work, once. Tell Once puts it into Claude Code, Codex, Gemini CLI and Cursor, keeps your
-      secrets out of all of them, and can undo every change it makes.
-    </p>
-    <div class="ctas" data-enter style="--d:3">
-      <a class="btn btn-primary" href={WAITLIST_URL || '#start'}>Join early access</a>
-      <a class="btn btn-ghost" href="#touches">See exactly what it changes</a>
-    </div>
-    <ul class="promises" data-enter style="--d:4">
-      {
-        PROMISES.map((p) => (
-          <li>
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <path d="m3.5 8.5 3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" />
-            </svg>
-            {p}
-          </li>
-        ))
-      }
-    </ul>
+  <div class="stripes" aria-hidden="true">
+    <span></span><span></span><span></span>
   </div>
 
-  <div class="wrap">
-    <div class="board" data-board aria-label="Live demo: one file kept in sync with four AI tools" role="region">
-      <div class="dots" aria-hidden="true"></div>
-      <div class="dots dots-lit" aria-hidden="true"></div>
+  <div class="wrap hero-copy">
+    <p class="status-pill">
+      <span class="dot" aria-hidden="true"></span>
+      Not released yet · terminal tool {PROOF.version}
+    </p>
+    <h1 id="hero-title">Tell your AI once.<br />Every tool remembers.</h1>
+    <p class="sub">
+      Keep one plain file about how you work. Tell Once writes it into Claude Code, Codex and Gemini CLI, redacts the
+      secrets it recognises, and backs up every file before it changes it.
+    </p>
+    <div class="ctas">
+      <a class="btn btn-primary" href="#how">See how it works</a>
+      <a class="btn btn-secondary" href="#status">See what is built</a>
+    </div>
+    <p class="fine">At launch: {TRIAL_DAYS} days free in your terminal. No card, no account.</p>
+  </div>
 
-      <svg class="wires" aria-hidden="true" data-wires>
-        {TOOLS.map((tool) => <path data-wire={tool.id} />)}
-      </svg>
+  <div class="wrap palette-wrap">
+    <div class="palette" data-palette>
+      <div class="search">
+        <svg width="16" height="16" viewBox="0 0 16 16" aria-hidden="true">
+          <circle cx="7" cy="7" r="4.5" fill="none" stroke="currentColor" stroke-width="1.5"></circle>
+          <path d="m10.5 10.5 3 3" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+        </svg>
+        <span class="search-text">What should Tell Once do?</span>
+        <span class="badge">Real output</span>
+      </div>
 
-      <Window title="context.md" label="Your context file" class="w-ctx" active style="--x:5%;--y:130px">
-        <div class="ctx">
-          <p class="ctx-meta">
-            <span>Your file</span>
-            <span class="ctx-count" data-count>{STARTER_RULES.length} rules</span>
-          </p>
-          <pre class="ctx-lines"><code><span class="h"># How I work</span>
-<span data-rules>{STARTER_RULES.map((rule) => <span class="rule">- {rule}{'\n'}</span>)}</span></code></pre>
-          <form class="add" data-add>
-            <label class="sr" for="board-rule">Add a rule to your context file</label>
-            <span class="dash" aria-hidden="true">-</span>
-            <input id="board-rule" type="text" maxlength="90" autocomplete="off" spellcheck="false" placeholder="Type a rule and press Return" />
-            <kbd aria-hidden="true">↵</kbd>
-          </form>
+      <div class="body">
+        <div class="list" role="tablist" aria-label="Commands" aria-orientation="vertical">
+          <p class="group">Commands</p>
+          {
+            commands.map((c, i) => (
+              <button
+                class="row"
+                type="button"
+                role="tab"
+                id={`tab-${c.id}`}
+                aria-controls={`out-${c.id}`}
+                aria-selected={i === 0 ? 'true' : 'false'}
+                tabindex={i === 0 ? 0 : -1}
+                data-row
+              >
+                <span class={`icon icon-${c.tone}`} aria-hidden="true" />
+                <span class="row-title">{c.title}</span>
+                <span class="row-hint mono">{c.hint}</span>
+              </button>
+            ))
+          }
         </div>
-      </Window>
 
-      <p class="hint" style="--x:5%;--y:440px" aria-hidden="true">
-        <i></i> Try it. Type anything, even a password: it will not reach your tools.
-      </p>
+        <div class="outputs">
+          {
+            commands.map((c, i) => (
+              <pre
+                class="out"
+                role="tabpanel"
+                id={`out-${c.id}`}
+                aria-labelledby={`tab-${c.id}`}
+                tabindex="0"
+                hidden={i !== 0}
+                set:html={c.out
+                  .map((l) => `<span class="ln ${l.k ?? ''}">${escapeHtml(l.t) || ' '}</span>`)
+                  .join('')}
+              />
+            ))
+          }
+        </div>
+      </div>
 
-      {
-        TOOLS.map((tool) => (
-          <Window title={tool.file} label={`${tool.app} instructions file`} class="w-tool" style={tool.pos}>
-            <div class="tool" data-tool={tool.id}>
-              <p class="tool-meta">
-                <span class="tool-app">{tool.app}</span>
-                <span class="tool-state" data-state>
-                  In sync
-                </span>
-              </p>
-              <div class="tool-lines" data-lines>
-                {STARTER_RULES.slice(-2).map((rule) => (
-                  <span class="tl">- {rule}</span>
-                ))}
-              </div>
-            </div>
-          </Window>
-        ))
-      }
+      <div class="foot">
+        <span class="foot-left">
+          <svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M7.5 12 17 7M7.5 12H17M7.5 12 17 17" stroke="currentColor" stroke-width="2" stroke-linecap="round" fill="none"></path>
+          </svg>
+          Printed by tellonce {PROOF.version} in test folders, one example file per command. Home path shortened to ~.
+        </span>
+        <span class="foot-right">
+          Select <kbd class="key">↑</kbd><kbd class="key">↓</kbd>
+        </span>
+      </div>
     </div>
   </div>
 </section>
 
 <script>
-  const PULSE_MS = 720;
-  const STAGGER_MS = 140;
-  const AUTOPLAY_DELAY_MS = 2200;
-  const AUTOPLAY_GAP_MS = 3200;
-  const AUTOPLAY_TYPE_MS = 55;
-  const AUTOPLAY_RULES = ['Use pnpm, not npm', 'Stripe key sk_live_51Hx9f2Ak'];
-  const MAX_RULES = 6;
-  const MAX_TOOL_LINES = 2;
-  const SWING_MAX_DEG = 4;
-  const SWING_FACTOR = 3.5;
-  // A small copy of the real tool's patterns (src/secrets.js): labelled values ("password: x",
-  // "my password is x", "api key = x") and well-known key formats are hidden before a tool sees them.
-  const LABELLED =
-    /\b(password|passwd|pwd|passcode|passphrase|pin|otp|secret|api[ _-]?key|access[ _-]?key|token|credentials?)\b(\s*(?:\bis\b\s*:?|=>|->|:|=)\s*|\s+(?=\S*[\d@#$%^&*!]))(\S+)/gi;
-  const KEY_FORMATS =
-    /\bsk-ant-[\w-]{12,}|\bsk-(?:proj-|svcacct-)?[\w-]{20,}|\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{6,}|\b(?:ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{12,}|\bgithub_pat_\w{12,}|\bglpat-[\w-]{12,}|\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bxox[abprs]-[A-Za-z0-9-]{8,}|\bAIza[\w-]{20,}|\bhf_[A-Za-z0-9]{20,}|\bnpm_[A-Za-z0-9]{20,}|\beyJ[\w-]{10,}\.[\w-]{10,}\.[\w-]{10,}|\b[A-Za-z0-9]{32,}\b/g;
-  const hideSecrets = (text: string) =>
-    text.replace(LABELLED, (_match, label: string, sep: string) => `${label}${sep}[hidden]`).replace(KEY_FORMATS, '[hidden]');
-
-  const board = document.querySelector<HTMLElement>('[data-board]');
-  const wires = board?.querySelector<SVGSVGElement>('[data-wires]');
-  const windows = [...(board?.querySelectorAll<HTMLElement>('[data-window]') ?? [])];
-  const ctxWindow = board?.querySelector<HTMLElement>('.w-ctx');
-  const form = board?.querySelector<HTMLFormElement>('[data-add]');
-  const input = form?.querySelector('input');
-  const rules = board?.querySelector<HTMLElement>('[data-rules]');
-  const count = board?.querySelector<HTMLElement>('[data-count]');
-  const tools = [...(board?.querySelectorAll<HTMLElement>('[data-tool]') ?? [])];
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  const wide = window.matchMedia('(min-width: 64rem)');
-  let topZ = windows.length + 1;
-  let touched = false;
-  let busy = false;
-
-  /* Entrance: the copy rises in, then the windows land on the board one by one. */
-  document.documentElement.classList.add('hero-ready');
-  requestAnimationFrame(() => board?.classList.add('landed'));
-
-  /* The board's dots light up around the pointer. */
-  board?.addEventListener('pointermove', (event) => {
-    const box = board.getBoundingClientRect();
-    board.style.setProperty('--mx', `${event.clientX - box.left}px`);
-    board.style.setProperty('--my', `${event.clientY - box.top}px`);
-  });
-
-  /* Wires: one curve from context.md to each tool file. They follow the windows when dragged. */
-  function anchor(win: HTMLElement, side: 'left' | 'right') {
-    const x = win.offsetLeft + (side === 'right' ? win.offsetWidth : 0);
-    const y = win.offsetTop + Math.min(win.offsetHeight / 2, 64);
-    return { x, y };
-  }
-
-  function drawWires() {
-    if (!wires || !ctxWindow || !wide.matches) return;
-    const from = anchor(ctxWindow, 'right');
-    for (const tool of tools) {
-      const win = tool.closest<HTMLElement>('[data-window]');
-      const path = wires.querySelector<SVGPathElement>(`[data-wire="${tool.dataset.tool}"]`);
-      if (!win || !path) continue;
-      const to = anchor(win, 'left');
-      const bend = Math.max(40, Math.abs(to.x - from.x) * 0.45);
-      path.setAttribute('d', `M${from.x},${from.y} C${from.x + bend},${from.y} ${to.x - bend},${to.y} ${to.x},${to.y}`);
-    }
-  }
-
-  /* Focus: the window you touch comes to the front. */
-  function focus(win: HTMLElement) {
-    for (const w of windows) w.classList.toggle('active', w === win);
-    win.style.zIndex = String(++topZ);
-  }
-
-  /* Drag by the title bar. The window tilts a little with the speed of the drag, like paper. */
-  function makeDraggable(win: HTMLElement) {
-    const handle = win.querySelector<HTMLElement>('[data-handle]');
-    if (!handle || !board) return;
-    let start = { x: 0, y: 0, left: 0, top: 0 };
-    let last = { x: 0, t: 0 };
-    let dragging = false;
-
-    handle.addEventListener('pointerdown', (event) => {
-      if (!wide.matches || event.button !== 0) return;
-      dragging = true;
-      handle.setPointerCapture(event.pointerId);
-      start = { x: event.clientX, y: event.clientY, left: win.offsetLeft, top: win.offsetTop };
-      last = { x: event.clientX, t: performance.now() };
-      win.classList.add('dragging');
-    });
-
-    handle.addEventListener('pointermove', (event) => {
-      if (!dragging) return;
-      const left = Math.min(board.clientWidth - 60, Math.max(-win.offsetWidth + 60, start.left + event.clientX - start.x));
-      const top = Math.min(board.clientHeight - 40, Math.max(0, start.top + event.clientY - start.y));
-      const now = performance.now();
-      const speed = (event.clientX - last.x) / Math.max(1, now - last.t);
-      const swing = Math.max(-SWING_MAX_DEG, Math.min(SWING_MAX_DEG, speed * SWING_FACTOR));
-      last = { x: event.clientX, t: now };
-      win.style.left = `${left}px`;
-      win.style.top = `${top}px`;
-      win.style.rotate = `${swing.toFixed(2)}deg`;
-      drawWires();
-    });
-
-    const stop = () => {
-      if (!dragging) return;
-      dragging = false;
-      win.classList.remove('dragging');
-      win.style.rotate = '0deg';
+  for (const palette of document.querySelectorAll<HTMLElement>('[data-palette]')) {
+    const rows = [...palette.querySelectorAll<HTMLButtonElement>('[data-row]')];
+    const select = (index: number, focus: boolean) => {
+      rows.forEach((row, i) => {
+        const on = i === index;
+        row.setAttribute('aria-selected', String(on));
+        row.tabIndex = on ? 0 : -1;
+        const panel = document.getElementById(row.getAttribute('aria-controls') ?? '');
+        if (panel) panel.hidden = !on;
+      });
+      if (focus) rows[index]?.focus();
     };
-    handle.addEventListener('pointerup', stop);
-    handle.addEventListener('pointercancel', stop);
-  }
-
-  for (const win of windows) {
-    win.addEventListener('pointerdown', () => focus(win));
-    win.addEventListener('focusin', () => focus(win));
-    makeDraggable(win);
-  }
-
-  /* Sync: the rule travels down each wire as an orange pulse, then lands in the tool's file. */
-  function span(className: string, text: string) {
-    const el = document.createElement('span');
-    el.className = className;
-    el.textContent = text;
-    return el;
-  }
-
-  function pulse(path: SVGPathElement, delay: number) {
-    return new Promise<void>((resolve) => {
-      if (reduced || !wide.matches || !wires) {
-        setTimeout(resolve, reduced ? 0 : delay);
-        return;
-      }
-      const length = path.getTotalLength();
-      const dot = document.createElementNS('http://www.w3.org/2000/svg', 'circle');
-      dot.setAttribute('r', '4');
-      dot.setAttribute('class', 'pulse');
-      wires.append(dot);
-      const begin = performance.now() + delay;
-      const frame = (now: number) => {
-        const t = Math.min(1, Math.max(0, (now - begin) / PULSE_MS));
-        const eased = 1 - (1 - t) ** 3;
-        const point = path.getPointAtLength(eased * length);
-        dot.setAttribute('cx', String(point.x));
-        dot.setAttribute('cy', String(point.y));
-        path.classList.toggle('live', t > 0 && t < 1);
-        if (t < 1) {
-          requestAnimationFrame(frame);
-          return;
-        }
-        dot.remove();
-        resolve();
-      };
-      requestAnimationFrame(frame);
+    rows.forEach((row, i) => {
+      row.addEventListener('click', () => select(i, false));
+      row.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowDown' ? 1 : e.key === 'ArrowUp' ? -1 : 0;
+        if (e.key === 'Home') select(0, true);
+        else if (e.key === 'End') select(rows.length - 1, true);
+        else if (step) select((i + step + rows.length) % rows.length, true);
+        else return;
+        e.preventDefault();
+      });
     });
   }
-
-  function writeTool(tool: HTMLElement, safe: string, hidSecret: boolean) {
-    const lines = tool.querySelector('[data-lines]');
-    const state = tool.querySelector('[data-state]');
-    if (!lines) return;
-    const line = span('tl fresh', `- ${safe}`);
-    lines.append(line);
-    while (lines.children.length > MAX_TOOL_LINES) lines.firstElementChild?.remove();
-    tool.dataset.status = hidSecret ? 'guarded' : 'synced';
-    if (state) state.textContent = hidSecret ? 'Secret kept out' : 'Updated';
-    const win = tool.closest<HTMLElement>('[data-window]');
-    win?.classList.remove('arrive');
-    void win?.offsetWidth;
-    win?.classList.add('arrive');
-  }
-
-  function announce(syncing: boolean) {
-    document.dispatchEvent(new CustomEvent('tellonce:sync', { detail: { syncing } }));
-  }
-
-  const queue: string[] = [];
-
-  async function addRule(raw: string) {
-    const text = raw.trim();
-    if (!text || !rules) return;
-    if (busy) {
-      queue.push(text);
-      return;
-    }
-    busy = true;
-    announce(true);
-    const safe = hideSecrets(text);
-    const hidSecret = safe !== text;
-    rules.append(span('rule new', `- ${text}\n`));
-    while (rules.children.length > MAX_RULES) rules.firstElementChild?.remove();
-    if (count) count.textContent = `${rules.children.length} rules`;
-    for (const tool of tools) {
-      tool.dataset.status = 'waiting';
-      const state = tool.querySelector('[data-state]');
-      if (state) state.textContent = 'Syncing…';
-    }
-    await Promise.all(
-      tools.map(async (tool, i) => {
-        const path = wires?.querySelector<SVGPathElement>(`[data-wire="${tool.dataset.tool}"]`);
-        if (path) await pulse(path, i * STAGGER_MS);
-        writeTool(tool, safe, hidSecret);
-      }),
-    );
-    announce(false);
-    busy = false;
-    const next = queue.shift();
-    if (next) addRule(next);
-  }
-
-  form?.addEventListener('submit', (event) => {
-    event.preventDefault();
-    if (!input) return;
-    addRule(input.value);
-    input.value = '';
-    board?.classList.add('used');
-  });
-
-  /* If nobody touches the board, it types two rules by itself: a normal one, then a secret. */
-  const stopAutoplay = () => {
-    touched = true;
-  };
-  input?.addEventListener('focus', stopAutoplay);
-  input?.addEventListener('keydown', stopAutoplay);
-  board?.addEventListener('pointerdown', stopAutoplay);
-
-  function typeRule(rule: string) {
-    return new Promise<void>((resolve) => {
-      if (!input) return resolve();
-      let i = 0;
-      const step = () => {
-        if (touched) return resolve();
-        input.value = rule.slice(0, ++i);
-        if (i < rule.length) {
-          setTimeout(step, AUTOPLAY_TYPE_MS);
-          return;
-        }
-        setTimeout(async () => {
-          if (touched) return resolve();
-          input.value = '';
-          await addRule(rule);
-          resolve();
-        }, 380);
-      };
-      step();
-    });
-  }
-
-  async function autoplay() {
-    for (const rule of AUTOPLAY_RULES) {
-      if (touched) return;
-      await typeRule(rule);
-      await new Promise((r) => setTimeout(r, AUTOPLAY_GAP_MS));
-    }
-  }
-
-  /* Start the demo only once the board is on screen. */
-  if (board && !reduced) {
-    const seen = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        seen.disconnect();
-        setTimeout(autoplay, AUTOPLAY_DELAY_MS);
-      },
-      { threshold: 0.5 },
-    );
-    seen.observe(board);
-  }
-
-  drawWires();
-  if (board) new ResizeObserver(drawWires).observe(board);
-  window.addEventListener('load', drawWires);
 </script>
 
 <style>
   .hero {
-    padding-top: clamp(3.5rem, 8vw, 6rem);
+    position: relative;
+    padding-block: 5.5rem var(--section);
+    overflow: hidden;
+    isolation: isolate;
   }
 
-  .intro {
+  /* The one red moment on the page: three diagonal stripes fading into the canvas. */
+  .stripes {
+    position: absolute;
+    top: -10rem;
+    left: 50%;
+    width: min(90rem, 140vw);
+    height: 30rem;
+    transform: translateX(-50%);
+    z-index: -1;
+    pointer-events: none;
+    mask-image: linear-gradient(180deg, #000 30%, transparent 95%);
+    -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 95%);
+  }
+
+  .stripes span {
+    position: absolute;
+    top: 0;
+    width: 14%;
+    height: 100%;
+    background: linear-gradient(180deg, var(--stripe-start), var(--stripe-end) 60%, transparent);
+    transform: skewX(-32deg);
+    filter: blur(18px);
+  }
+
+  .stripes span:nth-child(1) {
+    left: 30%;
+    opacity: 0.5;
+  }
+
+  .stripes span:nth-child(2) {
+    left: 46%;
+    opacity: 0.36;
+  }
+
+  .stripes span:nth-child(3) {
+    left: 62%;
+    opacity: 0.22;
+  }
+
+  .hero-copy {
     display: grid;
     justify-items: center;
     text-align: center;
   }
 
-  /* Entrance for the copy: rise, unblur, one after another. */
-  :global(.hero-ready) [data-enter] {
-    animation: rise 0.9s var(--ease-out) both;
-    animation-delay: calc(var(--d) * 90ms + 80ms);
-  }
-
-  @keyframes rise {
-    from {
-      opacity: 0;
-      translate: 0 16px;
-      filter: blur(6px);
-    }
-  }
-
   .status-pill {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
-    padding: 0.35rem 0.85rem 0.35rem 0.7rem;
-    border: 1px solid var(--line);
+    gap: 0.5rem;
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--hairline-strong);
     border-radius: 999px;
-    background: var(--win);
-    font-family: var(--font-mono);
-    font-size: 0.74rem;
-    color: var(--ink-2);
+    background: rgb(13 13 13 / 0.7);
+    color: var(--on-dark-mute);
+    font-size: 0.8125rem;
+    font-weight: 500;
   }
 
-  .status-pill i {
+  .dot {
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: var(--signal);
-    box-shadow: 0 0 0 3px var(--signal-soft);
+    background: var(--yellow);
   }
 
   h1 {
     margin-top: 1.5rem;
-    font-size: clamp(2.9rem, 7.4vw, 5.6rem);
-    letter-spacing: -0.055em;
-    line-height: 0.98;
+    font-size: clamp(2.5rem, 6.4vw, 4.5rem);
+    font-weight: 600;
+    line-height: 1.08;
+    letter-spacing: -0.01em;
+    font-feature-settings: 'calt', 'kern', 'ss02', 'ss03', 'ss08';
   }
 
-  .lede {
-    max-width: 36rem;
-    margin-top: 1.5rem;
-    font-size: clamp(1.05rem, 1.6vw, 1.18rem);
-    line-height: 1.55;
-    letter-spacing: -0.012em;
-    color: var(--muted);
+  .sub {
+    margin-top: 1.25rem;
+    max-width: 38rem;
+    color: var(--mute);
+    font-size: clamp(1rem, 1.6vw, 1.125rem);
   }
 
   .ctas {
     display: flex;
     flex-wrap: wrap;
     justify-content: center;
-    gap: 0.6rem;
+    gap: 0.75rem;
     margin-top: 2rem;
   }
 
-  .promises {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: center;
-    gap: 0.5rem 1.5rem;
-    margin: 1.5rem 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: 0.86rem;
-    color: var(--muted);
+  .fine {
+    margin-top: 1rem;
+    color: var(--ash);
+    font-size: 0.8125rem;
   }
 
-  .promises li {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.4rem;
+  .palette-wrap {
+    margin-top: 4rem;
+    max-width: 67.5rem;
   }
 
-  .promises svg {
-    width: 1rem;
-    height: 1rem;
-    color: var(--ok);
-  }
-
-  /* The board: a dotted surface the windows sit on. */
-  .board {
-    --mx: -999px;
-    --my: -999px;
-    position: relative;
-    height: 36.5rem;
-    margin-top: clamp(3rem, 6vw, 4.5rem);
-    border: 1px solid var(--line);
-    border-radius: 22px;
-    background: var(--win);
-    box-shadow:
-      0 1px 0 rgb(255 255 255 / 0.9) inset,
-      0 30px 80px -40px rgb(12 12 13 / 0.25);
+  .palette {
     overflow: hidden;
-    isolation: isolate;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-xl);
+    background: var(--surface);
   }
 
-  .dots {
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-image: radial-gradient(circle at 1px 1px, var(--desk-dot) 1px, transparent 0);
-    background-size: 18px 18px;
-    mask-image: radial-gradient(ellipse 90% 85% at 50% 50%, #000 55%, transparent 100%);
-  }
-
-  /* A second layer of dots in the brand colour, only visible around the pointer. */
-  .dots-lit {
-    background-image: radial-gradient(circle at 1px 1px, rgb(255 90 31 / 0.75) 1.2px, transparent 0);
-    mask-image: radial-gradient(160px circle at var(--mx) var(--my), #000 0%, transparent 100%);
-    opacity: 0;
-    transition: opacity 0.4s;
-  }
-
-  .board:hover .dots-lit {
-    opacity: 1;
-  }
-
-  .wires {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    z-index: 0;
-    overflow: visible;
-    pointer-events: none;
-  }
-
-  .wires path {
-    fill: none;
-    stroke: #d6d6d1;
-    stroke-width: 1.25;
-    stroke-dasharray: 3 4;
-    transition: stroke 0.3s;
-  }
-
-  .wires :global(path.live) {
-    stroke: var(--signal);
-    stroke-dasharray: none;
-  }
-
-  .wires :global(.pulse) {
-    fill: var(--signal);
-    filter: drop-shadow(0 0 6px rgb(255 90 31 / 0.7));
-  }
-
-  /* Wide screens: windows float at their spots and drop in one by one. */
-  @media (min-width: 64rem) {
-    .board > :global([data-window]),
-    .hint {
-      position: absolute;
-      left: var(--x);
-      top: var(--y);
-      z-index: 1;
-    }
-
-    .board > :global(.w-ctx) {
-      width: 23rem;
-    }
-
-    .board > :global(.w-tool) {
-      width: 17.5rem;
-    }
-
-    .board > :global([data-window]) {
-      opacity: 0;
-      translate: 0 24px;
-      scale: 0.97;
-      transition:
-        opacity 0.7s var(--ease-out),
-        translate 0.8s var(--ease-spring),
-        scale 0.8s var(--ease-spring),
-        rotate 0.5s var(--ease-spring),
-        box-shadow 0.25s;
-    }
-
-    .board:global(.landed) > :global([data-window]) {
-      opacity: 1;
-      translate: none;
-      scale: 1;
-    }
-
-    .board > :global(.w-ctx) {
-      transition-delay: 0.45s;
-    }
-    .board > :global(.w-tool:nth-of-type(2)) {
-      transition-delay: 0.6s;
-    }
-    .board > :global(.w-tool:nth-of-type(3)) {
-      transition-delay: 0.7s;
-    }
-    .board > :global(.w-tool:nth-of-type(4)) {
-      transition-delay: 0.8s;
-    }
-    .board > :global(.w-tool:nth-of-type(5)) {
-      transition-delay: 0.9s;
-    }
-
-    .wires {
-      opacity: 0;
-      transition: opacity 0.8s 1.1s;
-    }
-
-    .board:global(.landed) .wires {
-      opacity: 1;
-    }
-
-    .board > :global([data-window].dragging) {
-      transition:
-        box-shadow 0.25s,
-        scale 0.25s var(--ease-out);
-      transition-delay: 0s;
-      box-shadow: var(--shadow-lift);
-      scale: 1.015;
-      cursor: grabbing;
-    }
-
-    .board :global([data-handle]) {
-      cursor: grab;
-    }
-  }
-
-  .board > :global(.arrive) {
-    animation: arrive 0.9s var(--ease-out);
-  }
-
-  @keyframes arrive {
-    25% {
-      box-shadow:
-        0 0 0 1.5px var(--signal),
-        0 0 0 6px var(--signal-soft),
-        var(--shadow-win);
-    }
-  }
-
-  /* context.md */
-  .ctx-meta,
-  .tool-meta {
-    display: flex;
-    justify-content: space-between;
-    gap: 0.5rem;
-    padding: 0.8rem 1rem 0;
-    font-size: 0.74rem;
-    color: var(--muted);
-  }
-
-  .ctx-count {
-    font-family: var(--font-mono);
-    font-variant-numeric: tabular-nums;
-    color: var(--faint);
-  }
-
-  .ctx-lines {
-    margin: 0;
-    padding: 0.6rem 1rem 0.2rem;
-    font-size: 0.82rem;
-    line-height: 1.8;
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-
-  .h {
-    color: var(--ink);
-    font-weight: 600;
-  }
-
-  :global(.rule.new) {
-    background: var(--signal-soft);
-    box-shadow: -3px 0 0 var(--signal);
-    animation: settle 2.6s 0.8s ease forwards;
-  }
-
-  @keyframes settle {
-    to {
-      background: transparent;
-      box-shadow: -3px 0 0 transparent;
-    }
-  }
-
-  .add {
+  .search {
     display: flex;
     align-items: center;
-    gap: 0.6ch;
-    margin: 0.3rem 0.6rem 0.7rem;
-    padding: 0.15rem 0.4rem;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--bar);
-    font-family: var(--font-mono);
-    font-size: 0.82rem;
-    transition:
-      border-color 0.2s,
-      box-shadow 0.2s,
-      background 0.2s;
+    gap: 0.75rem;
+    height: 3.5rem;
+    padding: 0 1.25rem;
+    border-bottom: 1px solid var(--hairline);
+    color: var(--mute);
   }
 
-  .add:focus-within {
-    border-color: var(--signal);
-    background: var(--win);
-    box-shadow: 0 0 0 4px var(--signal-soft);
-  }
-
-  .dash {
-    color: var(--faint);
-  }
-
-  .add input {
+  .search-text {
     flex: 1;
-    min-width: 0;
-    height: 2rem;
-    padding: 0;
-    border: 0;
-    background: none;
-    color: var(--ink);
-    font: inherit;
-    caret-color: var(--signal);
+    color: var(--ash);
+    font-size: 1rem;
   }
 
-  .add input::placeholder {
-    color: var(--faint);
-  }
-
-  .add input:focus {
-    outline: none;
-  }
-
-  kbd {
+  .body {
     display: grid;
-    place-items: center;
-    min-width: 1.5rem;
-    height: 1.4rem;
-    border: 1px solid var(--line);
-    border-bottom-width: 2px;
-    border-radius: 5px;
-    background: var(--win);
-    font-size: 0.75rem;
-    color: var(--muted);
+    grid-template-columns: minmax(16rem, 22rem) 1fr;
+    min-height: 22rem;
   }
 
-  /* Hint under the file */
-  .hint {
+  .list {
+    display: grid;
+    align-content: start;
+    gap: 2px;
+    padding: 0.5rem;
+    border-right: 1px solid var(--hairline);
+  }
+
+  .group {
+    padding: 0.5rem 0.625rem 0.25rem;
+    color: var(--ash);
+    font-size: 0.75rem;
+    font-weight: 500;
+  }
+
+  .row {
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    column-gap: 0.75rem;
+    padding: 0.5rem 0.625rem;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .row:hover {
+    background: var(--surface-2);
+  }
+
+  .row[aria-selected='true'] {
+    background: var(--surface-4);
+  }
+
+  .icon {
+    grid-row: span 2;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: var(--r-sm);
+    border: 1px solid var(--hairline-soft);
+  }
+
+  .icon-green {
+    background: linear-gradient(135deg, var(--green), #1f7a52);
+  }
+
+  .icon-blue {
+    background: linear-gradient(135deg, var(--blue), #1f6c9c);
+  }
+
+  .icon-yellow {
+    background: linear-gradient(135deg, var(--yellow), #a06e00);
+  }
+
+  .icon-red {
+    background: linear-gradient(135deg, var(--red), #9c1f1f);
+  }
+
+  .row-title {
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .row-hint {
+    color: var(--ash);
+    font-size: 0.75rem;
+  }
+
+  .outputs {
+    min-width: 0;
+    background: var(--canvas);
+  }
+
+  .out {
+    height: 100%;
+    margin: 0;
+    padding: 1.25rem 1.5rem;
+    overflow-x: auto;
+    color: var(--body);
+    font-size: 0.8125rem;
+    line-height: 1.7;
+  }
+
+  /* Lines are injected with set:html, so they need :global to receive these rules. */
+  .out :global(.ln) {
+    display: block;
+    white-space: pre;
+  }
+
+  .out :global(.ln.cmd) {
+    color: var(--on-dark);
+  }
+
+  .out :global(.ln.ok) {
+    color: var(--green);
+  }
+
+  .out :global(.ln.warn) {
+    color: var(--yellow);
+  }
+
+  .out :global(.ln.bad) {
+    color: var(--red);
+  }
+
+  .out :global(.ln.dim) {
+    color: var(--ash);
+  }
+
+  .foot {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
-    max-width: 23rem;
-    font-size: 0.8rem;
-    color: var(--muted);
-    transition: opacity 0.4s;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.625rem 1rem;
+    border-top: 1px solid var(--hairline);
+    background: var(--surface-2);
+    color: var(--ash);
+    font-size: 0.75rem;
   }
 
-  .hint i {
-    flex: none;
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--signal);
-  }
-
-  .board:global(.used) .hint {
-    opacity: 0;
-  }
-
-  /* Tool files */
-  .tool-app {
-    font-weight: 500;
-    color: var(--ink-2);
-  }
-
-  .tool-state {
+  .foot-left,
+  .foot-right {
     display: inline-flex;
     align-items: center;
-    gap: 0.35rem;
-    white-space: nowrap;
-    font-family: var(--font-mono);
-    font-size: 0.68rem;
-    color: var(--ok);
+    gap: 0.375rem;
   }
 
-  .tool-state::before {
-    content: '';
-    width: 5px;
-    height: 5px;
-    border-radius: 50%;
-    background: currentColor;
-  }
-
-  .tool[data-status='waiting'] .tool-state {
-    color: var(--signal);
-  }
-
-  .tool[data-status='guarded'] .tool-state {
-    color: var(--ink);
-  }
-
-  .tool-lines {
-    display: grid;
-    margin: 0.5rem 0 0;
-    padding: 0 1rem 0.85rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    line-height: 1.75;
-  }
-
-  :global(.tl) {
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  :global(.tl.fresh) {
-    background: var(--signal-soft);
-    border-radius: 3px;
-    animation: settle-line 2.4s 0.8s ease forwards;
-  }
-
-  @keyframes settle-line {
-    to {
-      background: transparent;
-    }
-  }
-
-  /* Narrow screens: the board becomes a simple stack, no wires. */
-  @media (max-width: 63.99rem) {
-    .board {
-      height: auto;
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      gap: 0.8rem;
-      padding: 1rem;
+  @media (max-width: 48rem) {
+    .hero {
+      padding-top: 3.5rem;
     }
 
-    .board > :global(.w-ctx),
-    .hint {
-      grid-column: 1 / -1;
+    .body {
+      grid-template-columns: 1fr;
     }
 
-    .wires {
+    .list {
+      border-right: 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .out {
+      min-height: 14rem;
+    }
+
+    .foot-right {
       display: none;
-    }
-
-    .hint {
-      padding-inline: 0.25rem;
-    }
-  }
-
-  @media (max-width: 34rem) {
-    .board {
-      grid-template-columns: minmax(0, 1fr);
-      padding: 0.75rem;
     }
   }
 </style>

@@ -1,0 +1,220 @@
+---
+// Exactly which files Tell Once writes, and what one of them looks like before and after a sync.
+// The "after" text is the real result of `tellonce sync` on a file that was not imported.
+import { TOOLS, TOOLS_PLANNED } from '../data/site.js';
+---
+
+<section class="section" id="files" aria-labelledby="files-title">
+  <div class="wrap">
+    <div class="head" data-reveal>
+      <p class="kicker">Exactly what it changes</p>
+      <h2 class="title" id="files-title">The files your tools already read. Nothing else.</h2>
+      <p class="lead">
+        Tell Once writes one marked block into each tool's own instruction file. The terminal tool never reads your code or
+        your chats.
+      </p>
+    </div>
+
+    <div class="tools" data-reveal>
+      {
+        TOOLS.map((t) => (
+          <div class="tool card">
+            <div class="tool-top">
+              <span class="tool-name">{t.name}</span>
+              <span class:list={['badge', t.plan === 'Solo' && 'badge-blue']}>{t.plan === 'Solo' ? 'Solo plan' : 'Every plan'}</span>
+            </div>
+            <code class="tool-file">{t.file}</code>
+            <span class="tool-scope">{t.scope}</span>
+          </div>
+        ))
+      }
+    </div>
+    <p class="planned" data-reveal>
+      Not built yet: {TOOLS_PLANNED.join(', ')}. They are planned for Solo and are not on this list until they work.
+    </p>
+
+    <div class="diff" data-reveal>
+      <figure class="pane card">
+        <figcaption><span class="mono">~/.claude/CLAUDE.md</span><span class="badge">Before</span></figcaption>
+        <pre><span class="mine"># My notes
+
+Run tests with make test.</span></pre>
+      </figure>
+      <figure class="pane card">
+        <figcaption><span class="mono">~/.claude/CLAUDE.md</span><span class="badge badge-green">After sync</span></figcaption>
+        <pre><span class="block">&lt;!-- tellonce:start --&gt;
+&lt;!-- Managed by Tell Once. Edit ~/.tellonce/context.md and run `tellonce sync`. Changes made here are overwritten. --&gt;
+
+# My rules
+
+- Write in British English
+
+&lt;!-- tellonce:end --&gt;</span>
+
+<span class="mine"># My notes
+
+Run tests with make test.</span></pre>
+      </figure>
+    </div>
+
+    <div class="notes" data-reveal>
+      <div>
+        <h3>Backed up first</h3>
+        <p>
+          Every file is copied before it changes. <code>tellonce restore</code> undoes any of the last 20 changes to each
+          file, and undoing is recorded too.
+        </p>
+      </div>
+      <div>
+        <h3>Imported files move in</h3>
+        <p>
+          If <code>tellonce init</code> imports a file, its text moves into your context file and the first sync replaces
+          it. The original is kept.
+        </p>
+      </div>
+      <div>
+        <h3>Leave in one step</h3>
+        <p><code>tellonce unsync</code> removes every block, puts imported files back as they were, and deletes the files it created.</p>
+      </div>
+      <div>
+        <h3>See it before it happens</h3>
+        <p><code>tellonce sync --dry-run</code> lists every change without touching your tool files.</p>
+      </div>
+    </div>
+  </div>
+</section>
+
+<style>
+  .head {
+    max-width: 48rem;
+  }
+
+  .tools {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+
+  .tool {
+    display: grid;
+    gap: 0.5rem;
+    padding: 1.25rem;
+  }
+
+  .tool-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+  }
+
+  .tool-name {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .tool-file {
+    color: var(--body);
+    font-size: 0.8125rem;
+    overflow-wrap: anywhere;
+  }
+
+  .tool-scope {
+    color: var(--ash);
+    font-size: 0.8125rem;
+  }
+
+  .planned {
+    margin-top: 1rem;
+    color: var(--ash);
+    font-size: 0.875rem;
+  }
+
+  .diff {
+    display: grid;
+    grid-template-columns: 1fr 1.5fr;
+    gap: 1rem;
+    margin-top: 3rem;
+  }
+
+  .pane {
+    min-width: 0;
+    overflow: hidden;
+  }
+
+  figcaption {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem;
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--surface-2);
+    color: var(--mute);
+    font-size: 0.8125rem;
+  }
+
+  pre {
+    margin: 0;
+    padding: 1rem 1.25rem;
+    overflow-x: auto;
+    font-size: 0.8125rem;
+    line-height: 1.7;
+  }
+
+  .mine {
+    color: var(--body);
+  }
+
+  .block {
+    display: inline-block;
+    min-width: 100%;
+    padding-left: 0.75rem;
+    margin-left: -0.75rem;
+    border-left: 2px solid var(--green);
+    color: var(--green);
+  }
+
+  .notes {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 2rem;
+    margin-top: 3rem;
+    padding-top: 2rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .notes h3 {
+    font-size: 1rem;
+  }
+
+  .notes p {
+    margin-top: 0.5rem;
+    color: var(--mute);
+    font-size: 0.875rem;
+  }
+
+  .notes code {
+    color: var(--body);
+    font-size: 0.8125rem;
+  }
+
+  @media (max-width: 64rem) {
+    .tools,
+    .notes {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .diff {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .tools,
+    .notes {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

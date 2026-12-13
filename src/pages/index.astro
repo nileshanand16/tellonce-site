@@ -2,29 +2,28 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
+import Files from '../components/Files.astro';
 import Steps from '../components/Steps.astro';
 import Features from '../components/Features.astro';
-import Touches from '../components/Touches.astro';
-import Never from '../components/Never.astro';
-import Compare from '../components/Compare.astro';
-import Onboarding from '../components/Onboarding.astro';
+import Promises from '../components/Promises.astro';
+import Status from '../components/Status.astro';
 import Pricing from '../components/Pricing.astro';
+import Close from '../components/Close.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../data/site.js';
 ---
 
 <Base title={SITE_TITLE} description={SITE_DESCRIPTION}>
-  <div id="top"></div>
   <Header />
   <main id="main">
     <Hero />
-    <Touches />
+    <Files />
     <Steps />
-    <Never />
     <Features />
-    <Compare />
-    <Onboarding />
+    <Promises />
+    <Status />
     <Pricing />
+    <Close />
   </main>
   <Footer />
 </Base>

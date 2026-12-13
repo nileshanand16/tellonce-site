@@ -5,6 +5,8 @@ import {
   LEGAL,
   PAYMENT_PROVIDER,
   REFUND_DAYS,
+  SOLO,
+  TERMINAL,
   TRIAL_DAYS,
 } from '../data/site.js';
 ---
@@ -17,8 +19,10 @@ import {
   <div class="callout">
     <p><strong>The short version</strong></p>
     <ul>
-      <li>Try everything free for {TRIAL_DAYS} days. No card needed.</li>
-      <li>Your license is for you. Personal covers one computer, Pro up to three.</li>
+      <li>Try {TERMINAL.name} free for {TRIAL_DAYS} days. No card needed.</li>
+      <li>
+        Your license is for you. {TERMINAL.name} covers {TERMINAL.devices} computer, {SOLO.name} up to {SOLO.devices}.
+      </li>
       <li>Full refund within {REFUND_DAYS} days of paying, no questions asked.</li>
       <li>Your files are yours. Stopping never deletes anything.</li>
     </ul>
@@ -33,14 +37,18 @@ import {
 
   <h2>2. Free trial</h2>
   <p>
-    Your first {TRIAL_DAYS} days are free, with every feature. The trial starts the first time you open Tell Once. When
-    it ends, the app stops syncing new changes until you buy a license. Your files, backups and everything already
-    synced into your tools stay exactly as they are.
+    Your first {TRIAL_DAYS} days are free, with everything in {TERMINAL.name}: Claude Code, Codex CLI and Gemini CLI.
+    The trial starts the first time Tell Once checks your license: your first sync or dry run, <code>tellonce license</code>,
+    or a Claude Code session with the plugin. When it ends, the app stops syncing new changes until you buy a
+    license. Your files, backups and everything already synced into your tools stay exactly as they are, and you can
+    always remove Tell Once with <code>tellonce unsync</code>.
   </p>
 
   <h2>3. Your license</h2>
   <p>
-    When you buy Tell Once, you get a personal license. Personal covers one computer and the terminal tools (Claude Code, Codex CLI, Gemini CLI). Pro covers up to three computers and adds Cursor, Antigravity, VS Code Copilot and the short version for ChatGPT and Claude.ai.
+    When you buy Tell Once, you get a personal license. {TERMINAL.name} covers {TERMINAL.devices} computer and the
+    terminal tools (Claude Code, Codex CLI, Gemini CLI). {SOLO.name} covers up to {SOLO.devices} computers and adds
+    Cursor and the short version for ChatGPT and Claude.ai, plus more apps and editors as they are built.
     It is not for sharing with other people, and each person in a team needs their own license.
   </p>
   <ul>
@@ -53,15 +61,14 @@ import {
       until the end of the year you paid for. You get every update while your plan is active.
     </li>
     <li>
-      <strong>Lifetime</strong> is paid once and does not expire. It includes all future updates to Tell Once for as long as we
-      make it. Lifetime is a founding offer, limited to the first {FOUNDING_SEATS} buyers.
+      {`Lifetime is ${TERMINAL.name}, paid once, and does not expire. It includes all future updates to ${TERMINAL.name} for as long as we make it. Lifetime is a founding offer, limited to the first ${FOUNDING_SEATS} buyers.`}
     </li>
   </ul>
   <p>Please do not:</p>
   <ul>
     <li>Share, sell or publish your license key.</li>
     <li>Get around the trial or the license check.</li>
-    <li>Copy, resell or redistribute Tell Once, or try to extract its source code, except where the law allows it.</li>
+    <li>Copy, resell or redistribute Tell Once, except where its source license or the law allows it.</li>
   </ul>
 
   <h2>4. Payments</h2>

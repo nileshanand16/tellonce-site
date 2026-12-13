@@ -1,359 +1,212 @@
 ---
-import Window from './Window.astro';
-import { TOOLS } from '../data/site.js';
-
-const STEPS = [
+// How it works: the four commands, in order, with what each one really does.
+const steps = [
   {
     cmd: 'tellonce init',
     title: 'Start from what you have',
-    text: 'Creates your file and pulls in what is already in CLAUDE.md, AGENTS.md and GEMINI.md.',
-    out: [
-      ['ok', 'Found CLAUDE.md, AGENTS.md, GEMINI.md'],
-      ['ok', 'Merged into ~/.tellonce/context.md'],
-    ],
+    body: 'Creates ~/.tellonce/context.md and imports CLAUDE.md, AGENTS.md and GEMINI.md if it finds them.',
   },
   {
     cmd: 'tellonce edit',
     title: 'Tidy it up',
-    text: 'Opens the file in your own editor. It is plain markdown.',
-    out: [['dim', 'Opening ~/.tellonce/context.md in your editor']],
+    body: 'Opens the file in your own editor. It is plain markdown. Or add one line at a time with tellonce add.',
   },
   {
     cmd: 'tellonce check',
     title: 'Catch problems early',
-    text: 'Flags a file that is too long, dates that have passed, rules that clash, and secrets.',
-    out: [
-      ['warn', 'Two rules may clash: "use tabs" and "2 spaces"'],
-      ['warn', 'A date in your file has passed'],
-      ['ok', 'One secret will be hidden from your tools'],
-    ],
+    body: 'Flags a file that is too long, dates that have passed, rules that may contradict, duplicates and secrets.',
   },
   {
     cmd: 'tellonce sync',
     title: 'Write it everywhere',
-    text: 'Writes it into every tool. Change one line later and run it again.',
-    out: [
-      ['ok', 'Claude Code   ~/.claude/CLAUDE.md'],
-      ['ok', 'Codex         ~/.codex/AGENTS.md'],
-      ['ok', 'Gemini CLI    ~/.gemini/GEMINI.md'],
-      ['ok', 'Cursor        .cursor/rules/tellonce.mdc'],
-    ],
+    body: 'Writes it into each tool. After that, add, replace and remove sync on their own.',
   },
 ];
 ---
 
-<section id="how" class="section" aria-labelledby="how-title">
+<section class="section" id="how" aria-labelledby="how-title">
   <div class="wrap">
-    <div class="desk-head" data-reveal>
-      <p class="eyebrow">How it works</p>
-      <h2 id="how-title">Four steps. <em>About a minute.</em></h2>
-      <p>In the terminal it is four commands, and they work today. In the Mac app they become four buttons. Click a step to run it.</p>
+    <div class="head" data-reveal>
+      <p class="kicker">How it works</p>
+      <h2 class="title" id="how-title">Four commands. About a minute.</h2>
+      <p class="lead">Tell Once is a terminal tool today. Each step is one command you can read before you run it.</p>
     </div>
 
-    <div data-reveal>
-      <Window title="Terminal" class="steps-win" active>
-        <div class="layout" data-steps>
-          <ol class="side">
-            {
-              STEPS.map((step, i) => (
-                <li>
-                  <button type="button" class="step" data-step={i} aria-pressed={i === 0 ? 'true' : 'false'}>
-                    <span class="num">{i + 1}</span>
-                    <span class="body">
-                      <span class="title">{step.title}</span>
-                      <code class="cmd">{step.cmd}</code>
-                      <span class="text">{step.text}</span>
-                    </span>
-                  </button>
-                </li>
-              ))
-            }
-          </ol>
-          <pre class="pane" aria-live="polite"><code data-term /></pre>
-        </div>
-      </Window>
-    </div>
+    <ol class="steps" data-reveal>
+      {
+        steps.map((s, i) => (
+          <li class="step card">
+            <span class="num" aria-hidden="true">{i + 1}</span>
+            <h3>{s.title}</h3>
+            <code class="cmd">
+              <span class="prompt" aria-hidden="true">$</span> {s.cmd}
+            </code>
+            <p>{s.body}</p>
+          </li>
+        ))
+      }
+    </ol>
 
-    <div id="plugin" class="plugin" data-reveal>
-      <Window title="Works with">
-        <div class="plugin-body">
-          <div>
-            <h3>Not a terminal person? You never have to open one.</h3>
-            <p>
-              The Mac app will do all of this with buttons. On Claude Code, the included plugin asks
-              <q>Save to your context?</q> when you mention something lasting, and only saves on yes.
-            </p>
-          </div>
-          <ul class="tools" aria-label="Supported tools">
-            {TOOLS.map((tool) => <li>{tool}</li>)}
-          </ul>
+    <div class="plugin card" data-reveal>
+      <div class="plugin-copy">
+        <span class="badge">Included</span>
+        <h3>A Claude Code plugin that asks before it saves</h3>
+        <p>
+          When you mention something lasting, the plugin tells Claude to ask <q>Save to your context?</q> with Yes, No or
+          Edit. Claude Code's permission prompt shows you each save command before it runs, as long as you have not allowlisted it. Saves can be undone with tellonce restore. You can also
+          switch your context on or off per project or per session.
+        </p>
+      </div>
+      <div class="ask" aria-hidden="true">
+        <p class="ask-q">Save to your context? <span>"We use Postgres 16 for every new service." → Decisions</span></p>
+        <div class="ask-opts">
+          <span class="opt opt-on">Yes</span>
+          <span class="opt">No</span>
+          <span class="opt">Edit</span>
         </div>
-      </Window>
+      </div>
     </div>
   </div>
 </section>
 
-<script define:vars={{ STEPS }}>
-  const TYPE_MS = 38;
-  const LINE_MS = 150;
-  const AUTO_MS = 4200;
-  const ICONS = { ok: '✓', warn: '!', dim: '›' };
-
-  const root = document.querySelector('[data-steps]');
-  const term = root?.querySelector('[data-term]');
-  const buttons = [...(root?.querySelectorAll('[data-step]') ?? [])];
-  const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  let timers = [];
-  let current = -1;
-  let auto = 0;
-
-  function span(className, text) {
-    const el = document.createElement('span');
-    el.className = className;
-    el.textContent = text;
-    return el;
-  }
-
-  function later(fn, ms) {
-    if (reduced) fn();
-    else timers.push(setTimeout(fn, ms));
-  }
-
-  function show(index) {
-    if (!term || index === current) return;
-    current = index;
-    for (const t of timers) clearTimeout(t);
-    timers = [];
-    buttons.forEach((b, i) => b.setAttribute('aria-pressed', String(i === index)));
-
-    const step = STEPS[index];
-    term.textContent = '';
-    term.append(span('ps', '~/projects $ '));
-    const typed = span('typed', '');
-    const caret = span('caret', '');
-    term.append(typed, caret);
-    [...step.cmd].forEach((_, i) => later(() => (typed.textContent = step.cmd.slice(0, i + 1)), (i + 1) * TYPE_MS));
-    const outAt = (step.cmd.length + 4) * TYPE_MS;
-    later(() => caret.remove(), outAt);
-    step.out.forEach(([kind, text], i) => {
-      later(() => {
-        const row = span(`out ${kind}`, '\n');
-        row.append(span('ico', `${ICONS[kind]} `), document.createTextNode(text));
-        term.append(row);
-      }, outAt + (i + 1) * LINE_MS);
-    });
-    later(() => term.append(span('ps', '\n~/projects $ '), span('caret', '')), outAt + (step.out.length + 1) * LINE_MS);
-  }
-
-  function stopAuto() {
-    clearInterval(auto);
-    auto = 0;
-  }
-
-  buttons.forEach((button, i) =>
-    button.addEventListener('click', () => {
-      stopAuto();
-      show(i);
-    }),
-  );
-
-  // Step through on its own while on screen, until someone clicks.
-  let clicked = false;
-  buttons.forEach((b) => b.addEventListener('click', () => (clicked = true)));
-  const seen = new IntersectionObserver(
-    (entries) => {
-      const visible = entries.some((e) => e.isIntersecting);
-      if (visible && !auto && !clicked && !reduced) {
-        auto = setInterval(() => show((current + 1) % STEPS.length), AUTO_MS);
-      } else if (!visible) {
-        stopAuto();
-      }
-    },
-    { threshold: 0.4 },
-  );
-  if (root) seen.observe(root);
-  show(0);
-</script>
-
 <style>
-  .layout {
+  .head {
+    max-width: 48rem;
+  }
+
+  .steps {
     display: grid;
-    grid-template-columns: minmax(16rem, 0.8fr) minmax(0, 1.2fr);
-    min-height: 22rem;
-  }
-
-  .side {
-    margin: 0;
-    padding: 0.6rem;
-    list-style: none;
-    background: var(--bar);
-    border-right: 1px solid var(--line);
-  }
-
-  .step {
-    display: flex;
-    gap: 0.75rem;
-    width: 100%;
-    padding: 0.65rem 0.7rem;
-    border: 0;
-    border-radius: 7px;
-    background: none;
-    color: inherit;
-    font: inherit;
-    text-align: left;
-    cursor: default;
-  }
-
-  .step:hover {
-    background: rgb(0 0 0 / 0.04);
-  }
-
-  .step[aria-pressed='true'] {
-    background: var(--ink);
-    color: #fff;
-  }
-
-  .num {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 1.4rem;
-    height: 1.4rem;
-    border-radius: 50%;
-    border: 1px solid var(--line);
-    background: var(--win);
-    color: var(--muted);
-    font-size: 0.72rem;
-    font-weight: 700;
-  }
-
-  .step[aria-pressed='true'] .num {
-    border-color: transparent;
-    background: #fff;
-    color: var(--blue);
-  }
-
-  .body {
-    display: grid;
-    gap: 0.15rem;
-  }
-
-  .title {
-    font-weight: 600;
-    font-size: 0.92rem;
-  }
-
-  .cmd {
-    font-size: 0.74rem;
-    color: var(--muted);
-  }
-
-  .text {
-    display: none;
-    margin-top: 0.2rem;
-    font-size: 0.82rem;
-    line-height: 1.4;
-    opacity: 0.9;
-  }
-
-  .step[aria-pressed='true'] .cmd {
-    color: rgb(255 255 255 / 0.8);
-  }
-
-  .step[aria-pressed='true'] .text {
-    display: block;
-  }
-
-  .pane {
-    margin: 0;
-    padding: 1.1rem 1.25rem;
-    background: var(--term);
-    color: var(--term-ink);
-    font-size: 0.86rem;
-    line-height: 1.75;
-    white-space: pre-wrap;
-  }
-
-  .pane :global(.ps) {
-    color: var(--signal);
-  }
-
-  .pane :global(.out) {
-    color: #c8d2cc;
-  }
-
-  .pane :global(.ok .ico) {
-    color: #8fd4ac;
-  }
-
-  .pane :global(.warn .ico) {
-    color: #e6b765;
-  }
-
-  .pane :global(.dim .ico) {
-    color: var(--term-dim);
-  }
-
-  .plugin {
-    margin-top: 1.5rem;
-    max-width: 52rem;
-    margin-left: auto;
-  }
-
-  .plugin-body {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-    gap: 1.5rem;
-    align-items: center;
-    padding: 1.25rem 1.4rem;
-  }
-
-  .plugin h3 {
-    font-size: 1.15rem;
-    letter-spacing: -0.015em;
-  }
-
-  .plugin p {
-    margin-top: 0.4rem;
-    color: var(--muted);
-    font-size: 0.92rem;
-  }
-
-  q {
-    color: var(--ink);
-    font-style: italic;
-  }
-
-  .tools {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.45rem;
-    margin: 0;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 1rem;
+    margin-top: 3rem;
     padding: 0;
     list-style: none;
   }
 
-  .tools li {
-    padding: 0.35rem 0.75rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--bar);
-    font-size: 0.84rem;
-    color: var(--ink-2);
+  .step {
+    display: grid;
+    align-content: start;
+    gap: 0.75rem;
+    padding: 1.5rem;
   }
 
-  @media (max-width: 50rem) {
-    .layout,
-    .plugin-body {
-      grid-template-columns: minmax(0, 1fr);
+  .num {
+    display: grid;
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-sm);
+    background: var(--surface-3);
+    color: var(--on-dark-mute);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  h3 {
+    font-size: 1.125rem;
+    line-height: 1.4;
+    letter-spacing: 0.2px;
+  }
+
+  .cmd {
+    display: block;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-sm);
+    background: var(--canvas);
+    color: var(--on-dark);
+    font-size: 0.8125rem;
+  }
+
+  .prompt {
+    color: var(--ash);
+  }
+
+  .step p {
+    color: var(--mute);
+    font-size: 0.875rem;
+  }
+
+  .plugin {
+    display: grid;
+    grid-template-columns: 1.2fr 1fr;
+    align-items: center;
+    gap: 2rem;
+    margin-top: 1rem;
+    padding: 1.5rem;
+    background: var(--surface-2);
+  }
+
+  .plugin-copy {
+    display: grid;
+    justify-items: start;
+    gap: 0.75rem;
+  }
+
+  .plugin-copy p {
+    color: var(--mute);
+    font-size: 0.9375rem;
+  }
+
+  q {
+    color: var(--ink);
+  }
+
+  .ask {
+    padding: 1rem;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+  }
+
+  .ask-q {
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .ask-q span {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--mute);
+    font-weight: 400;
+  }
+
+  .ask-opts {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 0.875rem;
+  }
+
+  .opt {
+    padding: 0.25rem 0.75rem;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-sm);
+    background: var(--surface-3);
+    color: var(--body);
+    font-size: 0.8125rem;
+  }
+
+  .opt-on {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+
+  @media (max-width: 64rem) {
+    .steps {
+      grid-template-columns: repeat(2, 1fr);
     }
-    .side {
-      border-right: 0;
-      border-bottom: 1px solid var(--line);
+
+    .plugin {
+      grid-template-columns: 1fr;
     }
-    .pane {
-      min-height: 12rem;
-      font-size: 0.78rem;
+  }
+
+  @media (max-width: 30rem) {
+    .steps {
+      grid-template-columns: 1fr;
     }
   }
 </style>
