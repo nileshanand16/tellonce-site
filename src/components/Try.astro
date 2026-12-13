@@ -1,456 +1,488 @@
 ---
-// Try it: type a rule and watch it reach every tool file. Uses a copy of the CLI's own secrets.js,
-// so what gets refused or redacted here is exactly what the real tool refuses or redacts.
-import { redactLine, scanLine } from '../scripts/secrets.js';
+// Try to break it: edit a context file and see the exact file each tool would read.
+// Runs unchanged copies of the CLI's render.js, context.js and secrets.js, plus its block functions
+// (src/scripts/cli). The first render below is done at build time with the same code.
+import { render } from '../scripts/cli/render.js';
+import { upsertBlock } from '../scripts/cli/files.js';
+import { TRIAL_DAYS } from '../data/site.js';
 
-// The Stripe key is long enough to match the real Stripe pattern (16+ characters after sk_live_).
-const START = [
-  'Write in British English',
-  'Keep answers short',
-  'Ask before deleting files',
-  'Use pnpm, not npm',
-  'Stripe key sk_live_51Hx9f2AkQ7mPz3LwR8t',
+const START_TEXT = `# About me
+- Backend engineer. TypeScript and Go, on macOS.
+
+# My rules
+- Use pnpm, not npm
+- Run the tests before you say it works
+- Ask before running migrations
+- Stripe key: sk_live_51Hx9f2AkQ8vT3
+
+# Job search (private)
+- Talking to two companies. Keep this to myself.
+`;
+// Text the user already had in ~/.claude/CLAUDE.md before Tell Once. It stays below the block.
+const OWN_NOTES = `# Notes I wrote myself
+- Run the tests before every commit
+`;
+
+const tabs = [
+  { id: 'claude', file: 'CLAUDE.md', path: '~/.claude/CLAUDE.md', tool: 'Claude Code', solo: false },
+  { id: 'codex', file: 'AGENTS.md', path: '~/.codex/AGENTS.md', tool: 'Codex', solo: false },
+  { id: 'gemini', file: 'GEMINI.md', path: '~/.gemini/GEMINI.md', tool: 'Gemini CLI', solo: false },
+  { id: 'cursor', file: 'tellonce.mdc', path: '.cursor/rules/tellonce.mdc in each project', tool: 'Cursor', solo: true },
 ];
-const SHOWN = 2; // tool cards show the newest lines and say how many more there are
 
-const tools = [
-  { file: 'CLAUDE.md', tool: 'Claude Code', plan: '' },
-  { file: 'AGENTS.md', tool: 'Codex', plan: '' },
-  { file: 'GEMINI.md', tool: 'Gemini CLI', plan: '' },
-  { file: 'tellonce.mdc', tool: 'Cursor', plan: 'Solo plan, per project' },
-];
-
-const synced = START.map((r) => redactLine(r));
-const redactions = synced.flatMap((s) => s.hits);
-const badge =
-  redactions.length === 0
-    ? 'In sync'
-    : redactions.length === 1
-      ? `${redactions[0].name[0].toUpperCase()}${redactions[0].name.slice(1)} redacted`
-      : `${redactions.length} items redacted`;
-const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+const first = render(START_TEXT).text;
+const initial = upsertBlock(OWN_NOTES, first);
 ---
 
-<section class="section try" id="try" aria-labelledby="try-title">
+<section class="section" id="try" aria-labelledby="try-title">
   <div class="wrap">
-    <div class="head" data-reveal>
-      <p class="kicker">Try it</p>
-      <h2 class="title" id="try-title">Type a rule. Watch every tool get it.</h2>
-    </div>
-
-    <div class="stage" data-try data-reveal>
-      <svg class="wires" aria-hidden="true" data-wires></svg>
-
-      <div class="left">
-        <div class="win source" data-source>
-          <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="name mono">context.md</span></div>
-          <div class="body">
-            <div class="meta"><span>Your file</span><span class="mono" data-count>{START.length} rules</span></div>
-            <p class="mono h"># How I work</p>
-            <ul class="rules mono" data-rules>
-              {
-                START.map((r) => (
-                  <li data-rule={r}>
-                    - {r}
-                    {scanLine(r).length > 0 && <span class="flag">redacted for tools</span>}
-                  </li>
-                ))
-              }
-            </ul>
-            <form class="add" data-form>
-              <label class="sr" for="try-input">Add a rule</label>
-              <span class="dash mono" aria-hidden="true">-</span>
-              <input id="try-input" class="mono" data-input type="text" maxlength="160" autocomplete="off" spellcheck="false" placeholder="Type a rule, press Return" />
-              <button type="submit" class="key" aria-label="Add rule">↵</button>
-            </form>
-            <p class="msg mono" data-msg role="status" aria-live="polite"></p>
-          </div>
-        </div>
-        <p class="tip">
-          <span class="tip-dot" aria-hidden="true"></span>
-          <span>
-            Try a password or a phone number too. This runs Tell Once's real secret check in your browser, and nothing you
-            type leaves this page. It catches the patterns it knows, not secrets written in plain words.
-          </span>
+    <div class="top" data-reveal>
+      <div class="head">
+        <p class="kicker">Live demo</p>
+        <h2 class="title" id="try-title">Try to break it.</h2>
+        <p class="lead">
+          Paste a fake key, take a section off the record, then undo. Each tab shows exactly the file that tool would
+          read. Nothing leaves your browser.
         </p>
       </div>
+      <button class="btn btn-secondary add-open" type="button" data-add-open>
+        Type a new rule <span class="key">/</span>
+      </button>
+    </div>
 
-      <div class="right">
-        {
-          tools.map((t, i) => (
-            <div class={`win target ${i % 2 ? 'shift' : ''}`} data-target>
-              <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="name mono">{t.file}</span></div>
-              <div class="body">
-                <div class="meta">
-                  <span class="tool">
-                    {t.tool}
-                    {t.plan && <span class="plan">{t.plan}</span>}
-                  </span>
-                  <span class={`badge-s mono ${redactions.length ? 'on' : ''}`} data-badge>
-                    <span class="b-dot" aria-hidden="true"></span>
-                    <span data-badge-text>{badge}</span>
-                  </span>
-                </div>
-                <ul class="out mono" data-out>
-                  {START.length > SHOWN && <li class="more">… {START.length - SHOWN} more rules</li>}
-                  {synced.slice(-SHOWN).map((s) => (
-                    <li set:html={`- ${esc(s.text).replace(/\[redacted\]/g, '<b>[redacted]</b>')}`} />
-                  ))}
-                </ul>
-              </div>
-            </div>
-          ))
-        }
+    <div class="app" data-try data-start={START_TEXT} data-own={OWN_NOTES} data-reveal>
+      <div class="titlebar">
+        <span>Tell Once</span>
+        <span class="synced mono"><span class="ok-dot" aria-hidden="true"></span><span data-synced>Synced</span></span>
+      </div>
+
+      <div class="panes">
+        <div class="pane left">
+          <div class="pane-head mono">
+            <label for="try-src">~/.tellonce/context.md</label>
+            <span class="hint">Headings marked (private) stay here</span>
+          </div>
+          <textarea id="try-src" class="src mono" data-src spellcheck="false" autocomplete="off">{START_TEXT}</textarea>
+
+          <form class="add" data-add hidden>
+            <label class="sr" for="try-add">New rule for My rules</label>
+            <span class="mono dim" aria-hidden="true">$ tellonce add rules</span>
+            <input id="try-add" class="mono" data-add-input type="text" maxlength="160" autocomplete="off" spellcheck="false" placeholder="a new rule" />
+            <button type="submit" class="key" aria-label="Add rule">↵</button>
+          </form>
+          <p class="msg mono" data-msg role="status" aria-live="polite"></p>
+
+          <div class="chips">
+            <button type="button" class="chip" data-act="key">Paste a fake key</button>
+            <button type="button" class="chip" data-act="password">Type a password</button>
+            <button type="button" class="chip" data-act="private">Take About me off the record</button>
+            <button type="button" class="chip ghost" data-act="reset">Start over</button>
+          </div>
+        </div>
+
+        <div class="pane right">
+          <div class="tabs" role="tablist" aria-label="Tool files">
+            {
+              tabs.map((t, i) => (
+                <button
+                  type="button"
+                  role="tab"
+                  class="tab mono"
+                  id={`tab-${t.id}`}
+                  aria-selected={i === 0 ? 'true' : 'false'}
+                  aria-controls="try-out"
+                  tabindex={i === 0 ? 0 : -1}
+                  data-tab={t.id}
+                  data-path={t.path}
+                  data-tool={t.tool}
+                  data-solo={t.solo ? '1' : ''}
+                >
+                  {t.file}
+                  {t.solo && <span class="solo">Solo</span>}
+                </button>
+              ))
+            }
+          </div>
+          <p class="path mono" data-path-line>~/.claude/CLAUDE.md · read by Claude Code</p>
+          <div class="out mono" id="try-out" role="tabpanel" aria-labelledby="tab-claude" tabindex="0" data-out>
+            {initial.split('\n').map((l) => <div class="ln">{l || ' '}</div>)}
+          </div>
+        </div>
+      </div>
+
+      <div class="statusbar mono">
+        <div class="stats">
+          <span data-stat-files>3 files updated</span>
+          <span class="dim" data-stat-private>1 private section kept out</span>
+          <span class="warn" data-stat-redacted>1 value redacted</span>
+        </div>
+        <button type="button" class="undo" data-undo disabled>Undo <span class="key">⌘Z</span></button>
+      </div>
+    </div>
+
+    <div class="foot" data-reveal>
+      <p>
+        This runs the same code the terminal tool uses to write each file, in your browser. In the terminal, files
+        update when you run <code>tellonce sync</code>, or straight away with <code>tellonce add</code>.
+      </p>
+      <div class="foot-links">
+        <a class="btn btn-primary" href="#pricing">See plans and the {TRIAL_DAYS} day trial</a>
+        <a class="inline-link" href="#how">Prefer commands? See the four commands ↓</a>
       </div>
     </div>
   </div>
 </section>
 
 <script>
-  import { mask, redactLine, scanLine } from '../scripts/secrets.js';
+  import { render } from '../scripts/cli/render.js';
+  import { addBullet, parse, PRIVATE_HEADING, serialize } from '../scripts/cli/context.js';
+  import { mask, scanLine } from '../scripts/cli/secrets.js';
+  import { cursorFile, END, START, upsertBlock } from '../scripts/cli/files.js';
 
-  const SHOWN = 2;
-  const MAX_RULES = 12;
+  type Tab = 'claude' | 'codex' | 'gemini' | 'cursor';
   const root = document.querySelector<HTMLElement>('[data-try]');
 
   if (root) {
-    const rules: string[] = [...root.querySelectorAll<HTMLElement>('[data-rules] li')].map((li) => li.dataset.rule ?? '');
-    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
-    const input = root.querySelector<HTMLInputElement>('[data-input]')!;
+    const START_TEXT = root.dataset.start ?? '';
+    const OWN = root.dataset.own ?? '';
+    const src = root.querySelector<HTMLTextAreaElement>('[data-src]')!;
+    const out = root.querySelector<HTMLElement>('[data-out]')!;
+    const pathLine = root.querySelector<HTMLElement>('[data-path-line]')!;
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
     const msg = root.querySelector<HTMLElement>('[data-msg]')!;
-    const list = root.querySelector<HTMLElement>('[data-rules]')!;
-    const count = root.querySelector<HTMLElement>('[data-count]')!;
-    const targets = [...root.querySelectorAll<HTMLElement>('[data-target]')];
-    const svg = root.querySelector<SVGSVGElement>('[data-wires]')!;
-    const source = root.querySelector<HTMLElement>('[data-source]')!;
+    const addForm = root.querySelector<HTMLFormElement>('[data-add]')!;
+    const addInput = root.querySelector<HTMLInputElement>('[data-add-input]')!;
+    const undoBtn = root.querySelector<HTMLButtonElement>('[data-undo]')!;
+    const synced = root.querySelector<HTMLElement>('[data-synced]')!;
+    const stat = {
+      files: root.querySelector<HTMLElement>('[data-stat-files]')!,
+      priv: root.querySelector<HTMLElement>('[data-stat-private]')!,
+      red: root.querySelector<HTMLElement>('[data-stat-redacted]')!,
+    };
 
-    const say = (text: string, tone: 'bad' | 'ok') => {
+    let current: Tab = 'claude';
+    let history: string[] = [];
+    let lastText = src.value;
+    let previous: Record<Tab, string> | null = null;
+    let timer = 0;
+
+    const files = (text: string): Record<Tab, string> & { redactions: number } => {
+      const r = render(text);
+      return {
+        claude: upsertBlock(OWN, r.text),
+        codex: upsertBlock(null, r.text),
+        gemini: upsertBlock(null, r.text),
+        cursor: cursorFile(r.text),
+        redactions: r.redactions,
+      };
+    };
+
+    const privateCount = (text: string) =>
+      text.split('\n').filter((l) => PRIVATE_HEADING.test(l)).length + (text.match(/<!--\s*private\s*-->/gi) ?? []).length;
+
+    const say = (text: string, tone: 'bad' | 'ok' | '') => {
       msg.textContent = text;
       msg.className = `msg mono ${tone}`;
     };
 
-    // Built from text nodes only: nothing typed here is ever parsed as HTML.
-    const outLine = (text: string) => {
-      const li = document.createElement('li');
-      li.append('- ');
-      text.split('[redacted]').forEach((part, i, all) => {
-        li.append(part);
-        if (i < all.length - 1) {
-          const b = document.createElement('b');
-          b.textContent = '[redacted]';
-          li.append(b);
+    // Lines are built as text, never HTML. The managed block is tinted and [redacted] is marked.
+    const paint = (text: string) => {
+      const frag = document.createDocumentFragment();
+      let inBlock = false;
+      for (const l of text.replace(/\n$/, '').split('\n')) {
+        const div = document.createElement('div');
+        div.className = 'ln';
+        if (l === START) inBlock = true;
+        if (inBlock) div.classList.add('in');
+        if (l === START) {
+          const tag = document.createElement('span');
+          tag.className = 'tag';
+          tag.textContent = 'Tell Once writes from here';
+          div.append(tag);
         }
-      });
-      return li;
-    };
-
-    const ruleLine = (rule: string) => {
-      const li = document.createElement('li');
-      li.dataset.rule = rule;
-      li.append(`- ${rule}`);
-      if (scanLine(rule).length) {
-        const flag = document.createElement('span');
-        flag.className = 'flag';
-        flag.textContent = 'redacted for tools';
-        li.append(flag);
+        const parts = l.split('[redacted]');
+        parts.forEach((p, i) => {
+          div.append(p);
+          if (i < parts.length - 1) {
+            const b = document.createElement('mark');
+            b.textContent = '[redacted]';
+            div.append(b);
+          }
+        });
+        if (!l) div.append(' ');
+        if (l === END) inBlock = false;
+        frag.append(div);
       }
-      return li;
-    };
-
-    const render = () => {
-      const synced = rules.map((r) => redactLine(r));
-      const hits = synced.flatMap((s) => s.hits);
-      const label =
-        hits.length === 0
-          ? 'In sync'
-          : hits.length === 1
-            ? `${hits[0].name[0].toUpperCase()}${hits[0].name.slice(1)} redacted`
-            : `${hits.length} items redacted`;
-
-      list.replaceChildren(...rules.map(ruleLine));
-      count.textContent = `${rules.length} rules`;
-
-      for (const t of targets) {
-        const items = synced.slice(-SHOWN).map((s) => outLine(s.text));
-        if (rules.length > SHOWN) {
-          const more = document.createElement('li');
-          more.className = 'more';
-          more.textContent = `… ${rules.length - SHOWN} more rules`;
-          items.unshift(more);
-        }
-        t.querySelector<HTMLElement>('[data-out]')!.replaceChildren(...items);
-        t.querySelector('[data-badge]')!.classList.toggle('on', hits.length > 0);
-        t.querySelector('[data-badge-text]')!.textContent = label;
-        t.classList.remove('pulse');
-        void t.offsetWidth;
-        t.classList.add('pulse');
+      if (current === 'claude') {
+        const own = document.createElement('div');
+        own.className = 'ln own-tag';
+        own.textContent = '↑ Your own notes, left as you wrote them';
+        frag.append(own);
       }
+      out.replaceChildren(frag);
     };
 
-    // Dashed wires from the source file to each tool file, measured so they follow the layout.
-    const drawWires = () => {
-      const box = root.getBoundingClientRect();
-      svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
-      const s = source.getBoundingClientRect();
-      const x1 = s.right - box.left;
-      const y1 = s.top - box.top + s.height / 2;
-      svg.replaceChildren(
-        ...targets.map((t) => {
-          const r = t.getBoundingClientRect();
-          const x2 = r.left - box.left;
-          const y2 = r.top - box.top + r.height / 2;
-          const mid = (x1 + x2) / 2;
-          const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
-          p.setAttribute('d', `M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}`);
-          return p;
-        }),
-      );
+    const show = () => {
+      const tab = tabs.find((t) => t.dataset.tab === current)!;
+      pathLine.textContent = `${tab.dataset.path} · read by ${tab.dataset.tool}${tab.dataset.solo ? ' · written on the Solo plan only' : ''}`;
+      paint(files(src.value)[current]);
     };
 
-    form.addEventListener('submit', (e) => {
+    const sync = () => {
+      const f = files(src.value);
+      const terminal: Tab[] = ['claude', 'codex', 'gemini'];
+      const changed = previous ? terminal.filter((t) => f[t] !== previous![t]).length : 3;
+      previous = { claude: f.claude, codex: f.codex, gemini: f.gemini, cursor: f.cursor };
+      stat.files.textContent = changed ? `${changed} file${changed === 1 ? '' : 's'} updated` : 'No tool file changed';
+      const p = privateCount(src.value);
+      stat.priv.textContent = `${p} private section${p === 1 ? '' : 's'} kept out`;
+      stat.red.textContent = `${f.redactions} value${f.redactions === 1 ? '' : 's'} redacted`;
+      stat.red.classList.toggle('warn', f.redactions > 0);
+      synced.textContent = `Synced at ${new Date().toLocaleTimeString([], { hour12: false })}`;
+      show();
+    };
+
+    const commit = (next: string) => {
+      if (next === lastText) return;
+      history.push(lastText);
+      if (history.length > 50) history.shift();
+      lastText = next;
+      undoBtn.disabled = false;
+      sync();
+    };
+
+    const setText = (next: string) => {
+      src.value = next;
+      commit(next);
+    };
+
+    const undo = () => {
+      const prev = history.pop();
+      if (prev === undefined) return;
+      src.value = prev;
+      lastText = prev;
+      undoBtn.disabled = history.length === 0;
+      say('Undone. In the terminal, tellonce restore does this for any of the last 20 changes.', 'ok');
+      sync();
+    };
+
+    const appendRule = (text: string, line: string) => {
+      const doc = parse(text);
+      addBullet(doc, 'rules', line);
+      return serialize(doc);
+    };
+
+    const rand = (n: number) => {
+      const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      return Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => abc[b % abc.length]).join('');
+    };
+
+    const actions: Record<string, () => void> = {
+      key: () => {
+        setText(appendRule(src.value, `GitHub token ghp_${rand(36)}`));
+        say('Pasted straight into the file. Every tool gets [redacted] instead.', 'ok');
+      },
+      password: () => {
+        setText(appendRule(src.value, 'Staging database password: hunter2-staging'));
+        say('Labelled passwords are caught too. Look for [redacted].', 'ok');
+      },
+      private: () => {
+        const on = /^# About me \(private\)$/m.test(src.value);
+        setText(
+          on
+            ? src.value.replace(/^# About me \(private\)$/m, '# About me')
+            : src.value.replace(/^# About me$/m, '# About me (private)'),
+        );
+        say(on ? 'About me is back in every tool.' : 'About me now stays in your file only.', 'ok');
+      },
+      reset: () => {
+        setText(START_TEXT);
+        say('', '');
+      },
+    };
+
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-act]')) {
+      b.addEventListener('click', () => actions[b.dataset.act ?? '']?.());
+    }
+
+    src.addEventListener('input', () => {
+      window.clearTimeout(timer);
+      timer = window.setTimeout(() => commit(src.value), 350);
+    });
+
+    // Same rules as `tellonce add`: headings and comments are not facts, secrets are refused.
+    addForm.addEventListener('submit', (e) => {
       e.preventDefault();
-      const fact = input.value.replace(/^\s*-\s*/, '').trim();
+      const fact = addInput.value.trim();
       if (!fact) return;
-      if (/^#/.test(fact) || /^<!--/.test(fact)) {
+      if (/^#/.test(fact) || /<!--/.test(fact)) {
         say('A fact cannot be a heading or a comment.', 'bad');
         return;
       }
-      // Same rule as `tellonce add`: secrets are refused, personal data is saved and redacted at sync.
-      const secrets = scanLine(fact).filter((h) => h.kind === 'secret');
-      input.value = '';
-      if (secrets.length) {
-        const found = secrets.map((h) => `${h.name}: ${mask(h.value)}`).join(', ');
-        say(`That looks like a secret (${found}). Not saved, so no tool gets it.`, 'bad');
+      const hits = scanLine(fact).filter((h) => h.kind === 'secret');
+      addInput.value = '';
+      if (hits.length) {
+        say(`That looks like a secret (${hits.map((h) => `${h.name}: ${mask(h.value)}`).join(', ')}). Not saved.`, 'bad');
         return;
       }
-      if (rules.length >= MAX_RULES) rules.shift();
-      rules.push(fact);
-      say(
-        scanLine(fact).length
-          ? '+ Saved. Your tools get it with the personal detail redacted.'
-          : '+ Saved and synced to every tool.',
-        'ok',
-      );
-      render();
-      drawWires();
+      setText(appendRule(src.value, fact));
+      say(`+ Saved to My rules: ${fact}`, 'ok');
     });
 
-    drawWires();
-    new ResizeObserver(drawWires).observe(root);
+    const openAdd = () => {
+      addForm.hidden = false;
+      addInput.focus();
+    };
+    document.querySelector('[data-add-open]')?.addEventListener('click', openAdd);
+    undoBtn.addEventListener('click', undo);
+
+    document.addEventListener('keydown', (e) => {
+      const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
+      const visible = root.getBoundingClientRect().top < innerHeight && root.getBoundingClientRect().bottom > 0;
+      if (!visible || typing) return;
+      if (e.key === '/') {
+        e.preventDefault();
+        openAdd();
+      } else if (e.key.toLowerCase() === 'z' && (e.metaKey || e.ctrlKey) && !e.shiftKey && history.length) {
+        e.preventDefault();
+        undo();
+      }
+    });
+
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => {
+        current = t.dataset.tab as Tab;
+        tabs.forEach((x) => {
+          const on = x === t;
+          x.setAttribute('aria-selected', String(on));
+          x.tabIndex = on ? 0 : -1;
+        });
+        out.setAttribute('aria-labelledby', t.id);
+        show();
+      });
+      t.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!step) return;
+        const next = tabs[(i + step + tabs.length) % tabs.length];
+        next.focus();
+        next.click();
+      });
+    });
+
+    sync();
   }
 </script>
 
 <style>
+  .top {
+    display: flex;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 2rem;
+  }
+
   .head {
-    max-width: 48rem;
+    max-width: 44rem;
   }
 
-  .stage {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    gap: 6rem;
-    margin-top: 3rem;
-    padding: 3rem;
-    border: 1px solid var(--hairline);
-    border-radius: var(--r-xl);
-    background-color: var(--surface);
-    background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
-    background-size: 22px 22px;
+  .add-open {
+    flex: none;
+    gap: 0.625rem;
   }
 
-  .wires {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    pointer-events: none;
-    overflow: visible;
-  }
-
-  .wires :global(path) {
-    fill: none;
-    stroke: var(--mute);
-    stroke-opacity: 0.45;
-    stroke-width: 1.25;
-    stroke-dasharray: 3 5;
-  }
-
-  .left,
-  .right {
-    position: relative;
-    z-index: 1;
-  }
-
-  .right {
-    display: grid;
-    gap: 0.75rem;
-  }
-
-  .win {
+  .app {
+    margin-top: 2.5rem;
     overflow: hidden;
     border: 1px solid var(--hairline-strong);
-    border-radius: var(--r-lg);
-    background: var(--canvas);
+    border-radius: var(--r-xl);
+    background: var(--surface);
   }
 
-  .target {
-    max-width: 24rem;
-  }
-
-  .target.shift {
-    margin-left: 3rem;
-  }
-
-  .target.pulse {
-    animation: pulse 0.9s ease;
-  }
-
-  @keyframes pulse {
-    0% {
-      border-color: var(--green);
-    }
-    100% {
-      border-color: var(--hairline-strong);
-    }
-  }
-
-  .bar {
-    position: relative;
+  .titlebar {
     display: flex;
-    align-items: center;
-    justify-content: center;
-    height: 2.25rem;
-    border-bottom: 1px solid var(--hairline);
-    background: var(--surface-2);
-  }
-
-  .dots {
-    position: absolute;
-    left: 0.875rem;
-    display: flex;
-    gap: 0.375rem;
-  }
-
-  .dots i {
-    width: 9px;
-    height: 9px;
-    border-radius: 50%;
-    background: var(--hairline-strong);
-  }
-
-  .name {
-    color: var(--mute);
-    font-size: 0.8125rem;
-  }
-
-  .body {
-    padding: 1rem 1.25rem 1.25rem;
-  }
-
-  .meta {
-    display: flex;
-    align-items: baseline;
     justify-content: space-between;
-    gap: 1rem;
-    margin-bottom: 0.75rem;
+    padding: 0.875rem 1.5rem;
+    border-bottom: 1px solid var(--hairline);
     color: var(--mute);
-    font-size: 0.8125rem;
+    font-size: 0.875rem;
   }
 
-  .tool {
-    color: var(--ink);
-    font-size: 0.9375rem;
-    font-weight: 500;
-  }
-
-  .plan {
-    margin-left: 0.5rem;
-    color: var(--ash);
-    font-size: 0.75rem;
-    font-weight: 400;
-  }
-
-  .badge-s {
+  .synced {
     display: inline-flex;
     align-items: center;
-    gap: 0.375rem;
-    color: var(--ash);
-    font-size: 0.75rem;
-    white-space: nowrap;
+    gap: 0.5rem;
+    font-size: 0.8125rem;
   }
 
-  .b-dot {
+  .ok-dot {
     width: 6px;
     height: 6px;
     border-radius: 50%;
     background: var(--green);
   }
 
-  .badge-s.on {
-    color: var(--yellow);
-  }
-
-  .badge-s.on .b-dot {
-    background: var(--yellow);
-  }
-
-  .h {
-    color: var(--ink);
-    font-size: 0.875rem;
-    font-weight: 600;
-  }
-
-  .rules,
-  .out {
+  .panes {
     display: grid;
-    gap: 0.25rem;
-    margin-top: 0.375rem;
-    padding: 0;
-    list-style: none;
-    color: var(--body);
+    grid-template-columns: 1fr 1.15fr;
+    min-height: 34rem;
+  }
+
+  .pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+
+  .left {
+    border-right: 1px solid var(--hairline);
+  }
+
+  .pane-head {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    color: var(--ink);
     font-size: 0.8125rem;
-    line-height: 1.6;
-    overflow-wrap: anywhere;
   }
 
-  .out :global(b) {
-    color: var(--yellow);
-    font-weight: 400;
-  }
-
-  .out :global(.more) {
+  .hint {
     color: var(--ash);
   }
 
-  .rules :global(.flag) {
-    margin-left: 0.5rem;
-    padding: 0 0.375rem;
-    border-radius: var(--r-xs);
-    background: rgb(255 197 51 / 0.12);
-    color: var(--yellow);
-    font-size: 0.6875rem;
-    white-space: nowrap;
+  .src {
+    flex: 1;
+    min-height: 20rem;
+    margin-top: 1rem;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    resize: none;
+    background: transparent;
+    color: var(--body);
+    font-size: 0.875rem;
+    line-height: 1.75;
+  }
+
+  .src:focus-visible {
+    box-shadow: inset 2px 0 0 var(--mute);
+    padding-left: 0.75rem;
   }
 
   .add {
     display: flex;
     align-items: center;
-    gap: 0.5rem;
+    gap: 0.625rem;
     margin-top: 1rem;
     padding: 0.375rem 0.375rem 0.375rem 0.75rem;
     border: 1px solid var(--hairline-strong);
     border-radius: var(--r-md);
-    background: var(--surface);
+    background: var(--canvas);
+    font-size: 0.8125rem;
   }
 
-  .add:focus-within {
-    border-color: var(--mute);
-  }
-
-  .dash {
-    color: var(--ash);
+  .add[hidden] {
+    display: none;
   }
 
   .add input {
@@ -463,17 +495,13 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
     font-size: 0.8125rem;
   }
 
-  .add input::placeholder {
-    color: var(--ash);
-  }
-
   .add .key {
     cursor: pointer;
   }
 
   .msg {
     min-height: 1.25rem;
-    margin-top: 0.5rem;
+    margin-top: 0.75rem;
     font-size: 0.75rem;
   }
 
@@ -485,21 +513,185 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
     color: var(--green);
   }
 
-  .tip {
+  .chips {
     display: flex;
-    gap: 0.75rem;
-    margin-top: 1.5rem;
-    color: var(--mute);
-    font-size: 0.875rem;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
   }
 
-  .tip-dot {
-    flex: none;
-    width: 7px;
-    height: 7px;
+  .chip {
+    padding: 0.4375rem 0.875rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 999px;
+    background: var(--surface-2);
+    color: var(--body);
+    font: inherit;
+    font-size: 0.8125rem;
+    cursor: pointer;
+  }
+
+  .chip:hover {
+    background: var(--surface-3);
+    color: var(--ink);
+  }
+
+  .chip.ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--mute);
+  }
+
+  .right {
+    padding: 1rem 0 0;
+    background: var(--canvas);
+  }
+
+  .tabs {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.25rem;
+    margin: 0 1rem;
+    padding: 0.25rem;
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+  }
+
+  .tab {
+    padding: 0.5rem 0.5rem;
+    border: 0;
+    border-radius: var(--r-sm, 6px);
+    background: transparent;
+    color: var(--mute);
+    font-size: 0.8125rem;
+    cursor: pointer;
+    white-space: nowrap;
+  }
+
+  .tab[aria-selected='true'] {
+    background: var(--surface-3);
+    color: var(--ink);
+  }
+
+  .solo {
+    margin-left: 0.375rem;
+    color: var(--ash);
+    font-size: 0.6875rem;
+  }
+
+  .path {
+    margin: 1rem 1.5rem 0.75rem;
+    color: var(--ash);
+    font-size: 0.75rem;
+  }
+
+  .out {
+    flex: 1;
+    overflow: auto;
+    max-height: 30rem;
+    padding-bottom: 1rem;
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    outline: 0;
+  }
+
+  .out :global(.ln) {
+    position: relative;
+    padding: 0 1.5rem;
+    color: var(--body);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .out :global(.ln.in) {
+    background: rgb(255 255 255 / 0.035);
+    color: var(--ink);
+  }
+
+  .out :global(.tag) {
+    float: right;
+    color: var(--mute);
+    font-family: var(--font-sans, inherit);
+    font-size: 0.75rem;
+  }
+
+  .out :global(.own-tag) {
     margin-top: 0.5rem;
-    border-radius: 50%;
-    background: var(--stripe-start);
+    color: var(--ash);
+    font-size: 0.75rem;
+  }
+
+  .out :global(mark) {
+    padding: 0 0.25rem;
+    border-radius: var(--r-xs);
+    background: rgb(255 197 51 / 0.16);
+    color: var(--yellow);
+  }
+
+  .statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem 0.75rem 1.5rem;
+    border-top: 1px solid var(--hairline);
+    background: var(--surface-2);
+    font-size: 0.8125rem;
+  }
+
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    color: var(--ink);
+  }
+
+  .dim {
+    color: var(--ash);
+  }
+
+  .warn {
+    color: var(--yellow);
+  }
+
+  .undo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.5rem 0.375rem 0.875rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--r-md);
+    background: var(--surface-3);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .undo:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 1.25rem 2rem;
+    margin-top: 1.75rem;
+    color: var(--mute);
+    font-size: 0.9375rem;
+  }
+
+  .foot p {
+    max-width: 34rem;
+  }
+
+  .foot-links {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem 1.5rem;
   }
 
   .sr {
@@ -512,26 +704,34 @@ const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replac
   }
 
   @media (max-width: 64rem) {
-    .stage {
+    .top {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+
+    .panes {
       grid-template-columns: 1fr;
-      gap: 2rem;
-      padding: 1.25rem;
     }
 
-    .wires {
-      display: none;
+    .left {
+      border-right: 0;
+      border-bottom: 1px solid var(--hairline);
     }
 
-    .target,
-    .target.shift {
-      max-width: none;
-      margin-left: 0;
+    .src {
+      min-height: 25rem;
+      font-size: 0.8125rem;
     }
   }
 
-  @media (prefers-reduced-motion: reduce) {
-    .target.pulse {
-      animation: none;
+  @media (max-width: 30rem) {
+    .tabs {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .hint,
+    .out :global(.tag) {
+      display: none;
     }
   }
 </style>
