@@ -42,10 +42,6 @@
   --shadow-lift: 0 0 0 1px rgb(12 12 13 / 0.08), 0 8px 16px rgb(12 12 13 / 0.06), 0 32px 64px -20px rgb(12 12 13 / 0.3);
   --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
-  /* Page frame: x position of the two rails, matching the edges of .wrap. --vw is set by motion.js. */
-  --rail: max(1.25rem, calc((var(--vw, 100vw) - var(--measure)) / 2));
-  --rail-line: rgb(12 12 13 / 0.08);
-  --plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M4.5 0v9M0 4.5h9' stroke='%23a4a6ab' stroke-width='1'/%3E%3C/svg%3E");
   --hatch: repeating-linear-gradient(-45deg, rgb(12 12 13 / 0.1) 0 1px, transparent 1px 6px);
 
   color-scheme: light;
@@ -328,18 +324,7 @@ code {
   }
 }
 
-/* ---------- Layers: frame, seams, grain, edge light ---------- */
-
-/* Two hairline rails down the whole page, on the content edges. */
-.rails {
-  position: fixed;
-  inset: 0;
-  z-index: 5;
-  pointer-events: none;
-  background:
-    linear-gradient(var(--rail-line), var(--rail-line)) var(--rail) 0 / 1px 100% no-repeat,
-    linear-gradient(var(--rail-line), var(--rail-line)) calc(var(--vw, 100vw) - var(--rail) - 1px) 0 / 1px 100% no-repeat;
-}
+/* ---------- Grain and edge light ---------- */
 
 /* Film grain over everything, so the page reads as material, not a flat screen. */
 .grain {
@@ -350,40 +335,6 @@ code {
   opacity: 0.05;
   mix-blend-mode: multiply;
   background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* Each section starts on a seam: a full-width hairline, a + where it crosses each rail,
-   and the section name sitting on the line like a tab. */
-.section[data-label] {
-  position: relative;
-}
-
-.section[data-label]::before {
-  content: '';
-  position: absolute;
-  inset: -4.5px 0 auto;
-  z-index: 6;
-  height: 9px;
-  pointer-events: none;
-  background:
-    var(--plus) calc(var(--rail) - 4px) 0 / 9px 9px no-repeat,
-    var(--plus) calc(var(--vw, 100vw) - var(--rail) - 5px) 0 / 9px 9px no-repeat,
-    linear-gradient(var(--rail-line), var(--rail-line)) 0 50% / 100% 1px no-repeat;
-}
-
-.section[data-label]::after {
-  content: attr(data-label);
-  position: absolute;
-  top: 0;
-  left: calc(var(--rail) + 1rem);
-  z-index: 6;
-  translate: 0 -50%;
-  padding: 0 0.6rem;
-  background: var(--section-bg, var(--desk));
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  color: var(--muted);
-  white-space: pre;
 }
 
 /* Edge light: a soft highlight runs along the border of a card, where the pointer is. */
@@ -413,10 +364,4 @@ code {
 
 .shine:hover::after {
   opacity: 1;
-}
-
-@media (max-width: 40rem) {
-  .rails {
-    display: none;
-  }
 }

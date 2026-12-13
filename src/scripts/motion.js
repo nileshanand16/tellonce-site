@@ -21,11 +21,6 @@ if (header) {
   onScroll();
 }
 
-// The page frame lines up with the content edges; it needs the real viewport width (without scrollbar).
-const setViewportWidth = () => document.documentElement.style.setProperty('--vw', `${document.documentElement.clientWidth}px`);
-setViewportWidth();
-window.addEventListener('resize', setViewportWidth, { passive: true });
-
 // Edge light: tell the card under the pointer where the pointer is.
 if (window.matchMedia('(pointer: fine)').matches) {
   document.addEventListener(
