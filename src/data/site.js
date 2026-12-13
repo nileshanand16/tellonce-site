@@ -64,3 +64,32 @@ export const PROOF = {
 
 // Last time the status section was checked against the CLI repo.
 export const STATUS_CHECKED = '14 December 2026';
+
+// The six promises. The home page shows the titles; the privacy page shows how to check each one.
+// Every line must stay true of the CLI. Check them again whenever STATUS_CHECKED changes.
+export const PROMISES = [
+  {
+    title: 'Never sends your file anywhere',
+    check: `The only network calls are licence key checks with ${PAYMENT_PROVIDER}: when you add or remove a key, and about every ${LICENCE.recheckDays} days after. They send the key, the words "Tell Once CLI" with your system type, and an id for this copy of Tell Once. ${PAYMENT_PROVIDER} also sees your IP address, like any website. Watch it in a network monitor such as Little Snitch or LuLu.`,
+  },
+  {
+    title: 'Never asks you to make an account',
+    check: 'There is no sign up and no login. During the trial nothing goes online at all.',
+  },
+  {
+    title: 'Never tracks what you do',
+    check: 'No analytics and no crash reports in the tool. This website has no cookies and no trackers. Look at the page source.',
+  },
+  {
+    title: 'Never shows your private sections to an AI',
+    check: 'Run tellonce show --synced to print exactly what your tools see. Private sections are not there, and secrets it recognises read [redacted]. Secret detection matches known patterns, so a password written in plain words can slip through.',
+  },
+  {
+    title: 'Never edits your own lines in a file it did not import',
+    check: 'In a file it did not import, everything outside the tellonce:start and tellonce:end markers stays as you wrote it. A file it did import is replaced on the first sync, and the original is kept.',
+  },
+  {
+    title: 'Never holds your files hostage',
+    check: 'If the trial ends or you stop paying, your file stays and your tools keep what was synced. tellonce unsync always works.',
+  },
+];

@@ -1,13 +1,16 @@
 ---
-// Features: six things the terminal tool does today, each with a small honest illustration.
-// Lines in the illustrations are real CLI output or real file syntax.
+// Careful by design: six things the terminal tool does today, each with a small honest illustration,
+// then the six promises. Lines in the illustrations are real CLI output or real file syntax.
+import { PROMISES } from '../data/site.js';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 ---
 
 <section class="section" id="features" aria-labelledby="features-title">
   <div class="wrap">
     <div class="head" data-reveal>
-      <p class="kicker">Features</p>
-      <h2 class="title" id="features-title">Small tool. Careful by default.</h2>
+      <p class="kicker">Careful by design</p>
+      <h2 class="title" id="features-title">Your notes stay yours. Recent changes can be undone.</h2>
     </div>
 
     <div class="grid" data-reveal>
@@ -16,12 +19,8 @@
           <p class="mono line bad">That looks like a secret (password: pl********). Not saved.</p>
           <p class="mono line">- Phone <span class="warn">[redacted]</span></p>
         </div>
-        <h3>Secrets kept out</h3>
-        <p>
-          Passwords and API keys it recognises are refused when you add them. Phone numbers, emails and private keys in
-          the file are replaced with [redacted] before a tool sees them. It matches known patterns, so check with tellonce
-          show --synced.
-        </p>
+        <h3>Hides the secrets it recognises</h3>
+        <p>Passwords and API keys are refused when you add them. Phone numbers and emails become [redacted] before a tool sees them.</p>
       </article>
 
       <article class="feat card">
@@ -32,10 +31,7 @@
           <p class="mono line dim">- Call Dana before quoting</p>
         </div>
         <h3>Private sections</h3>
-        <p>
-          Add (private) to a heading, or wrap lines in a private comment, and that part is never synced. It stays in your
-          file only.
-        </p>
+        <p>Add (private) to a heading and that part stays in your file. It is never synced to a tool.</p>
       </article>
 
       <article class="feat card">
@@ -45,7 +41,7 @@
           <p class="mono line">"Never use tabs"</p>
         </div>
         <h3>Health check</h3>
-        <p>Warns when the file gets too long, a date has passed, two rules clash or a number disagrees with itself.</p>
+        <p>Warns when the file gets too long, a date has passed, or two rules clash.</p>
       </article>
 
       <article class="feat card">
@@ -55,11 +51,7 @@
           <p class="mono line ok">  1:48:26 pm. Nothing will be saved.</p>
         </div>
         <h3>Off the record</h3>
-        <p>
-          Turn private mode on for one Claude Code session or everywhere. Tell Once saves nothing to your context while it
-          is on, and it turns itself off after 12 hours unless you choose another length. Your AI tool still keeps its
-          own chat history.
-        </p>
+        <p>Tell Once saves nothing new for one Claude Code session, or everywhere. It switches back after 12 hours by default.</p>
       </article>
 
       <article class="feat card">
@@ -68,11 +60,8 @@
           <p class="mono line">68830c  sync     ~/.claude/CLAUDE.md, ~/.codex/AGENTS.md, …</p>
           <p class="mono line dim">$ tellonce restore 65c3dd</p>
         </div>
-        <h3>Undo anything</h3>
-        <p>
-          Every change gets an id. Undo any of the last 20 changes to a file with tellonce restore, or take Tell Once out
-          of every tool with tellonce unsync.
-        </p>
+        <h3>Undo by id</h3>
+        <p>Undo any of the last 20 changes to a file. Or take Tell Once out of every tool with one command.</p>
       </article>
 
       <article class="feat card">
@@ -82,12 +71,30 @@
           <p class="mono line">  <span class="dim">off</span> ~/work/client-app</p>
           <p class="mono line dim">  … more lines cut</p>
         </div>
-        <h3>Choose where Claude Code uses it</h3>
-        <p>
-          With the plugin: every project by default, or only the folders you switch on. You can also start one session
-          without it.
-        </p>
+        <h3>Off for some projects</h3>
+        <p>With the plugin, switch your context off for a client folder or a single Claude Code session.</p>
       </article>
+    </div>
+
+    <div class="promises" id="privacy" data-reveal>
+      <div class="p-head">
+        <h3>Six promises you can check</h3>
+        <a class="inline-link" href={`${base}/privacy/#check`}>How to check each one</a>
+      </div>
+      <ul>
+        {
+          PROMISES.map((p) => (
+            <li>
+              <span class="tick" aria-hidden="true">✓</span>
+              {p.title}
+            </li>
+          ))
+        }
+      </ul>
+      <p class="caveat">
+        Your AI tools still send their instruction files to their own servers when you chat. Keep anything that must stay
+        on your computer in a private section.
+      </p>
     </div>
   </div>
 </section>
@@ -160,14 +167,68 @@
     font-size: 0.875rem;
   }
 
+  .promises {
+    margin-top: 1rem;
+    padding: 1.75rem;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-xl);
+    background: var(--surface);
+  }
+
+  .p-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+  }
+
+  .p-head a {
+    font-size: 0.875rem;
+  }
+
+  .promises ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 0.875rem 1.5rem;
+    margin-top: 1.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .promises li {
+    display: flex;
+    gap: 0.625rem;
+    color: var(--body);
+    font-size: 0.9375rem;
+  }
+
+  .tick {
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  .caveat {
+    margin-top: 1.5rem;
+    padding-top: 1.25rem;
+    border-top: 1px solid var(--hairline);
+    color: var(--ash);
+    font-size: 0.8125rem;
+  }
+
   @media (max-width: 64rem) {
+    .promises ul {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
     .grid {
       grid-template-columns: repeat(2, 1fr);
     }
   }
 
   @media (max-width: 40rem) {
-    .grid {
+    .grid,
+    .promises ul {
       grid-template-columns: 1fr;
     }
   }

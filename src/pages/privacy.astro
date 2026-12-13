@@ -1,6 +1,6 @@
 ---
 import Legal from '../layouts/Legal.astro';
-import { LEGAL, LICENCE, PAYMENT_PROVIDER, PAYMENT_PROVIDER_PRIVACY } from '../data/site.js';
+import { LEGAL, LICENCE, PAYMENT_PROVIDER, PAYMENT_PROVIDER_PRIVACY, PROMISES } from '../data/site.js';
 ---
 
 <Legal
@@ -91,6 +91,18 @@ import { LEGAL, LICENCE, PAYMENT_PROVIDER, PAYMENT_PROVIDER_PRIVACY } from '../d
     <li>Sell, rent or trade your information.</li>
     <li>Use your information for advertising.</li>
     <li>Read, collect or store your context file.</li>
+  </ul>
+
+  <h2 id="check">How to check each promise</h2>
+  <p>The home page makes six promises. Here is how to test each one yourself.</p>
+  <ul>
+    {
+      PROMISES.map((p) => (
+        <li>
+          <strong>{p.title}.</strong> {p.check}
+        </li>
+      ))
+    }
   </ul>
 
   <h2>Your rights</h2>

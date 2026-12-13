@@ -1,0 +1,156 @@
+---
+// Why not a symlink: the first objection a developer has, answered row by row.
+// Every Tell Once tick is in the terminal tool today. The Cursor row is the Solo plan.
+import { SOLO, TERMINAL } from '../data/site.js';
+
+type Cell = boolean | string;
+const rows: { what: string; link: Cell; once: Cell }[] = [
+  { what: 'Same rules in Claude Code, Codex and Gemini CLI', link: true, once: true },
+  { what: 'Keeps your own notes in each tool file', link: false, once: true },
+  { what: 'Redacts passwords, keys and phone numbers it recognises', link: false, once: true },
+  { what: 'Private notes that never reach the AI', link: false, once: true },
+  { what: 'Warns about clashing rules and dates that have passed', link: false, once: true },
+  { what: 'Backs up every file before it changes it', link: false, once: true },
+  { what: 'Claude offers to save new rules as you work', link: false, once: 'With the plugin' },
+  { what: 'Writes Cursor rules in their own format', link: false, once: `${SOLO.name} plan` },
+  { what: 'Price', link: 'Free', once: `From $${TERMINAL.monthly} a month` },
+];
+---
+
+<section class="section" id="why" aria-labelledby="why-title">
+  <div class="wrap grid">
+    <div class="head" data-reveal>
+      <p class="kicker">Why not a symlink?</p>
+      <h2 class="title" id="why-title">A symlink copies the file. That is all it does.</h2>
+      <p class="lead">If one identical file is all you need, a symlink is free and works. Tell Once is for the rest.</p>
+    </div>
+
+    <div class="table card" role="table" aria-label="Symlink compared with Tell Once" data-reveal>
+      <div class="tr th" role="row">
+        <span role="columnheader"><span class="sr">Feature</span></span>
+        <span role="columnheader">Symlink</span>
+        <span role="columnheader">Tell Once</span>
+      </div>
+      {
+        rows.map((r) => (
+          <div class="tr" role="row">
+            <span class="what" role="rowheader">
+              {r.what}
+            </span>
+            {[r.link, r.once].map((c) => (
+              <span role="cell" class="cell">
+                {c === true ? (
+                  <span class="yes">
+                    ✓<span class="sr"> Yes</span>
+                  </span>
+                ) : c === false ? (
+                  <span class="no">
+                    ✕<span class="sr"> No</span>
+                  </span>
+                ) : (
+                  <span class="txt">{c}</span>
+                )}
+              </span>
+            ))}
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr 1.4fr;
+    align-items: start;
+    gap: 3rem;
+  }
+
+  .head {
+    position: sticky;
+    top: calc(var(--nav) + 2rem);
+  }
+
+  .table {
+    overflow: hidden;
+  }
+
+  .tr {
+    display: grid;
+    grid-template-columns: 1fr 6rem 8.5rem;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.875rem 1.25rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .tr:first-child {
+    border-top: 0;
+  }
+
+  .th {
+    background: var(--surface-2);
+    color: var(--mute);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .th span:last-child {
+    color: var(--ink);
+  }
+
+  .what {
+    color: var(--body);
+    font-size: 0.9375rem;
+  }
+
+  .cell {
+    font-size: 0.875rem;
+  }
+
+  .yes {
+    color: var(--green);
+    font-weight: 600;
+  }
+
+  .no {
+    color: var(--ash);
+  }
+
+  .txt {
+    color: var(--body);
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 64rem) {
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+    }
+
+    .head {
+      position: static;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .tr {
+      grid-template-columns: 1fr 3.5rem 5.5rem;
+      gap: 0.5rem;
+      padding: 0.75rem 1rem;
+    }
+
+    .what {
+      font-size: 0.875rem;
+    }
+  }
+</style>
