@@ -15,23 +15,18 @@ const TRY = [
 ---
 
 <section class="section term-section" id="terminal" aria-labelledby="terminal-title">
-  <div class="wrap layout">
-    <div class="side">
-      <p class="label">tellonce {VERSION}</p>
-      <h2 id="terminal-title">The same thing, from the terminal.</h2>
-      <p class="prose">
-        This is the terminal tool, running the commands it really has, with the words it really prints. It shares the
-        file above, so whatever you add here shows up there too.
-      </p>
-      <p class="prose small">
-        It works today and is in testing. The Mac app will do the same with buttons, for people who never open a
-        terminal.
-      </p>
-    </div>
+  <div class="wrap head">
+    <h2 id="terminal-title">These are the commands you type.</h2>
+    <p class="prose">
+      Real commands, real output. It works on the same file as the live copy above, so a rule you add here shows up
+      there too. Pick one below.
+    </p>
+  </div>
 
+  <div class="wrap">
     <div class="term" data-term>
       <div class="term-bar">
-        <span>zsh · ~</span>
+        <span class="term-title">zsh · tellonce {VERSION}</span>
         <button type="button" class="clear" data-clear>Clear <kbd>⌃L</kbd></button>
       </div>
       <div class="log" role="log" aria-live="polite" aria-label="Terminal output" data-log>
@@ -52,6 +47,10 @@ const TRY = [
         }
       </div>
     </div>
+    <p class="after" data-after hidden>
+      <span data-after-text>Your file changed.</span>
+      <a class="link" href="#try" data-after-link>See it in the live copy ↑</a>
+    </p>
   </div>
 </section>
 
@@ -214,6 +213,22 @@ const TRY = [
     line.startsWith('✗') || line.includes('Not saved') ? 'bad' : line.startsWith('✓') || line.startsWith('+') ? 'good' : '';
 
   // Output arrives a line at a time, the way a real program prints.
+  const after = document.querySelector<HTMLElement>('[data-after]');
+  const afterText = after?.querySelector<HTMLElement>('[data-after-text]');
+  const CHANGES = new Set(['add', 'sync', 'unsync', 'restore']);
+
+  function pointBack(command: string, before: string) {
+    if (!after || !afterText) return;
+    const verb = words(command)[1] ?? '';
+    if (!CHANGES.has(verb) || studio.source + String(studio.removed) === before) return;
+    afterText.textContent =
+      verb === 'unsync' ? 'Tell Once is now out of every tool file.' : verb === 'add' ? 'Your rule is in the file now.' : 'Your files changed.';
+    after.hidden = false;
+    after.classList.remove('pop');
+    void after.offsetWidth;
+    after.classList.add('pop');
+  }
+
   function execute(raw: string) {
     const command = raw.trim();
     if (!command) return;
@@ -221,7 +236,9 @@ const TRY = [
     cursor = past.length;
     printing = printing.then(async () => {
       print(`~ $ ${command}`, 'cmd');
+      const before = studio.source + String(studio.removed);
       const out = run(command);
+      pointBack(command, before);
       if (out === 'clear') {
         if (log) log.innerHTML = '';
         return;
@@ -283,38 +300,54 @@ const TRY = [
 </script>
 
 <style>
-  .layout {
+  .head {
     display: grid;
-    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
-    align-items: start;
-    gap: 2rem clamp(2rem, 6vw, 5rem);
+    justify-items: start;
+    gap: 1.25rem;
+    margin-bottom: clamp(2.5rem, 5vw, 3.5rem);
   }
 
-  .side {
-    display: grid;
-    gap: 1rem;
-    position: sticky;
-    top: calc(var(--menubar) + 2rem);
+  .head h2 {
+    font-size: clamp(2.2rem, 4.8vw, 3.6rem);
   }
 
-  .side h2 {
-    font-size: clamp(1.9rem, 3.6vw, 2.6rem);
-  }
-
-  .small {
-    font-size: 0.95rem;
+  .head .prose {
+    max-width: 34rem;
     color: var(--muted);
+  }
+
+  .after {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 0.75rem;
+    margin-top: 1.25rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .after[hidden] {
+    display: none;
+  }
+
+  .after:global(.pop) {
+    animation: pop 0.6s var(--ease-out);
+  }
+
+  @keyframes pop {
+    from {
+      opacity: 0;
+      translate: 0 6px;
+    }
   }
 
   .term {
     overflow: hidden;
-    border-radius: 14px;
+    border-radius: 6px;
     background: var(--term);
     color: var(--term-ink);
-    box-shadow: var(--shadow-lift);
     font-family: var(--font-mono);
-    font-size: 0.8rem;
-    line-height: 1.65;
+    font-size: 0.82rem;
+    line-height: 1.7;
   }
 
   .term-bar {
@@ -322,8 +355,8 @@ const TRY = [
     justify-content: space-between;
     align-items: center;
     height: 2.5rem;
-    padding: 0 0.5rem 0 1rem;
-    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    padding: 0 0.5rem 0 1.5rem;
+    border-bottom: 1px solid #26262a;
     color: var(--term-dim);
     font-size: 0.74rem;
   }
@@ -335,10 +368,16 @@ const TRY = [
     min-height: 2.25rem;
     padding: 0 0.6rem;
     border: 0;
+    border-radius: 7px;
     background: none;
     color: var(--term-dim);
     font: inherit;
     cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .clear:hover {
+    color: var(--term-ink);
   }
 
   .clear kbd {
@@ -348,8 +387,8 @@ const TRY = [
   }
 
   .log {
-    height: 21rem;
-    padding: 1rem 1rem 0.25rem;
+    height: 15.5rem;
+    padding: 0.75rem 1.5rem 0.25rem;
     overflow-y: auto;
     scrollbar-width: thin;
     scrollbar-color: #333 transparent;
@@ -361,7 +400,7 @@ const TRY = [
   }
 
   .log :global(.cmd) {
-    margin-top: 0.6rem;
+    margin-top: 0.75rem;
     color: #fff;
   }
 
@@ -381,7 +420,7 @@ const TRY = [
     display: flex;
     align-items: center;
     gap: 0.6rem;
-    padding: 0.4rem 1rem 0.8rem;
+    padding: 0.4rem 1.5rem 0.9rem;
   }
 
   .ps1 {
@@ -404,45 +443,55 @@ const TRY = [
     display: flex;
     flex-wrap: wrap;
     gap: 0.35rem;
-    padding: 0.75rem 1rem 1rem;
-    border-top: 1px solid rgb(255 255 255 / 0.08);
+    padding: 0.9rem 1.5rem 1.1rem;
+    background: #141416;
   }
 
   .try-cmd {
-    min-height: 2.25rem;
-    padding: 0 0.7rem;
-    border: 1px solid rgb(255 255 255 / 0.12);
-    border-radius: 7px;
-    background: rgb(255 255 255 / 0.04);
+    min-height: 2.4rem;
+    padding: 0 0.9rem;
+    border: 0;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 0.07);
     color: var(--term-ink);
     font: inherit;
-    font-size: 0.74rem;
+    font-size: 0.8rem;
     cursor: pointer;
     transition:
       background 0.2s,
-      border-color 0.2s;
+      color 0.2s;
   }
 
   .try-cmd:hover {
-    border-color: rgb(255 255 255 / 0.3);
-    background: rgb(255 255 255 / 0.08);
+    background: rgb(255 255 255 / 0.12);
+    color: #fff;
   }
 
   .try-cmd:active {
     scale: 0.97;
   }
 
-  @media (max-width: 56rem) {
-    .layout {
-      grid-template-columns: minmax(0, 1fr);
-    }
+  .try-cmd {
+    white-space: nowrap;
+  }
 
-    .side {
-      position: static;
-    }
-
+  @media (max-width: 48rem) {
     .log {
-      height: 17rem;
+      height: 12rem;
+      padding-inline: 1rem;
+    }
+
+    .prompt,
+    .try {
+      padding-inline: 1rem;
+    }
+
+    .term-title {
+      display: none;
+    }
+
+    .term-bar {
+      grid-template-columns: 1fr 1fr;
     }
   }
 </style>

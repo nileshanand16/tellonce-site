@@ -1,172 +1,171 @@
 ---
-import { STATUS_UPDATED, VERSION, WAITLIST_URL } from '../data/site.js';
+import { STATUS_UPDATED, TRIAL_DAYS, VERSION, WAITLIST_URL } from '../data/site.js';
+
+const home = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
 
 // An honest list of what exists today. Update it, and STATUS_UPDATED, whenever something ships.
 const STATUS = [
-  { what: 'Terminal tool', state: 'Works, in testing', detail: `Version ${VERSION}. Tested on macOS, Windows and Linux. No outside dependencies.`, tone: 'done' },
-  { what: 'Claude Code, Codex, Gemini CLI, Cursor', state: 'Works', detail: 'Plus the short version for ChatGPT and Claude.ai.', tone: 'done' },
-  { what: 'Paid plans', state: 'Not on sale yet', detail: 'They open with early access. The prices above will not change.', tone: 'next' },
-  { what: 'Mac app', state: 'In progress', detail: 'The same tool with buttons, for people who never open a terminal.', tone: 'next' },
-  { what: 'VS Code Copilot, Antigravity, Windsurf', state: 'Not built yet', detail: 'Coming with Solo.', tone: 'later' },
+  { what: 'Terminal tool', state: `Works, in testing. Version ${VERSION} on macOS, Windows and Linux.` },
+  { what: 'Claude Code, Codex, Gemini CLI, Cursor', state: 'Works, plus a short version for ChatGPT and Claude.ai.' },
+  { what: 'Paid plans', state: 'Not on sale yet. They open with early access, at the prices above.' },
+  { what: 'Mac app', state: 'In progress. The same tool with buttons.' },
+  { what: 'VS Code Copilot, Antigravity, Windsurf', state: 'Not built yet. Coming with Solo.' },
 ];
 ---
 
 <section class="section close" id="start" aria-labelledby="close-title">
-  <div class="wrap grid">
+  <div class="wrap cta">
+    <h2 id="close-title">Tell it once, then get back to work.</h2>
+    {
+      WAITLIST_URL ? (
+        <>
+          <p class="lede">One email when early access opens, with your {TRIAL_DAYS} day trial. Nothing else.</p>
+          <a class="btn btn-primary" href={WAITLIST_URL}>
+            Join early access
+          </a>
+        </>
+      ) : (
+        <>
+          <p class="lede">
+            Signup opens soon, with a {TRIAL_DAYS} day free trial. Until then, the live copy above runs the real sync
+            rules in your browser.
+          </p>
+          <a class="btn btn-primary" href={`${home}#try`} data-focus-editor>
+            Try it in your browser
+          </a>
+        </>
+      )
+    }
+  </div>
+
+  <div class="wrap below">
     <div class="status">
-      <h2 id="close-title">Where things stand.</h2>
-      <ul class="rows">
+      <h3>Where things stand</h3>
+      <dl>
         {
           STATUS.map((item) => (
-            <li>
-              <span class="what">{item.what}</span>
-              <span class:list={['state', item.tone]}>{item.state}</span>
-              <span class="detail">{item.detail}</span>
-            </li>
+            <div>
+              <dt>{item.what}</dt>
+              <dd>{item.state}</dd>
+            </div>
           ))
         }
-      </ul>
+      </dl>
       <p class="checked">Checked on {STATUS_UPDATED}.</p>
     </div>
 
-    <div class="join">
-      <div class="card">
-        <h3>Get early access</h3>
-        <p>One email when it opens, with your 30 day trial. Nothing else.</p>
-        {
-          WAITLIST_URL ? (
-            <a class="btn btn-primary" href={WAITLIST_URL}>
-              Join early access
-            </a>
-          ) : (
-            <span class="btn btn-primary" aria-disabled="true">
-              Signup opens soon
-            </span>
-          )
-        }
-      </div>
-      <figure class="note">
-        <blockquote>
-          <p>
-            Tell Once is made by one independent developer. It makes money one way: people paying for it. There are
-            no ads, and your file is never used for anything else. When you write in, the person who wrote the code
-            reads it.
-          </p>
-        </blockquote>
-        <figcaption>The maker of Tell Once</figcaption>
-      </figure>
-    </div>
+    <figure class="note">
+      <blockquote>
+        <p>
+          Tell Once is made by one independent developer. It makes money one way: people paying for it. There are no
+          ads, and your file is never used for anything else. When you write in, the person who wrote the code reads
+          it.
+        </p>
+      </blockquote>
+      <figcaption>The maker of Tell Once</figcaption>
+    </figure>
   </div>
 </section>
 
 <style>
-  .grid {
+  .close {
+    padding-top: clamp(6rem, 12vw, 9rem);
+  }
+
+  .cta {
     display: grid;
-    grid-template-columns: minmax(0, 1.2fr) minmax(0, 0.8fr);
-    gap: 3rem clamp(2rem, 6vw, 5rem);
-  }
-
-  h2 {
-    font-size: clamp(2.2rem, 5vw, 3.4rem);
-  }
-
-  .rows {
-    margin: 2rem 0 0;
-    padding: 0;
-    list-style: none;
+    justify-items: start;
+    gap: 1.5rem;
+    padding-top: 2rem;
     border-top: 1px solid var(--ink);
   }
 
-  .rows li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.25rem 1rem;
-    padding: 1rem 0;
-    border-bottom: 1px solid var(--line);
+  h2 {
+    max-width: 16ch;
+    font-size: clamp(2.6rem, 6vw, 4.5rem);
   }
 
-  .what {
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-
-  .state {
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    white-space: nowrap;
-  }
-
-  .state.done {
-    color: var(--ok);
-  }
-
-  .state.next {
-    color: var(--signal-ink);
-  }
-
-  .state.later {
+  .lede {
+    max-width: 30rem;
+    font-size: 1.1rem;
     color: var(--muted);
   }
 
-  .detail {
-    grid-column: 1 / -1;
-    font-size: 0.92rem;
+  .cta .btn {
+    margin-top: 0.5rem;
+  }
+
+  .below {
+    display: grid;
+    grid-template-columns: minmax(0, 1.3fr) minmax(0, 0.7fr);
+    gap: 3rem clamp(3rem, 8vw, 7rem);
+    margin-top: clamp(6rem, 12vw, 9rem);
+  }
+
+  h3 {
+    font-size: 1.05rem;
+    letter-spacing: -0.02em;
+  }
+
+  /* A ledger: one ruled row per thing, the state in plain words. */
+  dl {
+    display: grid;
+    margin: 1.25rem 0 0;
+    border-top: 1px solid var(--line);
+  }
+
+  dl div {
+    display: grid;
+    grid-template-columns: minmax(0, 0.9fr) minmax(0, 1.1fr);
+    gap: 0.25rem 2rem;
+    padding-block: 0.8rem;
+    border-bottom: 1px solid var(--line);
+    font-size: 0.98rem;
+  }
+
+  dt {
+    font-weight: 500;
+    color: var(--ink);
+  }
+
+  dd {
+    margin: 0;
     color: var(--muted);
   }
 
   .checked {
-    margin-top: 1rem;
-    font-family: var(--font-mono);
-    font-size: 0.78rem;
-    color: var(--faint);
-  }
-
-  .join {
-    display: grid;
-    align-content: start;
-    gap: 1.5rem;
-  }
-
-  .card {
-    display: grid;
-    gap: 0.75rem;
-    justify-items: start;
-    padding: 1.75rem;
-    border-radius: 16px;
-    background: var(--win);
-    box-shadow: var(--shadow-win);
-  }
-
-  h3 {
-    font-size: 1.35rem;
-    letter-spacing: -0.03em;
-  }
-
-  .card p {
+    margin-top: 1.5rem;
+    font-size: 0.86rem;
     color: var(--muted);
-    margin-bottom: 0.5rem;
   }
 
   .note {
     margin: 0;
-    padding: 0 0.25rem;
   }
 
   blockquote {
     margin: 0;
-    font-size: 1rem;
-    line-height: 1.6;
+  }
+
+  blockquote p {
+    font-size: 1.05rem;
+    line-height: 1.65;
+    letter-spacing: -0.01em;
     color: var(--ink-2);
   }
 
   figcaption {
-    margin-top: 0.75rem;
-    font-size: 0.85rem;
+    margin-top: 1rem;
+    font-size: 0.88rem;
     color: var(--muted);
   }
 
   @media (max-width: 56rem) {
-    .grid {
+    .below {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    dl div {
       grid-template-columns: minmax(0, 1fr);
     }
   }

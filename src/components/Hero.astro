@@ -1,60 +1,121 @@
 ---
-import { STATUS_UPDATED, VERSION, WAITLIST_URL } from '../data/site.js';
+import { TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
 import { STARTER } from '../scripts/studio.ts';
 
 const home = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
-const cta = WAITLIST_URL || `${home}#start`;
 
 // The four files Tell Once writes. Lines above the block are the visitor's own and are never touched.
 const FILES = [
-  { id: 'claude', name: 'CLAUDE.md', path: '~/.claude/CLAUDE.md', tool: 'Claude Code' },
-  { id: 'codex', name: 'AGENTS.md', path: '~/.codex/AGENTS.md', tool: 'Codex CLI' },
-  { id: 'gemini', name: 'GEMINI.md', path: '~/.gemini/GEMINI.md', tool: 'Gemini CLI' },
-  { id: 'cursor', name: 'tellonce.mdc', path: '.cursor/rules/tellonce.mdc', tool: 'Cursor', plan: 'Solo' },
+  { id: 'claude', name: 'CLAUDE.md', short: 'CLAUDE', path: '~/.claude/CLAUDE.md', tool: 'Claude Code' },
+  { id: 'codex', name: 'AGENTS.md', short: 'AGENTS', path: '~/.codex/AGENTS.md', tool: 'Codex CLI' },
+  { id: 'gemini', name: 'GEMINI.md', short: 'GEMINI', path: '~/.gemini/GEMINI.md', tool: 'Gemini CLI' },
+  { id: 'cursor', name: 'tellonce.mdc', short: 'Cursor', path: '.cursor/rules/tellonce.mdc', tool: 'Cursor', plan: 'Solo' },
 ];
 ---
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="wrap intro">
-    <div class="copy">
-      <h1 id="hero-title">Tell your AI tools once.</h1>
-      <p class="lede">
-        Tell Once keeps one plain file about how you work and writes it into Claude Code, Codex and Gemini CLI. It
-        only writes inside its own marked block, and your file never leaves your computer.
-      </p>
-      <div class="actions">
-        <a class="btn btn-primary" href={cta}>Get early access</a>
-        <a class="btn btn-ghost" href="#try" data-focus-editor>Edit the file below <kbd>/</kbd></a>
+    <h1 id="hero-title">Tell your AI once.<br /><em>Every tool remembers.</em></h1>
+    <p class="lede">
+      Write your rules once. Tell Once keeps Claude Code, Codex and Gemini CLI in step, on your computer.
+    </p>
+    <form class="tell" data-tell>
+      <label class="sr-only" for="tell-input">Tell it a rule</label>
+      <span class="tell-mark" aria-hidden="true">›</span>
+      <input
+        id="tell-input"
+        name="rule"
+        autocomplete="off"
+        maxlength="70"
+        placeholder="Type a rule, like: Write tests first"
+        data-tell-input
+      />
+      <button type="submit" class="btn btn-primary">Tell once <kbd>↵</kbd></button>
+    </form>
+    <p class="meta">
+      Watch it reach every tool below. Local only. No account.{' '}
+      {
+        WAITLIST_URL ? (
+          <a class="link" href={WAITLIST_URL}>Get early access</a>
+        ) : (
+          <a class="link" href={`${home}#terminal`}>Or see the commands</a>
+        )
+      }
+    </p>
+  </div>
+
+  <div class="wrap">
+    <div class="showcase" data-scene>
+      <span class="live" aria-hidden="true">Live. Type a rule above or edit the file below.</span>
+      <svg class="paths" data-paths aria-hidden="true"></svg>
+      <div class="rig" data-rig>
+        <div class="card source" data-source-card aria-hidden="true">
+          <span class="c-head"><span class="orb"></span><span>~/.tellonce/context.md</span></span>
+          <span class="c-line h"># About me</span>
+          <span class="c-line">- Backend engineer. TypeScript and Go.</span>
+          <span class="c-gap"></span>
+          <span class="c-line h"># My rules</span>
+          <span class="c-line">- Use pnpm, not npm</span>
+          <span class="c-line">- Run the tests before you say it works</span>
+          <span class="c-line hot" data-new-line>- Prefer small pull requests</span>
+          <span class="c-gap"></span>
+          <span class="c-line private"># Job search (private) <em>stays here</em></span>
+        </div>
+        <div class="tools">
+          {
+            FILES.filter((file) => !file.plan).map((file) => (
+              <button type="button" class="card tool" data-tool-card={file.id} aria-label={`Open ${file.name} in the live copy`}>
+                <span class="c-head">
+                  <span>{file.name}</span>
+                  <span class="c-tool">{file.tool}</span>
+                </span>
+                <span class="c-line own"># Notes I wrote myself</span>
+                <span class="c-line block h"># My rules</span>
+                <span class="c-line block">- Use pnpm, not npm</span>
+                <span class="c-line block new" data-new-line>- Prefer small pull requests</span>
+              </button>
+            ))
+          }
+        </div>
       </div>
     </div>
-    <dl class="facts">
-      <div><dt>Terminal tool</dt><dd>Version {VERSION}, in testing</dd></div>
-      <div><dt>Runs on</dt><dd>macOS, Windows, Linux</dd></div>
-      <div><dt>Mac app</dt><dd>In progress</dd></div>
-      <div><dt>Status checked</dt><dd>{STATUS_UPDATED}</dd></div>
-    </dl>
+    <p class="showcase-note">Change one line in your file. Every tool gets it, inside its own marked block. Pick a file to open it.</p>
   </div>
 
   <div class="wrap stage" id="try">
+    <div class="stage-head">
+      <div>
+        <h2 class="stage-title">Try to break it.</h2>
+        <p class="stage-lede">
+          Paste a fake key, take a section off the record, then undo. Each tool’s file shows exactly what that tool would
+          read. Nothing leaves your browser.
+        </p>
+      </div>
+      <button type="button" class="btn btn-ghost" data-add-rule aria-keyshortcuts="/">
+        Type a new rule <kbd class="hint-key">/</kbd>
+      </button>
+    </div>
     <div class="studio" data-studio>
       <div class="titlebar">
-        <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="title">This is a live copy of Tell Once. Edit the left side.</span>
-        <span class="state" data-state aria-live="polite">Synced</span>
+        <span class="title">Tell Once</span>
+        <span class="state" data-state>Synced</span>
       </div>
 
       <div class="panes">
         <div class="pane source">
           <label class="pane-head" for="ctx">
             <span class="path">~/.tellonce/context.md</span>
-            <span class="note">Your one file</span>
+            <span class="note">Headings marked (private) stay here</span>
           </label>
           <textarea id="ctx" data-source spellcheck="false" autocomplete="off" rows="12">{STARTER}</textarea>
           <div class="pane-foot">
-            <button type="button" class="chip" data-insert="- Stripe key: sk_live_51Hx9f2AkQ8vT3">Paste a fake key</button>
-            <button type="button" class="chip" data-insert="- password: hunter2">Type a password</button>
+            <button type="button" class="chip" data-insert="- Stripe key: sk_live_51Hx9f2AkQ8vT3" aria-pressed="false">
+              Paste a fake key
+            </button>
+            <button type="button" class="chip" data-insert="- password: hunter2" aria-pressed="false">Type a password</button>
             <button type="button" class="chip ghost" data-reset>Start over</button>
           </div>
+          <p class="echo" data-echo aria-hidden="true"></p>
         </div>
 
         <div class="pane output">
@@ -68,9 +129,11 @@ const FILES = [
                   id={`tab-${file.id}`}
                   aria-selected={i === 0 ? 'true' : 'false'}
                   aria-controls="file-view"
+                  tabindex={i === 0 ? '0' : '-1'}
                   data-tab={file.id}
                 >
-                  <span>{file.name}</span>
+                  <span class="long">{file.name}</span>
+                  <span class="short" aria-hidden="true">{file.short}</span>
                   {file.plan && <span class="plan">{file.plan}</span>}
                   <i class="dot" aria-hidden="true" />
                 </button>
@@ -78,31 +141,54 @@ const FILES = [
             }
           </div>
           <p class="file-path" data-file-path>{FILES[0].path} · read by {FILES[0].tool}</p>
-          <pre class="file" id="file-view" role="tabpanel" data-file tabindex="0"></pre>
+          <pre class="file" id="file-view" role="tabpanel" aria-labelledby="tab-claude" data-file tabindex="0"></pre>
         </div>
       </div>
-    </div>
 
-    <aside class="receipt" data-receipt aria-label="What the last sync changed">
-      <div class="paper" data-paper></div>
-    </aside>
+      <div class="statusbar" data-status aria-label="What the last sync changed"></div>
+      <p class="sr-only" data-announce aria-live="polite"></p>
+    </div>
+    <div class="caption">
+      <p>This runs the same sync rules as the real tool, in your browser.</p>
+      <div class="caption-actions">
+        {
+          WAITLIST_URL ? (
+            <a class="btn btn-primary" href={WAITLIST_URL}>Get early access</a>
+          ) : (
+            <a class="btn btn-primary" href={`${home}#pricing`}>See plans and the {TRIAL_DAYS} day trial</a>
+          )
+        }
+        <a class="term-link" href="#terminal">Prefer commands? Use the same file from the terminal ↓</a>
+      </div>
+    </div>
   </div>
 </section>
 
 <script>
+  import { initScene } from '../scripts/scene.ts';
   import { END_MARK, MANAGED_NOTE, START_MARK, STARTER, type SyncResult, studio } from '../scripts/studio.ts';
 
   const SYNC_DELAY_MS = 650;
   const TYPE_MS = 45;
   const AUTOPLAY_DELAY_MS = 1600;
-  const AUTOPLAY_LINE = '- Reply in British English';
+  const TELL_SCROLL_MS = 650;
+  // The autoplay shows the best part first: a key goes in, [redacted] comes out.
+  const AUTOPLAY_LINE = '- Stripe key: sk_live_51Hx9f2AkQ8vT3';
+  const IS_MAC = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
+  const TOUCH = window.matchMedia('(hover: none)').matches;
+  const UNDO_KEY = TOUCH ? '' : IS_MAC ? '⌘Z' : 'Ctrl+Z';
+  const FIELD_SIZING = typeof CSS !== 'undefined' && CSS.supports('field-sizing', 'content');
+  const HEADING_LINE = /^#{1,6}\s+(.*?)\s*$/;
+  const PRIVATE_MARK = /\s*\(private\)$/i;
+  const BLANK_BULLET = /^\s*[-*]\s*$/;
 
   // Lines the visitor already had in each file. Tell Once never touches them.
-  const FILES: Record<string, { path: string; tool: string; own: string[]; head?: string[]; plan?: string }> = {
-    claude: { path: '~/.claude/CLAUDE.md', tool: 'Claude Code', own: ['# Notes I wrote myself', '- Run the tests before every commit', ''] },
-    codex: { path: '~/.codex/AGENTS.md', tool: 'Codex CLI', own: ['# Repo habits', '- Small pull requests, one change each', ''] },
-    gemini: { path: '~/.gemini/GEMINI.md', tool: 'Gemini CLI', own: [] },
+  const FILES: Record<string, { name: string; path: string; tool: string; own: string[]; head?: string[]; plan?: string }> = {
+    claude: { name: 'CLAUDE.md', path: '~/.claude/CLAUDE.md', tool: 'Claude Code', own: ['# Notes I wrote myself', '- Run the tests before every commit', ''] },
+    codex: { name: 'AGENTS.md', path: '~/.codex/AGENTS.md', tool: 'Codex CLI', own: ['# Repo habits', '- Small pull requests, one change each', ''] },
+    gemini: { name: 'GEMINI.md', path: '~/.gemini/GEMINI.md', tool: 'Gemini CLI', own: [] },
     cursor: {
+      name: 'tellonce.mdc',
       path: '.cursor/rules/tellonce.mdc',
       tool: 'Cursor',
       own: [],
@@ -110,6 +196,9 @@ const FILES = [
       plan: 'Solo',
     },
   };
+  // Every file gets padded to the tallest one, so switching tabs does not make the page jump.
+  const extraLines = (f: (typeof FILES)[string]) => f.own.length + (f.head?.length ?? 0);
+  const MAX_EXTRA = Math.max(...Object.values(FILES).map(extraLines));
 
   const root = document.querySelector<HTMLElement>('[data-studio]');
   const editor = root?.querySelector<HTMLTextAreaElement>('[data-source]');
@@ -117,68 +206,170 @@ const FILES = [
   const pathLabel = root?.querySelector<HTMLElement>('[data-file-path]');
   const state = root?.querySelector<HTMLElement>('[data-state]');
   const tabs = [...(root?.querySelectorAll<HTMLButtonElement>('[data-tab]') ?? [])];
-  const paper = document.querySelector<HTMLElement>('[data-paper]');
+  const chips = [...(root?.querySelectorAll<HTMLButtonElement>('[data-insert]') ?? [])];
+  const bar = root?.querySelector<HTMLElement>('[data-status]');
+  const echo = root?.querySelector<HTMLElement>('[data-echo]');
+  const announce = root?.querySelector<HTMLElement>('[data-announce]');
+  const SYNCED_TOOLS = Object.values(FILES).filter((f) => !f.plan).length;
   const reduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
   let active = 'claude';
   let last: SyncResult | null = null;
   let timer = 0;
   let touched = false;
+  let autoplaying = false;
+  let ready = false;
+  // Headings the visitor has seen marked (private). If one shows up without the mark, it is now shared.
+  const everPrivate = new Set<string>();
 
+  // Clicking a file in the hero scene opens that file's tab in the live copy.
+  const sceneRoot = document.querySelector<HTMLElement>('[data-scene]');
+  const scene = sceneRoot
+    ? initScene(sceneRoot, (id) => {
+        const tab = tabs.find((t) => t.dataset.tab === id);
+        if (tab) selectTab(tab);
+        document.getElementById('try')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'start' });
+      })
+    : null;
+
+  // Index just after the last line of the "# My rules" section, where a new rule belongs.
+  function rulesEnd(text: string): number {
+    const lines = text.split('\n');
+    const at = lines.findIndex((l) => l.startsWith('# My rules'));
+    if (at === -1) return text.replace(/\n+$/, '').length;
+    let end = at + 1;
+    while (end < lines.length && lines[end].trim() !== '' && !lines[end].startsWith('#')) end++;
+    return lines.slice(0, end).join('\n').length;
+  }
+
+  const n = (count: number, one: string, many: string) => `${count} ${count === 1 ? one : many}`;
   const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
-  const mark = (s: string) => esc(s).replace(/\[redacted\]/g, '<b class="red">[redacted]</b>');
-  const row = (text: string, cls: string) => `<span class="ln ${cls}">${text || ' '}</span>`;
+  const mark = (s: string) =>
+    esc(s).replace(/\[redacted\]/g, '<b class="red" title="This looks like a secret, so Tell Once hid it">[redacted]</b>');
+  const row = (text: string, cls: string, title = '') =>
+    `<span class="ln ${cls}"${title ? ` title="${title}"` : ''}>${text || ' '}</span>`;
+  const withoutBlankBullets = (text: string) =>
+    text
+      .split('\n')
+      .filter((l) => !BLANK_BULLET.test(l))
+      .join('\n');
+
+  /** Headings that were private earlier in this visit and are now synced to every tool. */
+  function sharedPrivate(text: string): string[] {
+    const titles = text
+      .split('\n')
+      .map((l) => l.match(HEADING_LINE)?.[1])
+      .filter((t): t is string => Boolean(t));
+    for (const t of titles) if (PRIVATE_MARK.test(t)) everPrivate.add(t.replace(PRIVATE_MARK, '').toLowerCase());
+    return titles.filter((t) => !PRIVATE_MARK.test(t) && everPrivate.has(t.toLowerCase()));
+  }
+  sharedPrivate(STARTER);
+
+  function makePrivate(titles: string[]) {
+    const want = new Set(titles.map((t) => t.toLowerCase()));
+    const next = studio.source
+      .split('\n')
+      .map((l) => {
+        const title = l.match(HEADING_LINE)?.[1];
+        return title && want.has(title.toLowerCase()) ? `${l.trimEnd()} (private)` : l;
+      })
+      .join('\n');
+    stopAutoplay();
+    touched = true;
+    studio.sync(next);
+  }
 
   function drawFile() {
     if (!view || !last) return;
     const file = FILES[active];
     const out: string[] = [];
+    const pad = () => {
+      for (let i = extraLines(file); i < MAX_EXTRA; i++) out.push(row('', 'pad'));
+    };
+    view.setAttribute('aria-labelledby', `tab-${active}`);
     for (const line of file.own) out.push(row(esc(line), 'own'));
     if (last.removed) {
-      view.innerHTML = out.join('') || row('(file deleted: Tell Once created it)', 'meta');
+      if (!out.length) out.push(row('(file deleted: Tell Once created it)', 'meta'));
+      pad();
+      view.innerHTML = out.join('');
       if (pathLabel) pathLabel.textContent = `${file.path} · Tell Once removed. Run tellonce sync to turn it back on.`;
       return;
     }
     for (const line of file.head ?? []) out.push(row(esc(line), 'meta'));
-    out.push(row(esc(START_MARK), 'marker'));
+    out.push(row(esc(START_MARK), 'marker start', 'Tell Once writes only between these two markers'));
     out.push(row(esc(MANAGED_NOTE), 'marker note'));
     out.push(row('', 'block'));
     for (const line of last.lines) out.push(row(mark(line), last.changed.has(line) ? 'block hit' : 'block'));
     out.push(row('', 'block'));
-    out.push(row(esc(END_MARK), 'marker'));
+    out.push(row(esc(END_MARK), 'marker', 'Tell Once writes only between these two markers'));
+    pad();
     view.innerHTML = out.join('');
-    view.classList.toggle('needs-plan', Boolean(file.plan));
-    if (pathLabel) {
-      pathLabel.textContent = file.plan
-        ? `${file.path} · Cursor needs the ${file.plan} plan. On Terminal, this file is skipped.`
-        : `${file.path} · read by ${file.tool}`;
+    if (!pathLabel) return;
+    if (file.plan) {
+      pathLabel.innerHTML = `${esc(file.path)} · Part of the ${file.plan} plan. The Terminal plan skips this file. <a class="plan-link" href="#pricing">See plans</a>`;
+    } else {
+      pathLabel.textContent = `${file.path} · read by ${file.tool}`;
     }
   }
 
-  function drawReceipt(result: SyncResult) {
-    if (!paper) return;
-    const files = Object.values(FILES)
-      .map((f) => `<span class="r-row"><span>${f.path}</span><span>${f.plan ? `needs ${f.plan}` : result.undone ? 'restored' : 'updated'}</span></span>`)
-      .join('');
+  function summary(result: SyncResult): string {
+    if (result.removed) return 'Removed from every tool';
+    if (result.undone) return 'Undid the last sync';
+    if (result.unchanged) return 'Nothing changed for your tools';
+    return `${n(SYNCED_TOOLS, 'file', 'files')} updated`;
+  }
+
+  // The status bar says what the last sync did, warns when a private section went public, and offers the undo.
+  function drawStatus(result: SyncResult, shared: string[]) {
+    if (!bar) return;
+    const what = summary(result);
     const undo = studio.canUndo
-      ? `<button type="button" class="r-undo" data-undo>Undo this sync <kbd>⌘Z</kbd></button>`
-      : `<span class="r-muted">Nothing to undo yet</span>`;
-    paper.innerHTML = `
-      <span class="r-row r-top"><span>${result.undone ? `UNDO ${result.undone}` : `SYNC ${result.id}`}</span><span>${result.time}</span></span>
-      <span class="r-rule"></span>
-      ${files}
-      <span class="r-rule"></span>
-      <span class="r-row"><span>Your own lines changed</span><span>0</span></span>
-      <span class="r-row"><span>Private sections kept out</span><span>${result.privateSections}</span></span>
-      <span class="r-row ${result.redactions ? 'r-hot' : ''}"><span>Secrets redacted</span><span>${result.redactions}</span></span>
-      <span class="r-row"><span>Backup before writing</span><span>${result.id}</span></span>
-      <span class="r-rule"></span>
-      <span class="r-foot">${undo}<code>tellonce restore ${result.id}</code></span>`;
-    if (!reduced) {
-      paper.classList.remove('print');
-      void paper.offsetWidth;
-      paper.classList.add('print');
+      ? `<button type="button" class="undo" data-undo>Undo${UNDO_KEY ? ` <kbd>${UNDO_KEY}</kbd>` : ''}</button>`
+      : '';
+    const privacy = shared.length
+      ? `<span class="s-bad">${esc(shared.join(', '))} ${shared.length === 1 ? 'is' : 'are'} now shared with ${n(SYNCED_TOOLS, 'tool', 'tools')}</span>
+         <button type="button" class="undo fix" data-reprivate>Make private again</button>`
+      : `<span>${n(result.privateSections, 'private section', 'private sections')} kept out</span>`;
+    bar.innerHTML = `
+      <span class="s-main">${what}</span>
+      ${privacy}
+      <span class="${result.redactions ? 's-hot' : ''}">${n(result.redactions, 'secret', 'secrets')} hidden</span>
+      <span class="s-end">${undo}</span>`;
+    bar.classList.toggle('alert', shared.length > 0);
+    if (!reduced && !result.unchanged) {
+      bar.classList.remove('flash');
+      void bar.offsetWidth;
+      bar.classList.add('flash');
     }
+    if (announce && ready) {
+      const parts = [what];
+      if (shared.length) parts.push(`${shared.join(', ')} is now shared with every tool`);
+      if (result.redactions) parts.push(`${n(result.redactions, 'secret', 'secrets')} hidden`);
+      announce.textContent = `${parts.join('. ')}.`;
+    }
+  }
+
+  // On a phone the output sits far below the editor, so a one-line echo of the result sits under the chips.
+  function drawEcho(result: SyncResult, shared: string[]) {
+    if (!echo || !ready) return;
+    const fresh = [...result.changed].pop();
+    echo.classList.toggle('bad', shared.length > 0);
+    if (shared.length) echo.textContent = `${shared[0]} is now shared with every tool`;
+    else if (!result.removed && !result.undone && !result.unchanged && fresh)
+      echo.innerHTML = `Your tools now read: <code>${mark(fresh)}</code>`;
+    else echo.textContent = summary(result);
+  }
+
+  function drawChips() {
+    const lines = studio.source.split('\n');
+    for (const chip of chips) chip.setAttribute('aria-pressed', String(lines.includes(chip.dataset.insert ?? '')));
+  }
+
+  // Without CSS field-sizing, grow the editor to its text so nothing hides behind an inner scroll.
+  function autosize() {
+    if (!editor || FIELD_SIZING) return;
+    editor.style.height = 'auto';
+    editor.style.height = `${editor.scrollHeight}px`;
   }
 
   function flashTabs() {
@@ -192,69 +383,170 @@ const FILES = [
   studio.subscribe((source, result) => {
     last = result;
     if (editor && editor.value !== source) editor.value = source;
+    const shared = sharedPrivate(source);
     if (state) state.textContent = result.removed ? 'Removed from every tool' : result.undone ? `Undone at ${result.time}` : `Synced at ${result.time}`;
     root?.classList.remove('editing');
     drawFile();
-    drawReceipt(result);
+    drawStatus(result, shared);
+    drawEcho(result, shared);
+    drawChips();
+    autosize();
+    if (result.unchanged) return;
     flashTabs();
+    const fresh = [...result.changed].filter((line) => line.startsWith('- ')).pop();
+    if (fresh) scene?.send(fresh);
   });
+
+  // If the visitor reaches for the editor mid-autoplay, drop the half-typed line before their keystroke lands.
+  function stopAutoplay() {
+    if (!autoplaying) return;
+    autoplaying = false;
+    if (editor) editor.value = studio.source;
+    root?.classList.remove('editing');
+    if (state && last) state.textContent = `Synced at ${last.time}`;
+  }
+
+  // "Type a new rule" (or "/"): opens a fresh line in the rules section, or reuses an empty one.
+  function addRule() {
+    if (!editor) return;
+    stopAutoplay();
+    touched = true;
+    const value = editor.value;
+    const at = rulesEnd(value);
+    const lastLine = value.slice(0, at).split('\n').pop() ?? '';
+    let caret = at + 3;
+    if (BLANK_BULLET.test(lastLine)) {
+      const start = at - lastLine.length;
+      editor.value = `${value.slice(0, start)}- ${value.slice(at)}`;
+      caret = start + 2;
+    } else {
+      editor.value = `${value.slice(0, at)}\n- ${value.slice(at)}`;
+    }
+    editor.focus({ preventScroll: true });
+    editor.setSelectionRange(caret, caret);
+    editor.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+    root?.classList.add('editing');
+    if (state) state.textContent = 'Type your rule…';
+    autosize();
+  }
+  document.querySelector('[data-add-rule]')?.addEventListener('click', addRule);
+
+  if (editor) {
+    for (const type of ['pointerdown', 'keydown', 'focus']) editor.addEventListener(type, stopAutoplay);
+  }
 
   editor?.addEventListener('input', () => {
     touched = true;
     root?.classList.add('editing');
     if (state) state.textContent = 'Editing…';
+    autosize();
     clearTimeout(timer);
-    timer = window.setTimeout(() => editor && studio.sync(editor.value), SYNC_DELAY_MS);
+    timer = window.setTimeout(() => {
+      if (!editor) return;
+      // An empty "- " is a rule still being written. Wait for words before syncing it.
+      if (withoutBlankBullets(editor.value) === withoutBlankBullets(studio.source)) {
+        root?.classList.remove('editing');
+        if (state && last) state.textContent = `Synced at ${last.time}`;
+        return;
+      }
+      studio.sync(editor.value);
+    }, SYNC_DELAY_MS);
   });
 
-  for (const tab of tabs) {
-    tab.addEventListener('click', () => {
-      active = tab.dataset.tab ?? 'claude';
-      for (const t of tabs) t.setAttribute('aria-selected', String(t === tab));
-      drawFile();
-    });
+  function selectTab(tab: HTMLButtonElement, focus = false) {
+    active = tab.dataset.tab ?? 'claude';
+    for (const t of tabs) {
+      const on = t === tab;
+      t.setAttribute('aria-selected', String(on));
+      t.tabIndex = on ? 0 : -1;
+    }
+    if (focus) tab.focus();
+    drawFile();
   }
 
-  // Arrow keys move between file tabs, like a real tab bar.
+  for (const tab of tabs) tab.addEventListener('click', () => selectTab(tab));
+
+  // Arrow keys, Home and End move between file tabs from the focused one, like a real tab bar.
   root?.querySelector('[role="tablist"]')?.addEventListener('keydown', (event) => {
     const key = (event as KeyboardEvent).key;
-    if (key !== 'ArrowRight' && key !== 'ArrowLeft') return;
-    const i = tabs.findIndex((t) => t.dataset.tab === active);
-    const next = tabs[(i + (key === 'ArrowRight' ? 1 : tabs.length - 1)) % tabs.length];
-    next.focus();
-    next.click();
+    const i = tabs.indexOf(document.activeElement as HTMLButtonElement);
+    if (i === -1) return;
+    const target =
+      key === 'ArrowRight' ? (i + 1) % tabs.length
+      : key === 'ArrowLeft' ? (i + tabs.length - 1) % tabs.length
+      : key === 'Home' ? 0
+      : key === 'End' ? tabs.length - 1
+      : -1;
+    if (target === -1) return;
+    event.preventDefault();
+    selectTab(tabs[target], true);
   });
 
-  for (const button of root?.querySelectorAll<HTMLButtonElement>('[data-insert]') ?? []) {
-    button.addEventListener('click', () => {
+  // The chips toggle: a second press takes the line back out, so repeat clicks never stack duplicates.
+  for (const chip of chips) {
+    chip.addEventListener('click', () => {
       if (!editor) return;
+      stopAutoplay();
       touched = true;
-      const line = button.dataset.insert ?? '';
+      clearTimeout(timer);
+      const line = chip.dataset.insert ?? '';
       const lines = editor.value.replace(/\n+$/, '').split('\n');
+      const existing = lines.indexOf(line);
+      if (existing !== -1) {
+        lines.splice(existing, 1);
+        studio.sync(`${lines.join('\n')}\n`);
+        return;
+      }
       const at = lines.findIndex((l) => l.startsWith('# My rules'));
       let end = at + 1;
       while (at !== -1 && end < lines.length && lines[end].trim() !== '' && !lines[end].startsWith('#')) end++;
       lines.splice(at === -1 ? lines.length : end, 0, line);
-      studio.sync(`${lines.join('\n')}\n`);
+      const next = `${lines.join('\n')}\n`;
+      studio.sync(next);
+      const caret = next.indexOf(line) + line.length;
+      editor.setSelectionRange(caret, caret);
     });
   }
 
+  // The hero box: one rule, told once. Scroll the stage into view first, so the visitor sees it travel.
+  const tell = document.querySelector<HTMLFormElement>('[data-tell]');
+  const tellInput = tell?.querySelector<HTMLInputElement>('[data-tell-input]');
+  tell?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    const rule = (tellInput?.value ?? '').replace(/^[-*\s]+/, '').replace(/\s+/g, ' ').trim();
+    if (!rule) {
+      tellInput?.focus();
+      return;
+    }
+    stopAutoplay();
+    touched = true;
+    const base = studio.source;
+    const at = rulesEnd(base);
+    const next = `${base.slice(0, at)}\n- ${rule}${base.slice(at)}`;
+    if (tellInput) tellInput.value = '';
+    tellInput?.blur();
+    document.querySelector('[data-scene]')?.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+    window.setTimeout(() => studio.sync(next), reduced ? 0 : TELL_SCROLL_MS);
+  });
+
   root?.querySelector('[data-reset]')?.addEventListener('click', () => {
+    stopAutoplay();
     touched = true;
     studio.sync(STARTER);
   });
 
   document.addEventListener('click', (event) => {
-    if ((event.target as Element)?.closest?.('[data-undo]')) studio.undo();
+    const target = event.target as Element;
+    if (target?.closest?.('[data-undo]')) studio.undo();
+    if (target?.closest?.('[data-reprivate]')) makePrivate(sharedPrivate(studio.source));
   });
 
-  // "/" jumps into the file; ⌘Z or Ctrl+Z outside a text field undoes the last sync.
+  // "/" starts a new rule; ⌘Z or Ctrl+Z outside a text field undoes the last sync.
   document.addEventListener('keydown', (event) => {
     const inField = (event.target as Element)?.closest?.('input, textarea, [contenteditable]');
     if (event.key === '/' && !inField) {
       event.preventDefault();
-      editor?.focus();
-      editor?.scrollIntoView({ block: 'center', behavior: reduced ? 'auto' : 'smooth' });
+      addRule();
     }
     if ((event.metaKey || event.ctrlKey) && event.key === 'z' && !inField && studio.canUndo) {
       event.preventDefault();
@@ -266,29 +558,35 @@ const FILES = [
     link.addEventListener('click', () => window.setTimeout(() => editor?.focus({ preventScroll: true }), 400));
   }
 
-  // Once, if the visitor has not touched it: type one new rule so they see a sync happen.
+  // Once, if the visitor has not touched it: paste a fake key so they see it turn into [redacted].
   function autoplay() {
     if (!editor || touched || reduced) return;
-    const anchor = '- Keep answers short. No em dashes.';
-    const at = editor.value.indexOf(anchor);
-    if (at === -1) return;
-    const insertAt = at + anchor.length;
+    autoplaying = true;
+    const insertAt = rulesEnd(editor.value);
     const text = `\n${AUTOPLAY_LINE}`;
-    let n = 0;
+    let i = 0;
     root?.classList.add('editing');
     if (state) state.textContent = 'Editing…';
     const step = () => {
-      if (touched || !editor) return;
-      n++;
+      if (!autoplaying || touched || !editor) return;
+      i++;
       const base = studio.source;
-      editor.value = base.slice(0, insertAt) + text.slice(0, n) + base.slice(insertAt);
-      if (n < text.length) window.setTimeout(step, TYPE_MS);
-      else window.setTimeout(() => !touched && studio.sync(editor.value), SYNC_DELAY_MS);
+      editor.value = base.slice(0, insertAt) + text.slice(0, i) + base.slice(insertAt);
+      if (i < text.length) {
+        window.setTimeout(step, TYPE_MS);
+        return;
+      }
+      window.setTimeout(() => {
+        if (!autoplaying || touched) return;
+        autoplaying = false;
+        studio.sync(editor.value);
+      }, SYNC_DELAY_MS);
     };
     step();
   }
 
   studio.refresh();
+  ready = true;
   if (root) {
     const seen = new IntersectionObserver(
       (entries) => {
@@ -304,104 +602,412 @@ const FILES = [
 
 <style>
   .hero {
-    padding-top: clamp(2.5rem, 7vw, 5rem);
-    padding-bottom: clamp(4rem, 8vw, 6rem);
+    position: relative;
+    padding-top: clamp(3.5rem, 9vw, 6.5rem);
+    padding-bottom: clamp(4rem, 9vw, 7rem);
   }
 
+  .intro,
+  .hero > .wrap {
+    position: relative;
+  }
+
+  /* Set like the first page of a manual: left-aligned, the headline in a book serif. */
   .intro {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: end;
-    gap: 2rem 4rem;
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: start;
   }
 
   h1 {
-    font-size: clamp(2.6rem, 6vw, 4.25rem);
-    font-weight: 600;
-    letter-spacing: -0.05em;
-    line-height: 1;
+    font-size: clamp(3.1rem, 7.4vw, 6rem);
+    font-weight: 450;
+    letter-spacing: -0.03em;
+    line-height: 0.98;
   }
 
   .lede {
-    max-width: 36rem;
-    margin-top: 1.25rem;
-    font-size: clamp(1.05rem, 1.6vw, 1.2rem);
+    max-width: 34rem;
+    margin-top: 1.5rem;
+    font-size: clamp(1.08rem, 1.7vw, 1.25rem);
     line-height: 1.55;
-    color: var(--ink-2);
+    letter-spacing: -0.01em;
+    color: var(--muted);
   }
 
   .actions {
     display: flex;
     flex-wrap: wrap;
+    justify-content: center;
     gap: 0.6rem;
-    margin-top: 1.75rem;
+    margin-top: 2.25rem;
   }
 
-  .facts {
-    display: grid;
-    gap: 0.55rem;
-    margin: 0;
-    padding: 0 0 0.35rem;
+  .tell {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    width: min(100%, 36rem);
+    margin-top: 2.25rem;
+    padding: 0.35rem 0.35rem 0.35rem 1rem;
+    border-radius: 8px;
+    background: var(--win);
+    box-shadow: inset 0 0 0 1px var(--line);
+    transition: box-shadow 0.2s var(--ease-out);
+  }
+
+  .tell:focus-within {
+    box-shadow: inset 0 0 0 2px var(--signal);
+  }
+
+  .sr-only {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  .tell-mark {
+    color: var(--signal);
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 1.1rem;
   }
 
-  .facts div {
-    display: grid;
-    grid-template-columns: 8.5rem auto;
-    gap: 1rem;
+  .tell input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: 0.88rem;
+    text-overflow: ellipsis;
   }
 
-  .facts dt {
+  .tell input::placeholder {
     color: var(--faint);
   }
 
-  .facts dd {
-    margin: 0;
+  .tell .btn {
+    flex: none;
+  }
+
+  .tell kbd {
+    margin-left: 0.35rem;
+    font: inherit;
+    opacity: 0.6;
+  }
+
+  .meta {
+    margin-top: 1.1rem;
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+
+  /* ---------- The showcase: one file becomes many ---------- */
+
+  .showcase {
+    position: relative;
+    margin-top: clamp(3rem, 7vw, 4.5rem);
+    padding: clamp(2.5rem, 5vw, 4rem) clamp(1.5rem, 5vw, 4.5rem);
+    overflow: hidden;
+    border-top: 1px solid var(--ink);
+    border-bottom: 1px solid var(--line);
+    color: var(--ink);
+  }
+
+  .live {
+    position: absolute;
+    top: 1.25rem;
+    left: 1.5rem;
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--muted);
+  }
+
+  .live::before {
+    content: '';
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--signal);
+  }
+
+  .paths {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .paths :global(.rail) {
+    fill: none;
+    stroke: var(--faint);
+    stroke-width: 1;
+    stroke-dasharray: 3 4;
+  }
+
+  .paths :global(.pulse) {
+    fill: none;
+    stroke: var(--signal);
+    stroke-width: 2;
+    stroke-linecap: round;
+  }
+
+  .rig {
+    position: relative;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: center;
+    gap: clamp(3rem, 8vw, 7rem);
+    max-width: 58rem;
+    margin-inline: auto;
+  }
+
+  .card {
+    display: grid;
+    padding: 1.1rem 1.25rem 1.25rem;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    background: var(--win);
     color: var(--ink-2);
+    font-family: var(--font-mono);
+    font-size: 0.78rem;
+    line-height: 1.7;
+    text-align: left;
+  }
+
+  .card.source {
+    justify-self: end;
+    width: min(100%, 25.5rem);
+    font-size: 0.82rem;
+    border-color: var(--ink);
+  }
+
+  .tools {
+    display: grid;
+    gap: 0.9rem;
+    justify-items: end;
+  }
+
+  .card.tool {
+    width: min(100%, 23rem);
+    padding-block: 0.85rem 1rem;
+    font-size: 0.78rem;
+    cursor: pointer;
+    transition: border-color 0.2s var(--ease-out);
+  }
+
+  .card.tool:hover,
+  .card.tool:focus-visible {
+    border-color: var(--signal);
+  }
+
+  .c-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.6rem;
+    margin-bottom: 0.5rem;
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .source .c-head {
+    justify-content: flex-start;
+  }
+
+  .c-tool {
+    font-family: var(--font-body);
+    font-weight: 400;
+    color: var(--muted);
+  }
+
+  .c-line {
+    display: block;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .c-gap {
+    height: 0.6rem;
+  }
+
+  .c-line.h {
+    color: var(--ink);
+  }
+
+  .c-line.own {
+    margin-bottom: 0.25rem;
+    color: var(--muted);
+  }
+
+  .c-line.block {
+    margin-inline: -1.25rem;
+    padding-inline: 1.25rem;
+    background: var(--signal-soft);
+  }
+
+  .c-line.private {
+    color: var(--muted);
+  }
+
+  .c-line.private em {
+    margin-left: 0.4rem;
+    font-family: var(--font-body);
+    font-style: normal;
+    font-size: 0.92em;
+  }
+
+  .c-line.hot {
+    margin-inline: -0.45rem;
+    padding-inline: 0.45rem;
+    border-radius: 5px;
+    background: var(--signal-soft);
+    color: var(--ink);
+  }
+
+  .orb {
+    flex: none;
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--signal);
+  }
+
+  .source:global(.sending) .orb {
+    animation: orb 0.9s var(--ease-out);
+  }
+
+  @keyframes orb {
+    30% {
+      scale: 1.4;
+    }
+  }
+
+  .card:global(.got) .new {
+    animation: got 1.4s var(--ease-out);
+  }
+
+  @keyframes got {
+    from {
+      background: color-mix(in srgb, var(--signal) 22%, transparent);
+    }
+  }
+
+  .showcase-note {
+    margin-top: 1rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 52rem) {
+    .showcase {
+      padding-inline: 0;
+    }
+
+    .live {
+      position: static;
+      margin-bottom: 1rem;
+    }
+
+    .rig {
+      grid-template-columns: minmax(0, 1fr);
+      gap: 1.25rem;
+    }
+
+    .paths {
+      display: none;
+    }
+
+    .card.source,
+    .card.tool {
+      width: 100%;
+    }
+
+    .tools {
+      justify-items: stretch;
+    }
+
+    .c-line {
+      white-space: normal;
+    }
+
+    .card.tool .c-line:not(.new) {
+      display: none;
+    }
+
+    .card.tool .c-head {
+      margin-bottom: 0.3rem;
+    }
   }
 
   /* ---------- The live copy ---------- */
 
   .stage {
-    position: relative;
-    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    margin-top: clamp(4.5rem, 10vw, 7rem);
+  }
+
+  .stage-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    justify-content: space-between;
+    gap: 1.25rem 2rem;
+    margin-bottom: 1.75rem;
+  }
+
+  .stage-lede {
+    max-width: 34rem;
+    margin-top: 0.75rem;
+    color: var(--muted);
+    text-wrap: pretty;
+  }
+
+  .hint-key {
+    margin-left: 0.35rem;
+  }
+
+  @media (hover: none) {
+    .hint-key {
+      display: none;
+    }
+  }
+
+  .stage-title {
+    max-width: 36rem;
+    font-size: clamp(2rem, 3.6vw, 2.75rem);
+    line-height: 1.08;
   }
 
   .studio {
-    position: relative;
-    z-index: 2;
     overflow: hidden;
-    border-radius: 16px;
+    border-radius: 6px;
     background: var(--win);
-    box-shadow: var(--shadow-lift);
+    box-shadow: 0 0 0 1px var(--line);
   }
 
   .titlebar {
     display: flex;
+    justify-content: space-between;
     align-items: center;
     gap: 1rem;
-    height: 2.6rem;
-    padding: 0 1rem;
-    border-bottom: 1px solid var(--line);
-    background: var(--bar);
+    height: 2.4rem;
+    padding: 0 1.5rem;
     font-size: 0.8rem;
   }
 
-  .lights {
-    display: inline-flex;
-    gap: 6px;
-  }
-
-  .lights i {
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    background: #dcdde0;
-  }
-
   .title {
-    flex: 1;
+    font-weight: 500;
     color: var(--muted);
   }
 
@@ -412,7 +1018,7 @@ const FILES = [
     font-family: var(--font-mono);
     font-size: 0.74rem;
     font-variant-numeric: tabular-nums;
-    color: var(--ok);
+    color: var(--muted);
   }
 
   .state::before {
@@ -420,11 +1026,11 @@ const FILES = [
     width: 6px;
     height: 6px;
     border-radius: 50%;
-    background: currentColor;
+    background: var(--ok);
   }
 
-  .studio:global(.editing) .state {
-    color: var(--signal-ink);
+  .studio:global(.editing) .state::before {
+    background: var(--signal);
   }
 
   .panes {
@@ -443,7 +1049,7 @@ const FILES = [
     display: flex;
     justify-content: space-between;
     gap: 1rem;
-    padding: 0.85rem 1.25rem 0;
+    padding: 0.9rem 1.5rem 0;
     font-family: var(--font-mono);
     font-size: 0.74rem;
     color: var(--muted);
@@ -456,44 +1062,60 @@ const FILES = [
 
   textarea {
     flex: 1;
-    min-height: 21rem;
-    padding: 0.9rem 1.25rem 1rem;
+    field-sizing: content;
+    min-height: 14rem;
+    padding: 1rem 1.5rem;
     border: 0;
     resize: none;
     background: transparent;
     color: var(--ink);
     font-family: var(--font-mono);
     font-size: 0.88rem;
-    line-height: 1.75;
+    line-height: 1.8;
     caret-color: var(--signal);
     outline: none;
+  }
+
+  textarea:focus-visible,
+  .file:focus-visible {
+    outline: 2px solid var(--signal-ink);
+    outline-offset: -2px;
+    border-radius: 8px;
+  }
+
+  .chip[aria-pressed='true'] {
+    background: var(--signal-soft);
+    color: var(--signal-ink);
+    box-shadow: inset 0 0 0 1px rgb(217 67 13 / 0.35);
+  }
+
+  /* The result echo: only on narrow screens, where the output is far below. */
+  .echo {
+    display: none;
   }
 
   .pane-foot {
     display: flex;
     flex-wrap: wrap;
     gap: 0.4rem;
-    padding: 0.8rem 1.25rem 1rem;
-    border-top: 1px solid var(--line-soft);
+    padding: 0 1.5rem 1.25rem;
   }
 
   .chip {
     min-height: 2.25rem;
-    padding: 0 0.8rem;
-    border: 1px solid var(--line);
-    border-radius: 8px;
-    background: var(--win);
+    padding: 0 0.85rem;
+    border: 0;
+    border-radius: 999px;
+    background: var(--line-soft);
     color: var(--ink-2);
     font: inherit;
     font-size: 0.8rem;
     cursor: pointer;
-    transition:
-      border-color 0.2s,
-      background 0.2s;
+    transition: background 0.2s;
   }
 
   .chip:hover {
-    border-color: var(--faint);
+    background: var(--line);
   }
 
   .chip:active {
@@ -501,59 +1123,103 @@ const FILES = [
   }
 
   .chip.ghost {
-    border-color: transparent;
+    background: none;
     color: var(--muted);
   }
 
+  .chip.ghost:hover {
+    color: var(--ink);
+  }
+
   .output {
+    margin: 0;
     border-left: 1px solid var(--line);
     background: var(--bar);
   }
 
   .tabs {
     display: flex;
-    gap: 0.25rem;
-    padding: 0.6rem 0.75rem 0;
+    gap: 0.2rem;
+    margin: 0.6rem 0.6rem 0;
+    padding: 3px;
     overflow-x: auto;
-    border-bottom: 1px solid var(--line);
+    border-radius: 10px;
+    background: var(--line-soft);
     scrollbar-width: none;
+  }
+
+  .tab .short {
+    display: none;
+  }
+
+  @media (max-width: 40rem) {
+    .tabs .tab {
+      min-height: 2.75rem;
+      padding: 0 0.4rem;
+    }
+
+    .tab .long,
+    .tab .plan {
+      display: none;
+    }
+
+    .tab .short {
+      display: inline;
+    }
   }
 
   .tab {
     position: relative;
     display: inline-flex;
+    flex: 1;
+    justify-content: center;
     align-items: center;
     gap: 0.4rem;
-    min-height: 2.4rem;
+    min-height: 2.15rem;
     padding: 0 0.8rem;
     border: 0;
-    border-radius: 8px 8px 0 0;
+    border-radius: 7px;
     background: none;
     color: var(--muted);
     font-family: var(--font-mono);
-    font-size: 0.78rem;
+    font-size: 0.76rem;
     white-space: nowrap;
     cursor: pointer;
+    transition:
+      color 0.2s,
+      background 0.2s;
+  }
+
+  .tab:hover {
+    color: var(--ink);
   }
 
   .tab[aria-selected='true'] {
     background: var(--win);
     color: var(--ink);
     box-shadow:
-      0 0 0 1px var(--line),
-      0 1px 0 var(--win);
+      0 1px 2px rgb(12 12 13 / 0.08),
+      0 0 0 0.5px rgb(12 12 13 / 0.06);
   }
 
   .plan {
-    padding: 0 0.35rem;
-    border: 1px solid var(--line);
-    border-radius: 999px;
     font-family: var(--font-body);
-    font-size: 0.66rem;
+    font-size: 0.72rem;
+    font-weight: 500;
     color: var(--muted);
   }
 
+  .file-path :global(.plan-link) {
+    color: var(--ink);
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-underline-offset: 3px;
+  }
+
   .dot {
+    position: absolute;
+    top: 6px;
+    right: 6px;
     width: 5px;
     height: 5px;
     border-radius: 50%;
@@ -573,7 +1239,8 @@ const FILES = [
   }
 
   .file-path {
-    padding-bottom: 0.2rem;
+    display: block;
+    padding: 0.9rem 1.25rem 0.2rem;
   }
 
   .file {
@@ -582,7 +1249,8 @@ const FILES = [
     padding: 0.5rem 0 1.25rem;
     overflow: auto;
     font-size: 0.8rem;
-    line-height: 1.75;
+    /* Whole pixels, so the highlighted rows join without hairline gaps. */
+    line-height: 22px;
     outline: none;
   }
 
@@ -601,15 +1269,25 @@ const FILES = [
     color: var(--muted);
   }
 
+  /* Tell Once's block: a warm wash, nothing else. Your own lines stay plain. */
   .file :global(.marker) {
-    color: var(--faint);
+    color: var(--muted);
     background: var(--signal-soft);
-    box-shadow: inset 2px 0 0 var(--signal);
+  }
+
+  /* Names the block once, so a first-timer knows the comment lines belong to Tell Once. */
+  @media (min-width: 48rem) {
+    .file :global(.marker.start)::after {
+      content: 'Tell Once writes from here';
+      float: right;
+      font-family: var(--font-body);
+      font-size: 0.72rem;
+      color: var(--signal-ink);
+    }
   }
 
   .file :global(.block) {
     background: var(--signal-soft);
-    box-shadow: inset 2px 0 0 var(--signal);
   }
 
   .file :global(.hit) {
@@ -618,7 +1296,7 @@ const FILES = [
 
   @keyframes hit {
     from {
-      background: rgb(255 90 31 / 0.22);
+      background: color-mix(in srgb, var(--signal) 20%, transparent);
     }
   }
 
@@ -630,116 +1308,122 @@ const FILES = [
     font-weight: 400;
   }
 
-  .file:global(.needs-plan) {
-    opacity: 0.55;
-  }
 
-  /* ---------- The receipt ---------- */
+  /* ---------- Status bar ---------- */
 
-  /* The receipt slides out from under the bottom edge of the window, like paper from a printer. */
-  .receipt {
-    position: relative;
-    z-index: 1;
-    width: min(23rem, 100% - 2rem);
-    margin: -0.6rem clamp(1rem, 4vw, 3rem) 0 auto;
-    rotate: -0.8deg;
-    filter: drop-shadow(0 18px 24px rgb(12 12 13 / 0.16)) drop-shadow(0 1px 1px rgb(12 12 13 / 0.08));
-  }
-
-  .paper {
-    display: grid;
-    gap: 0.2rem;
-    padding: 1rem 1.1rem 1.4rem;
-    background: #fbfaf7;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    line-height: 1.55;
-    color: var(--ink-2);
-    font-variant-numeric: tabular-nums;
-    /* Torn bottom edge. */
-    mask: conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / 12px 100%;
-  }
-
-  .paper:global(.print) {
-    animation: print 0.7s var(--ease-out);
-  }
-
-  @keyframes print {
-    from {
-      clip-path: inset(0 0 100% 0);
-    }
-    to {
-      clip-path: inset(0 0 0 0);
-    }
-  }
-
-  .paper :global(.r-row) {
-    display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-  }
-
-  .paper :global(.r-top) {
-    font-weight: 600;
-    color: var(--ink);
-  }
-
-  .paper :global(.r-hot) {
-    color: var(--signal-ink);
-    font-weight: 600;
-  }
-
-  .paper :global(.r-rule) {
-    height: 0;
-    margin: 0.35rem 0;
-    border-top: 1px dashed #cfcac0;
-  }
-
-  .paper :global(.r-foot) {
+  .statusbar {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
+    gap: 0.35rem 1.5rem;
+    min-height: 2.9rem;
+    margin-top: 0.6rem;
+    padding: 0.4rem 0.6rem 0.4rem 1.5rem;
+    background: var(--ink);
+    color: var(--term-dim);
+    font-family: var(--font-mono);
+    font-size: 0.74rem;
+    font-variant-numeric: tabular-nums;
   }
 
-  .paper :global(.r-foot code) {
+  .statusbar :global(.s-main) {
+    color: #fff;
+  }
+
+  .statusbar :global(.s-hot) {
+    color: var(--signal);
+  }
+
+  .statusbar :global(.s-end) {
+    margin-left: auto;
+  }
+
+  .statusbar :global(.s-bad) {
+    color: #fff;
+    font-weight: 500;
+  }
+
+  .statusbar:global(.alert) {
+    background: var(--bad);
+    color: rgb(255 255 255 / 0.85);
+  }
+
+  .statusbar:global(.alert) :global(.s-hot) {
+    color: #fff;
+  }
+
+  .statusbar :global(.undo.fix) {
+    background: #fff;
+    color: var(--bad);
+    font-weight: 500;
+  }
+
+  .statusbar :global(.undo.fix:hover) {
+    background: rgb(255 255 255 / 0.9);
+  }
+
+  .statusbar:global(.flash) :global(.s-main) {
+    animation: flash 0.9s var(--ease-out);
+  }
+
+  @keyframes flash {
+    from {
+      color: var(--signal);
+    }
+  }
+
+  .statusbar :global(.undo) {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.45rem;
+    min-height: 2.1rem;
+    padding: 0 0.5rem 0 0.75rem;
+    border: 0;
+    border-radius: 7px;
+    background: rgb(255 255 255 / 0.08);
+    color: #fff;
+    font: inherit;
+    cursor: pointer;
+    transition: background 0.2s;
+  }
+
+  .statusbar :global(.undo:hover) {
+    background: rgb(255 255 255 / 0.14);
+  }
+
+  .statusbar :global(.undo kbd) {
+    background: rgb(255 255 255 / 0.1);
+    color: var(--term-ink);
+    box-shadow: none;
+  }
+
+  .caption {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1rem 2rem;
+    margin-top: 1.5rem;
+    font-size: 0.88rem;
     color: var(--muted);
   }
 
-  .paper :global(.r-muted) {
-    color: var(--faint);
+  .caption p {
+    color: var(--ink-2);
   }
 
-  .paper :global(.r-undo) {
-    display: inline-flex;
+  .caption-actions {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.4rem;
-    min-height: 2.25rem;
-    padding: 0 0.65rem;
-    border: 1px solid #d8d3c8;
-    border-radius: 7px;
-    background: #fff;
-    font: inherit;
-    font-weight: 600;
+    gap: 0.75rem 1.5rem;
+  }
+
+  .term-link {
     color: var(--ink);
-    cursor: pointer;
-  }
-
-  .paper :global(.r-undo:hover) {
-    border-color: var(--ink);
-  }
-
-  @media (max-width: 64rem) {
-    .intro {
-      grid-template-columns: minmax(0, 1fr);
-    }
-
-    .receipt {
-      width: auto;
-      margin: -0.5rem 0.75rem 0;
-      rotate: none;
-    }
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-underline-offset: 3px;
   }
 
   @media (max-width: 48rem) {
@@ -753,20 +1437,39 @@ const FILES = [
     }
 
     textarea {
-      min-height: 17rem;
+      min-height: 0;
       font-size: 0.84rem;
     }
 
-    .title {
-      display: none;
+    .titlebar {
+      padding: 0 1.1rem;
     }
 
-    .state {
-      margin-left: auto;
+    .echo:not(:empty) {
+      display: block;
+      margin: 0 1.5rem 1.25rem;
+      padding: 0.6rem 0.8rem;
+      border-radius: 8px;
+      background: var(--signal-soft);
+      color: var(--ink-2);
+      font-size: 0.8rem;
+      overflow-wrap: anywhere;
     }
 
-    .facts div {
-      grid-template-columns: 7.5rem auto;
+    .echo:global(.bad) {
+      background: var(--bad);
+      color: #fff;
+    }
+
+    .echo :global(.red) {
+      padding: 0 0.2em;
+      border-radius: 3px;
+      background: var(--ink);
+      color: #fff;
+    }
+
+    .caption {
+      justify-content: flex-start;
     }
   }
 </style>

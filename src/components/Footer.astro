@@ -17,7 +17,7 @@ const COLUMNS = [
   {
     title: 'Trust',
     links: [
-      { label: 'Fine print', href: `${home}#fine-print` },
+      { label: 'Is it safe?', href: `${home}#fine-print` },
       { label: 'Privacy policy', href: `${home}privacy/` },
       { label: 'Terms', href: `${home}terms/` },
     ],
@@ -26,10 +26,10 @@ const COLUMNS = [
 ---
 
 <footer class="footer">
-  <div class="wrap base">
+  <div class="wrap top">
     <div class="brand">
       <a class="brand-link" href={`${home}#top`} aria-label="Tell Once, back to top">
-        <Logo size={26} />
+        <Logo size={24} />
         <span>Tell Once</span>
       </a>
       <p>One file about how you work, in every AI tool. It never leaves your computer.</p>
@@ -48,57 +48,22 @@ const COLUMNS = [
     </nav>
   </div>
 
-  <div class="wordmark" aria-hidden="true" data-wordmark>
-    <span>Tell Once</span>
-    <i class="trace"></i>
-  </div>
-
   <p class="wrap legal">
     <span>© {year} Tell Once</span>
     <span>No analytics. No cookies. No tracking.</span>
   </p>
 </footer>
 
-<script>
-  // The orange dot runs along the top of the wordmark once, the first time it comes into view.
-  const mark = document.querySelector<HTMLElement>('[data-wordmark]');
-  if (mark) {
-    const seen = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        mark.classList.add('in');
-        seen.disconnect();
-      },
-      { threshold: 0.4 },
-    );
-    seen.observe(mark);
-  }
-</script>
-
 <style>
   .footer {
-    padding-top: 1rem;
-    border-top: 1px solid var(--line);
-    background: var(--win);
-    overflow: hidden;
+    padding-block: clamp(3rem, 6vw, 4.5rem) 2rem;
   }
 
-
-
-
-
-  .base {
+  .top {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 2.5rem;
-    padding-block: 3rem;
-  }
-
-  .brand {
-    display: grid;
-    gap: 0.9rem;
-    max-width: 20rem;
+    gap: 3rem;
   }
 
   .brand-link {
@@ -106,33 +71,31 @@ const COLUMNS = [
     align-items: center;
     gap: 0.6rem;
     font-weight: 600;
-    font-size: 1.05rem;
     letter-spacing: -0.02em;
   }
 
   .brand p {
+    max-width: 19rem;
+    margin-top: 1rem;
+    font-size: 0.9rem;
     color: var(--muted);
-    font-size: 0.92rem;
   }
 
   .cols {
     display: flex;
-    gap: clamp(2rem, 6vw, 5rem);
+    gap: clamp(3rem, 8vw, 6rem);
   }
 
   .col {
     display: grid;
     align-content: start;
-    gap: 0.55rem;
-    font-size: 0.92rem;
+    gap: 0.65rem;
+    font-size: 0.9rem;
   }
 
   .col-title {
-    margin-bottom: 0.25rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
+    margin-bottom: 0.2rem;
+    font-size: 0.82rem;
     color: var(--faint);
   }
 
@@ -142,70 +105,16 @@ const COLUMNS = [
   }
 
   .col a:hover {
-    color: var(--signal);
-  }
-
-  /* A wordmark as wide as the page, fading out at the bottom edge. */
-  .wordmark {
-    position: relative;
-    /* Sized so the word fills the content width exactly. */
-    width: fit-content;
-    margin-left: max(1.25rem, (100% - var(--measure)) / 2);
-    font-size: min(18.2rem, (100vw - 2.5rem) / 3.95);
-    font-weight: 700;
-    letter-spacing: -0.065em;
-    line-height: 0.82;
-    white-space: nowrap;
-    user-select: none;
-  }
-
-  .wordmark span {
-    display: block;
-    background: linear-gradient(to bottom, var(--ink) 25%, rgb(12 12 13 / 0.06));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
-  }
-
-  .trace {
-    position: absolute;
-    left: 0;
-    top: -0.06em;
-    width: 0.07em;
-    height: 0.07em;
-    border-radius: 50%;
-    background: var(--signal);
-    box-shadow: 0 0 0 0.035em rgb(255 90 31 / 0.18);
-    opacity: 0;
-  }
-
-  .wordmark.in .trace {
-    animation: trace 2.4s var(--ease-out) 0.2s forwards;
-  }
-
-  @keyframes trace {
-    0% {
-      left: 0;
-      opacity: 0;
-    }
-    10% {
-      opacity: 1;
-    }
-    100% {
-      left: calc(100% - 0.1em);
-      opacity: 1;
-    }
+    color: var(--signal-ink);
   }
 
   .legal {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-    padding-block: 1.5rem 2rem;
-    border-top: 1px solid var(--line);
-    font-size: 0.8rem;
+    gap: 0.5rem 2rem;
+    margin-top: clamp(2.5rem, 5vw, 3.5rem);
+    font-size: 0.82rem;
     color: var(--muted);
   }
-
 </style>

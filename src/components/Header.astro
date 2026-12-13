@@ -7,10 +7,12 @@ const home = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
 const NAV = [
   { label: 'Try it', href: '#try' },
   { label: 'Terminal', href: '#terminal' },
-  { label: 'Fine print', href: '#fine-print' },
+  { label: 'Is it safe?', href: '#fine-print' },
   { label: 'Pricing', href: '#pricing' },
 ];
-const cta = WAITLIST_URL || `${home}#start`;
+// Until signup opens, the header offers the thing that works today.
+const cta = WAITLIST_URL || `${home}#try`;
+const ctaLabel = WAITLIST_URL ? 'Get early access' : 'Try it now';
 ---
 
 <header class="menubar" data-header>
@@ -21,9 +23,9 @@ const cta = WAITLIST_URL || `${home}#start`;
     </a>
     <nav class="links" aria-label="Main" id="main-nav" data-nav>
       {NAV.map((item) => <a href={`${home}${item.href}`}>{item.label}</a>)}
-      <a class="nav-cta" href={cta}>Get early access</a>
+      <a class="nav-cta" href={cta}>{ctaLabel}</a>
     </nav>
-    <a class="btn btn-primary cta" href={cta}>Get early access</a>
+    <a class="btn btn-primary cta" href={cta}>{ctaLabel}</a>
     <button class="menu" type="button" aria-expanded="false" aria-controls="main-nav" data-menu>
       <span class="sr">Menu</span>
       <i aria-hidden="true"></i>
@@ -57,11 +59,10 @@ const cta = WAITLIST_URL || `${home}#start`;
       box-shadow 0.3s;
   }
 
+  /* Once the page scrolls, the bar is plain paper with a hairline under it. No glass. */
   .menubar:global(.scrolled),
   .menubar:global(.open) {
-    background: rgb(244 245 246 / 0.86);
-    backdrop-filter: blur(16px) saturate(1.4);
-    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    background: var(--desk);
     box-shadow: 0 1px 0 var(--line);
   }
 
@@ -103,7 +104,9 @@ const cta = WAITLIST_URL || `${home}#start`;
 
   .links a:hover {
     color: var(--ink);
-    background: rgb(12 12 13 / 0.05);
+    text-decoration: underline;
+    text-decoration-color: var(--signal);
+    text-underline-offset: 6px;
   }
 
   .links .nav-cta,
@@ -160,7 +163,7 @@ const cta = WAITLIST_URL || `${home}#start`;
       flex-direction: column;
       gap: 0;
       padding: 0.5rem 1.25rem 1.25rem;
-      background: rgb(244 245 246 / 0.97);
+      background: var(--desk);
       box-shadow: 0 1px 0 var(--line);
       visibility: hidden;
       opacity: 0;
@@ -181,8 +184,7 @@ const cta = WAITLIST_URL || `${home}#start`;
       min-height: 3rem;
       font-size: 1.05rem;
       color: var(--ink);
-      border-bottom: 1px solid var(--line);
-      border-radius: 0;
+      border-radius: 10px;
     }
 
     .links .nav-cta {
