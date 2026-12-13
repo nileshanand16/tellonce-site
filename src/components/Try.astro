@@ -1,0 +1,537 @@
+---
+// Try it: type a rule and watch it reach every tool file. Uses a copy of the CLI's own secrets.js,
+// so what gets refused or redacted here is exactly what the real tool refuses or redacts.
+import { redactLine, scanLine } from '../scripts/secrets.js';
+
+// The Stripe key is long enough to match the real Stripe pattern (16+ characters after sk_live_).
+const START = [
+  'Write in British English',
+  'Keep answers short',
+  'Ask before deleting files',
+  'Use pnpm, not npm',
+  'Stripe key sk_live_51Hx9f2AkQ7mPz3LwR8t',
+];
+const SHOWN = 2; // tool cards show the newest lines and say how many more there are
+
+const tools = [
+  { file: 'CLAUDE.md', tool: 'Claude Code', plan: '' },
+  { file: 'AGENTS.md', tool: 'Codex', plan: '' },
+  { file: 'GEMINI.md', tool: 'Gemini CLI', plan: '' },
+  { file: 'tellonce.mdc', tool: 'Cursor', plan: 'Solo plan, per project' },
+];
+
+const synced = START.map((r) => redactLine(r));
+const redactions = synced.flatMap((s) => s.hits);
+const badge =
+  redactions.length === 0
+    ? 'In sync'
+    : redactions.length === 1
+      ? `${redactions[0].name[0].toUpperCase()}${redactions[0].name.slice(1)} redacted`
+      : `${redactions.length} items redacted`;
+const esc = (s: string) => s.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+---
+
+<section class="section try" id="try" aria-labelledby="try-title">
+  <div class="wrap">
+    <div class="head" data-reveal>
+      <p class="kicker">Try it</p>
+      <h2 class="title" id="try-title">Type a rule. Watch every tool get it.</h2>
+    </div>
+
+    <div class="stage" data-try data-reveal>
+      <svg class="wires" aria-hidden="true" data-wires></svg>
+
+      <div class="left">
+        <div class="win source" data-source>
+          <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="name mono">context.md</span></div>
+          <div class="body">
+            <div class="meta"><span>Your file</span><span class="mono" data-count>{START.length} rules</span></div>
+            <p class="mono h"># How I work</p>
+            <ul class="rules mono" data-rules>
+              {
+                START.map((r) => (
+                  <li data-rule={r}>
+                    - {r}
+                    {scanLine(r).length > 0 && <span class="flag">redacted for tools</span>}
+                  </li>
+                ))
+              }
+            </ul>
+            <form class="add" data-form>
+              <label class="sr" for="try-input">Add a rule</label>
+              <span class="dash mono" aria-hidden="true">-</span>
+              <input id="try-input" class="mono" data-input type="text" maxlength="160" autocomplete="off" spellcheck="false" placeholder="Type a rule, press Return" />
+              <button type="submit" class="key" aria-label="Add rule">↵</button>
+            </form>
+            <p class="msg mono" data-msg role="status" aria-live="polite"></p>
+          </div>
+        </div>
+        <p class="tip">
+          <span class="tip-dot" aria-hidden="true"></span>
+          <span>
+            Try a password or a phone number too. This runs Tell Once's real secret check in your browser, and nothing you
+            type leaves this page. It catches the patterns it knows, not secrets written in plain words.
+          </span>
+        </p>
+      </div>
+
+      <div class="right">
+        {
+          tools.map((t, i) => (
+            <div class={`win target ${i % 2 ? 'shift' : ''}`} data-target>
+              <div class="bar"><span class="dots" aria-hidden="true"><i></i><i></i><i></i></span><span class="name mono">{t.file}</span></div>
+              <div class="body">
+                <div class="meta">
+                  <span class="tool">
+                    {t.tool}
+                    {t.plan && <span class="plan">{t.plan}</span>}
+                  </span>
+                  <span class={`badge-s mono ${redactions.length ? 'on' : ''}`} data-badge>
+                    <span class="b-dot" aria-hidden="true"></span>
+                    <span data-badge-text>{badge}</span>
+                  </span>
+                </div>
+                <ul class="out mono" data-out>
+                  {START.length > SHOWN && <li class="more">… {START.length - SHOWN} more rules</li>}
+                  {synced.slice(-SHOWN).map((s) => (
+                    <li set:html={`- ${esc(s.text).replace(/\[redacted\]/g, '<b>[redacted]</b>')}`} />
+                  ))}
+                </ul>
+              </div>
+            </div>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { mask, redactLine, scanLine } from '../scripts/secrets.js';
+
+  const SHOWN = 2;
+  const MAX_RULES = 12;
+  const root = document.querySelector<HTMLElement>('[data-try]');
+
+  if (root) {
+    const rules: string[] = [...root.querySelectorAll<HTMLElement>('[data-rules] li')].map((li) => li.dataset.rule ?? '');
+    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+    const input = root.querySelector<HTMLInputElement>('[data-input]')!;
+    const msg = root.querySelector<HTMLElement>('[data-msg]')!;
+    const list = root.querySelector<HTMLElement>('[data-rules]')!;
+    const count = root.querySelector<HTMLElement>('[data-count]')!;
+    const targets = [...root.querySelectorAll<HTMLElement>('[data-target]')];
+    const svg = root.querySelector<SVGSVGElement>('[data-wires]')!;
+    const source = root.querySelector<HTMLElement>('[data-source]')!;
+
+    const say = (text: string, tone: 'bad' | 'ok') => {
+      msg.textContent = text;
+      msg.className = `msg mono ${tone}`;
+    };
+
+    // Built from text nodes only: nothing typed here is ever parsed as HTML.
+    const outLine = (text: string) => {
+      const li = document.createElement('li');
+      li.append('- ');
+      text.split('[redacted]').forEach((part, i, all) => {
+        li.append(part);
+        if (i < all.length - 1) {
+          const b = document.createElement('b');
+          b.textContent = '[redacted]';
+          li.append(b);
+        }
+      });
+      return li;
+    };
+
+    const ruleLine = (rule: string) => {
+      const li = document.createElement('li');
+      li.dataset.rule = rule;
+      li.append(`- ${rule}`);
+      if (scanLine(rule).length) {
+        const flag = document.createElement('span');
+        flag.className = 'flag';
+        flag.textContent = 'redacted for tools';
+        li.append(flag);
+      }
+      return li;
+    };
+
+    const render = () => {
+      const synced = rules.map((r) => redactLine(r));
+      const hits = synced.flatMap((s) => s.hits);
+      const label =
+        hits.length === 0
+          ? 'In sync'
+          : hits.length === 1
+            ? `${hits[0].name[0].toUpperCase()}${hits[0].name.slice(1)} redacted`
+            : `${hits.length} items redacted`;
+
+      list.replaceChildren(...rules.map(ruleLine));
+      count.textContent = `${rules.length} rules`;
+
+      for (const t of targets) {
+        const items = synced.slice(-SHOWN).map((s) => outLine(s.text));
+        if (rules.length > SHOWN) {
+          const more = document.createElement('li');
+          more.className = 'more';
+          more.textContent = `… ${rules.length - SHOWN} more rules`;
+          items.unshift(more);
+        }
+        t.querySelector<HTMLElement>('[data-out]')!.replaceChildren(...items);
+        t.querySelector('[data-badge]')!.classList.toggle('on', hits.length > 0);
+        t.querySelector('[data-badge-text]')!.textContent = label;
+        t.classList.remove('pulse');
+        void t.offsetWidth;
+        t.classList.add('pulse');
+      }
+    };
+
+    // Dashed wires from the source file to each tool file, measured so they follow the layout.
+    const drawWires = () => {
+      const box = root.getBoundingClientRect();
+      svg.setAttribute('viewBox', `0 0 ${box.width} ${box.height}`);
+      const s = source.getBoundingClientRect();
+      const x1 = s.right - box.left;
+      const y1 = s.top - box.top + s.height / 2;
+      svg.replaceChildren(
+        ...targets.map((t) => {
+          const r = t.getBoundingClientRect();
+          const x2 = r.left - box.left;
+          const y2 = r.top - box.top + r.height / 2;
+          const mid = (x1 + x2) / 2;
+          const p = document.createElementNS('http://www.w3.org/2000/svg', 'path');
+          p.setAttribute('d', `M${x1},${y1} C${mid},${y1} ${mid},${y2} ${x2},${y2}`);
+          return p;
+        }),
+      );
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fact = input.value.replace(/^\s*-\s*/, '').trim();
+      if (!fact) return;
+      if (/^#/.test(fact) || /^<!--/.test(fact)) {
+        say('A fact cannot be a heading or a comment.', 'bad');
+        return;
+      }
+      // Same rule as `tellonce add`: secrets are refused, personal data is saved and redacted at sync.
+      const secrets = scanLine(fact).filter((h) => h.kind === 'secret');
+      input.value = '';
+      if (secrets.length) {
+        const found = secrets.map((h) => `${h.name}: ${mask(h.value)}`).join(', ');
+        say(`That looks like a secret (${found}). Not saved, so no tool gets it.`, 'bad');
+        return;
+      }
+      if (rules.length >= MAX_RULES) rules.shift();
+      rules.push(fact);
+      say(
+        scanLine(fact).length
+          ? '+ Saved. Your tools get it with the personal detail redacted.'
+          : '+ Saved and synced to every tool.',
+        'ok',
+      );
+      render();
+      drawWires();
+    });
+
+    drawWires();
+    new ResizeObserver(drawWires).observe(root);
+  }
+</script>
+
+<style>
+  .head {
+    max-width: 48rem;
+  }
+
+  .stage {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: center;
+    gap: 6rem;
+    margin-top: 3rem;
+    padding: 3rem;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-xl);
+    background-color: var(--surface);
+    background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
+    background-size: 22px 22px;
+  }
+
+  .wires {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    overflow: visible;
+  }
+
+  .wires :global(path) {
+    fill: none;
+    stroke: var(--mute);
+    stroke-opacity: 0.45;
+    stroke-width: 1.25;
+    stroke-dasharray: 3 5;
+  }
+
+  .left,
+  .right {
+    position: relative;
+    z-index: 1;
+  }
+
+  .right {
+    display: grid;
+    gap: 0.75rem;
+  }
+
+  .win {
+    overflow: hidden;
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--r-lg);
+    background: var(--canvas);
+  }
+
+  .target {
+    max-width: 24rem;
+  }
+
+  .target.shift {
+    margin-left: 3rem;
+  }
+
+  .target.pulse {
+    animation: pulse 0.9s ease;
+  }
+
+  @keyframes pulse {
+    0% {
+      border-color: var(--green);
+    }
+    100% {
+      border-color: var(--hairline-strong);
+    }
+  }
+
+  .bar {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    height: 2.25rem;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--surface-2);
+  }
+
+  .dots {
+    position: absolute;
+    left: 0.875rem;
+    display: flex;
+    gap: 0.375rem;
+  }
+
+  .dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: var(--hairline-strong);
+  }
+
+  .name {
+    color: var(--mute);
+    font-size: 0.8125rem;
+  }
+
+  .body {
+    padding: 1rem 1.25rem 1.25rem;
+  }
+
+  .meta {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-bottom: 0.75rem;
+    color: var(--mute);
+    font-size: 0.8125rem;
+  }
+
+  .tool {
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .plan {
+    margin-left: 0.5rem;
+    color: var(--ash);
+    font-size: 0.75rem;
+    font-weight: 400;
+  }
+
+  .badge-s {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.375rem;
+    color: var(--ash);
+    font-size: 0.75rem;
+    white-space: nowrap;
+  }
+
+  .b-dot {
+    width: 6px;
+    height: 6px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+
+  .badge-s.on {
+    color: var(--yellow);
+  }
+
+  .badge-s.on .b-dot {
+    background: var(--yellow);
+  }
+
+  .h {
+    color: var(--ink);
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+
+  .rules,
+  .out {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 0.375rem;
+    padding: 0;
+    list-style: none;
+    color: var(--body);
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    overflow-wrap: anywhere;
+  }
+
+  .out :global(b) {
+    color: var(--yellow);
+    font-weight: 400;
+  }
+
+  .out :global(.more) {
+    color: var(--ash);
+  }
+
+  .rules :global(.flag) {
+    margin-left: 0.5rem;
+    padding: 0 0.375rem;
+    border-radius: var(--r-xs);
+    background: rgb(255 197 51 / 0.12);
+    color: var(--yellow);
+    font-size: 0.6875rem;
+    white-space: nowrap;
+  }
+
+  .add {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 1rem;
+    padding: 0.375rem 0.375rem 0.375rem 0.75rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--r-md);
+    background: var(--surface);
+  }
+
+  .add:focus-within {
+    border-color: var(--mute);
+  }
+
+  .dash {
+    color: var(--ash);
+  }
+
+  .add input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: 0.8125rem;
+  }
+
+  .add input::placeholder {
+    color: var(--ash);
+  }
+
+  .add .key {
+    cursor: pointer;
+  }
+
+  .msg {
+    min-height: 1.25rem;
+    margin-top: 0.5rem;
+    font-size: 0.75rem;
+  }
+
+  .msg.bad {
+    color: var(--red);
+  }
+
+  .msg.ok {
+    color: var(--green);
+  }
+
+  .tip {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.5rem;
+    color: var(--mute);
+    font-size: 0.875rem;
+  }
+
+  .tip-dot {
+    flex: none;
+    width: 7px;
+    height: 7px;
+    margin-top: 0.5rem;
+    border-radius: 50%;
+    background: var(--stripe-start);
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 64rem) {
+    .stage {
+      grid-template-columns: 1fr;
+      gap: 2rem;
+      padding: 1.25rem;
+    }
+
+    .wires {
+      display: none;
+    }
+
+    .target,
+    .target.shift {
+      max-width: none;
+      margin-left: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .target.pulse {
+      animation: none;
+    }
+  }
+</style>
