@@ -40,7 +40,8 @@
   --menubar: 3.5rem;
   --shadow-win: 0 0 0 1px rgb(12 12 13 / 0.07), 0 1px 2px rgb(12 12 13 / 0.04), 0 12px 32px -12px rgb(12 12 13 / 0.14);
   --shadow-lift: 0 0 0 1px rgb(12 12 13 / 0.08), 0 8px 16px rgb(12 12 13 / 0.06), 0 32px 64px -20px rgb(12 12 13 / 0.3);
-  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  /* One curve for every movement on the site. */
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
   --hatch: repeating-linear-gradient(-45deg, rgb(12 12 13 / 0.1) 0 1px, transparent 1px 6px);
 
@@ -265,23 +266,6 @@ code {
   max-width: 34rem;
 }
 
-.js [data-reveal] {
-  opacity: 0;
-  translate: 0 18px;
-  filter: blur(4px);
-  transition:
-    opacity 0.8s var(--ease-out),
-    translate 0.8s var(--ease-out),
-    filter 0.8s var(--ease-out);
-  transition-delay: calc(var(--stagger, 0) * 70ms);
-}
-
-.js [data-reveal].in {
-  opacity: 1;
-  translate: none;
-  filter: none;
-}
-
 .sr {
   position: absolute;
   width: 1px;
@@ -317,51 +301,56 @@ code {
     animation-iteration-count: 1 !important;
     transition: none !important;
   }
-  .js [data-reveal] {
-    opacity: 1;
-    translate: none;
-    filter: none;
+}
+
+/* ---------- Small shared pieces ---------- */
+
+/* A keyboard key, printed on buttons that have a shortcut. */
+kbd {
+  display: inline-grid;
+  place-items: center;
+  min-width: 1.35rem;
+  height: 1.35rem;
+  padding: 0 0.3rem;
+  border-radius: 5px;
+  background: var(--win);
+  color: var(--ink-2);
+  font-size: 0.72rem;
+  font-weight: 500;
+  line-height: 1;
+  box-shadow:
+    0 1px 0 rgb(12 12 13 / 0.22),
+    inset 0 -1px 0 rgb(12 12 13 / 0.1),
+    0 0 0 1px rgb(12 12 13 / 0.1);
+}
+
+.btn-primary kbd {
+  background: rgb(255 255 255 / 0.14);
+  color: #fff;
+  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.18);
+}
+
+.btn:active {
+  scale: 0.97;
+}
+
+/* Section label: the file or command a section is about, in the machine's voice. */
+.label {
+  font-family: var(--font-mono);
+  font-size: 0.8rem;
+  color: var(--muted);
+}
+
+.prose {
+  font-size: 1.06rem;
+  line-height: 1.6;
+  color: var(--ink-2);
+  max-width: 62ch;
+}
+
+/* Touch screens: every control gets at least a 44px tall hit area. :not(#_) lifts this above component styles. */
+@media (pointer: coarse) {
+  :is(.chip, .tab, .try-cmd, .clear, .r-undo, .billing button):not(#_) {
+    min-height: 44px;
   }
-}
-
-/* ---------- Grain and edge light ---------- */
-
-/* Film grain over everything, so the page reads as material, not a flat screen. */
-.grain {
-  position: fixed;
-  inset: 0;
-  z-index: 70;
-  pointer-events: none;
-  opacity: 0.05;
-  mix-blend-mode: multiply;
-  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-}
-
-/* Edge light: a soft highlight runs along the border of a card, where the pointer is. */
-.shine {
-  position: relative;
-}
-
-.shine::after {
-  content: '';
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  padding: 1px;
-  border-radius: inherit;
-  pointer-events: none;
-  background: radial-gradient(240px circle at var(--sx, -999px) var(--sy, -999px), rgb(12 12 13 / 0.55), transparent 70%);
-  -webkit-mask:
-    linear-gradient(#000 0 0) content-box,
-    linear-gradient(#000 0 0);
-  -webkit-mask-composite: xor;
-  mask:
-    linear-gradient(#000 0 0) content-box exclude,
-    linear-gradient(#000 0 0);
-  opacity: 0;
-  transition: opacity 0.35s;
-}
-
-.shine:hover::after {
-  opacity: 1;
 }

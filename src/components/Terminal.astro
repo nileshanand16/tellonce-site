@@ -1,0 +1,448 @@
+---
+import { VERSION } from '../data/site.js';
+
+// Suggestions under the prompt. Each one runs exactly as typed.
+const TRY = [
+  'tellonce status',
+  'tellonce add rules "Reply in British English"',
+  'tellonce add about "Stripe key: sk_live_51Hx9f2AkQ8vT3"',
+  'tellonce check',
+  'tellonce show --synced',
+  'tellonce unsync',
+  'tellonce sync',
+  'tellonce help',
+];
+---
+
+<section class="section term-section" id="terminal" aria-labelledby="terminal-title">
+  <div class="wrap layout">
+    <div class="side">
+      <p class="label">tellonce {VERSION}</p>
+      <h2 id="terminal-title">The same thing, from the terminal.</h2>
+      <p class="prose">
+        This is the terminal tool, running the commands it really has, with the words it really prints. It shares the
+        file above, so whatever you add here shows up there too.
+      </p>
+      <p class="prose small">
+        It works today and is in testing. The Mac app will do the same with buttons, for people who never open a
+        terminal.
+      </p>
+    </div>
+
+    <div class="term" data-term>
+      <div class="term-bar">
+        <span>zsh · ~</span>
+        <button type="button" class="clear" data-clear>Clear <kbd>⌃L</kbd></button>
+      </div>
+      <div class="log" role="log" aria-live="polite" aria-label="Terminal output" data-log>
+        <p class="line dim">Type a command, or pick one below. ↑ and ↓ go through what you ran.</p>
+      </div>
+      <form class="prompt" data-prompt>
+        <label for="term-input" class="sr">Command</label>
+        <span class="ps1" aria-hidden="true">~ $</span>
+        <input id="term-input" autocomplete="off" spellcheck="false" autocapitalize="off" value="tellonce status" />
+      </form>
+      <div class="try" aria-label="Commands to try">
+        {
+          TRY.map((cmd) => (
+            <button type="button" class="try-cmd" data-cmd={cmd}>
+              {cmd.replace('tellonce ', '')}
+            </button>
+          ))
+        }
+      </div>
+    </div>
+  </div>
+</section>
+
+<script>
+  import { studio } from '../scripts/studio.ts';
+
+  const LINE_MS = 22;
+  const MASK_KEEP = 2;
+  const MASK_MAX = 8;
+
+  const root = document.querySelector<HTMLElement>('[data-term]');
+  const log = root?.querySelector<HTMLElement>('[data-log]');
+  const form = root?.querySelector<HTMLFormElement>('[data-prompt]');
+  const input = form?.querySelector('input');
+  const past: string[] = [];
+  let cursor = 0;
+  let printing = Promise.resolve();
+
+  const TOOLS = [
+    { label: 'Claude Code', path: '~/.claude/CLAUDE.md', own: true },
+    { label: 'Codex', path: '~/.codex/AGENTS.md', own: true },
+    { label: 'Gemini CLI', path: '~/.gemini/GEMINI.md', own: false },
+  ];
+
+  // Real `tellonce help`, shortened to the parts this page can run.
+  const HELP = [
+    'Tell Once 0.1.0: tell your AI once, every tool remembers.',
+    '',
+    'Start',
+    '  tellonce init                     Create ~/.tellonce/context.md (imports CLAUDE.md, AGENTS.md, GEMINI.md if found)',
+    "  tellonce sync [--dry-run]         Write your context into every tool's file",
+    '',
+    'Change your context',
+    '  tellonce add <section> "<fact>"   Sections: about, rules, projects, decisions',
+    '',
+    'Check and see',
+    '  tellonce check                    Health check: length, stale dates, conflicts, duplicates, secrets',
+    '  tellonce status                   Where things are, what is synced, what needs attention',
+    '  tellonce show [--synced]          Print the file, or exactly what your AI tools see',
+    '',
+    'Privacy and undo',
+    '  tellonce restore [<id>]           List recent changes, or undo one',
+    '  tellonce unsync                   Take Tell Once out of every tool (puts original files back)',
+    '',
+    'This page runs a copy of these commands. The real tool has a few more.',
+  ];
+
+  const pad = (s: string, n: number) => s + ' '.repeat(Math.max(1, n - s.length));
+  const mask = (v: string) => (v.length <= 4 ? '****' : v.slice(0, MASK_KEEP) + '*'.repeat(Math.min(MASK_MAX, v.length - MASK_KEEP)));
+  const words = (raw: string) => [...raw.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map((m) => m[1] ?? m[2] ?? m[3]);
+  const removeLine = (t: (typeof TOOLS)[number]) =>
+    `  ← ${pad(t.label, 19)}${t.path} ${t.own ? 'block removed, your own text kept' : 'deleted (Tell Once created it)'}`;
+
+  function syncLines(): string[] {
+    const { lines, tokens } = studio.size;
+    const redacted = studio.synced.join('\n').match(/\[redacted\]/g)?.length ?? 0;
+    return [
+      ...TOOLS.map((t) => `  → ${pad(t.label, 19)}${t.path} updated`),
+      `Synced ${lines} lines (about ${tokens} tokens)${redacted ? `, ${redacted} secret/personal value(s) redacted` : ''}`,
+    ];
+  }
+
+  function check(): string[] {
+    const { lines, tokens } = studio.size;
+    const head = `~/.tellonce/context.md: ${lines} lines, about ${tokens} tokens reach your AI tools`;
+    const advice = 'Sync redacts it, but remove it or wrap it in <!-- private --> ... <!-- /private -->.';
+    const problems: string[] = [];
+    studio.source.split('\n').forEach((line, i) => {
+      const key = line.match(/\b(?:sk|pk|rk)_(?:live|test)_[A-Za-z0-9]{6,}|\bsk-[\w-]{12,}|\b(?:AKIA|ASIA)[0-9A-Z]{16}\b|\bghp_[A-Za-z0-9]{12,}/)?.[0];
+      const labelled = line.match(/\b(password|passwd|pwd|passcode|pin|secret|token)\b\s*(?:\bis\b\s*:?|:|=)\s*(\S+)/i);
+      if (key) problems.push(`✗ line ${i + 1}: A key (${mask(key)}) is in your context. ${advice}`);
+      else if (labelled) problems.push(`✗ line ${i + 1}: A ${labelled[1].toLowerCase()} (${mask(labelled[2])}) is in your context. ${advice}`);
+    });
+    if (!problems.length) return [head, '', '✓ Healthy. Nothing to fix.'];
+    return [head, '', ...problems, '', `${problems.length} to fix, 0 warnings, 0 notes`];
+  }
+
+  function tellonce(cmd: string, rest: string[]): string[] {
+    switch (cmd) {
+      case 'help':
+      case '--help':
+        return HELP;
+      case 'version':
+      case '--version':
+        return ['0.1.0'];
+      case 'path':
+        return ['~/.tellonce/context.md'];
+      case 'init':
+        return ['~/.tellonce/context.md already exists. Edit it with tellonce edit, or above on this page.'];
+      case 'edit':
+        return ['Opens ~/.tellonce/context.md in your editor. On this page, edit it above.'];
+      case 'status': {
+        const off = studio.removed;
+        return [
+          'Context   ~/.tellonce/context.md',
+          ...TOOLS.map((t) => `  ${off ? '×' : '✓'} ${pad(t.label, 13)}${t.path} ${off ? 'off' : 'synced'}`),
+          'Private   off',
+          `Sync      ${off ? 'off (run tellonce sync)' : 'up to date'}`,
+          `Size      ${studio.size.lines} lines, about ${studio.size.tokens} tokens per session`,
+        ];
+      }
+      case 'add': {
+        const [section, fact] = rest;
+        if (!section || !fact) {
+          return ['Usage: tellonce add <section> "<fact>"', 'Sections: about, rules, projects, decisions (or the title of a section you already have)'];
+        }
+        const result = studio.add(section, fact);
+        if ('secret' in result) return [`That looks like a secret (${result.secret}). Not saved. Use --force to save it anyway.`];
+        if ('unknown' in result) return [`No section "${section}". Sections: about, rules, projects, decisions.`];
+        return [...syncLines(), `+ Saved to ${result.title}: ${fact}`];
+      }
+      case 'check':
+        return check();
+      case 'show':
+        if (!rest.includes('--synced')) return studio.source.replace(/\n+$/, '').split('\n');
+        return studio.removed ? ['(nothing is synced: run tellonce sync)'] : studio.synced;
+      case 'sync':
+        if (rest.includes('--dry-run')) {
+          return [...syncLines().slice(0, -1), `Would sync ${studio.size.lines} lines (about ${studio.size.tokens} tokens)`];
+        }
+        studio.resync();
+        return syncLines();
+      case 'restore':
+        if (!rest[0]) {
+          return studio.lastId
+            ? ['Recent changes (newest first):', `  ${studio.lastId}  ${new Date().toLocaleString()}  sync`, '', 'Undo one with `tellonce restore <id>`. Each undo is recorded too, so it can be undone.']
+            : ['No changes yet.'];
+        }
+        if (!studio.canUndo) return [`No change with id ${rest[0]}. Run tellonce restore to list them.`];
+        studio.undo();
+        return ['  ← ~/.tellonce/context.md restored', ...TOOLS.map((t) => `  ← ${t.path} restored`)];
+      case 'unsync':
+        if (rest.includes('--dry-run')) return TOOLS.map(removeLine);
+        studio.unsync();
+        return [...TOOLS.map(removeLine), 'Your context file is untouched: ~/.tellonce/context.md. Run tellonce sync to turn it back on.'];
+      case 'license':
+        return ['Trial: 30 days left.', 'Covers terminal tools: Claude Code, Codex and Gemini CLI. Apps and editors need Solo.'];
+      default:
+        return [`Unknown command "${cmd}". Run tellonce help.`];
+    }
+  }
+
+  function run(raw: string): string[] | 'clear' {
+    const argv = words(raw.trim());
+    if (argv[0] === 'clear') return 'clear';
+    if (argv[0] !== 'tellonce') return [`zsh: command not found: ${argv[0]}`, 'This terminal only runs tellonce. Try: tellonce help'];
+    const [cmd = 'help', ...rest] = argv.slice(1);
+    return tellonce(cmd, rest);
+  }
+
+  function print(text: string, cls = '') {
+    const p = document.createElement('p');
+    p.className = `line ${cls}`;
+    p.textContent = text || ' ';
+    log?.append(p);
+    if (log) log.scrollTop = log.scrollHeight;
+  }
+
+  const tone = (line: string) =>
+    line.startsWith('✗') || line.includes('Not saved') ? 'bad' : line.startsWith('✓') || line.startsWith('+') ? 'good' : '';
+
+  // Output arrives a line at a time, the way a real program prints.
+  function execute(raw: string) {
+    const command = raw.trim();
+    if (!command) return;
+    past.push(command);
+    cursor = past.length;
+    printing = printing.then(async () => {
+      print(`~ $ ${command}`, 'cmd');
+      const out = run(command);
+      if (out === 'clear') {
+        if (log) log.innerHTML = '';
+        return;
+      }
+      for (const line of out) {
+        print(line, tone(line));
+        await new Promise((r) => setTimeout(r, LINE_MS + Math.random() * LINE_MS));
+      }
+    });
+  }
+
+  form?.addEventListener('submit', (event) => {
+    event.preventDefault();
+    if (!input) return;
+    execute(input.value);
+    input.value = '';
+  });
+
+  input?.addEventListener('keydown', (event) => {
+    if (!input) return;
+    if (event.key === 'ArrowUp' && cursor > 0) {
+      event.preventDefault();
+      input.value = past[--cursor];
+    } else if (event.key === 'ArrowDown') {
+      event.preventDefault();
+      cursor = Math.min(past.length, cursor + 1);
+      input.value = past[cursor] ?? '';
+    } else if (event.key === 'l' && event.ctrlKey) {
+      event.preventDefault();
+      if (log) log.innerHTML = '';
+    }
+  });
+
+  root?.querySelector('[data-clear]')?.addEventListener('click', () => {
+    if (log) log.innerHTML = '';
+    input?.focus({ preventScroll: true });
+  });
+
+  // The first time the terminal comes into view, it runs the command already typed at the prompt.
+  if (root && input) {
+    const seen = new IntersectionObserver(
+      (entries) => {
+        if (!entries.some((e) => e.isIntersecting) || past.length) return;
+        seen.disconnect();
+        execute(input.value);
+        input.value = '';
+      },
+      { threshold: 0.6 },
+    );
+    seen.observe(root);
+  }
+
+  for (const button of root?.querySelectorAll<HTMLButtonElement>('[data-cmd]') ?? []) {
+    button.addEventListener('click', () => {
+      execute(button.dataset.cmd ?? '');
+      input?.focus({ preventScroll: true });
+    });
+  }
+</script>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.8fr) minmax(0, 1.2fr);
+    align-items: start;
+    gap: 2rem clamp(2rem, 6vw, 5rem);
+  }
+
+  .side {
+    display: grid;
+    gap: 1rem;
+    position: sticky;
+    top: calc(var(--menubar) + 2rem);
+  }
+
+  .side h2 {
+    font-size: clamp(1.9rem, 3.6vw, 2.6rem);
+  }
+
+  .small {
+    font-size: 0.95rem;
+    color: var(--muted);
+  }
+
+  .term {
+    overflow: hidden;
+    border-radius: 14px;
+    background: var(--term);
+    color: var(--term-ink);
+    box-shadow: var(--shadow-lift);
+    font-family: var(--font-mono);
+    font-size: 0.8rem;
+    line-height: 1.65;
+  }
+
+  .term-bar {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    height: 2.5rem;
+    padding: 0 0.5rem 0 1rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.08);
+    color: var(--term-dim);
+    font-size: 0.74rem;
+  }
+
+  .clear {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    min-height: 2.25rem;
+    padding: 0 0.6rem;
+    border: 0;
+    background: none;
+    color: var(--term-dim);
+    font: inherit;
+    cursor: pointer;
+  }
+
+  .clear kbd {
+    background: rgb(255 255 255 / 0.08);
+    color: var(--term-ink);
+    box-shadow: none;
+  }
+
+  .log {
+    height: 21rem;
+    padding: 1rem 1rem 0.25rem;
+    overflow-y: auto;
+    scrollbar-width: thin;
+    scrollbar-color: #333 transparent;
+  }
+
+  .log :global(.line) {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .log :global(.cmd) {
+    margin-top: 0.6rem;
+    color: #fff;
+  }
+
+  .log :global(.dim) {
+    color: var(--term-dim);
+  }
+
+  .log :global(.good) {
+    color: #6fd39b;
+  }
+
+  .log :global(.bad) {
+    color: #ff8a5c;
+  }
+
+  .prompt {
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    padding: 0.4rem 1rem 0.8rem;
+  }
+
+  .ps1 {
+    color: var(--signal);
+  }
+
+  .prompt input {
+    flex: 1;
+    min-width: 0;
+    min-height: 2.25rem;
+    border: 0;
+    background: none;
+    color: #fff;
+    font: inherit;
+    caret-color: var(--signal);
+    outline: none;
+  }
+
+  .try {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem;
+    padding: 0.75rem 1rem 1rem;
+    border-top: 1px solid rgb(255 255 255 / 0.08);
+  }
+
+  .try-cmd {
+    min-height: 2.25rem;
+    padding: 0 0.7rem;
+    border: 1px solid rgb(255 255 255 / 0.12);
+    border-radius: 7px;
+    background: rgb(255 255 255 / 0.04);
+    color: var(--term-ink);
+    font: inherit;
+    font-size: 0.74rem;
+    cursor: pointer;
+    transition:
+      background 0.2s,
+      border-color 0.2s;
+  }
+
+  .try-cmd:hover {
+    border-color: rgb(255 255 255 / 0.3);
+    background: rgb(255 255 255 / 0.08);
+  }
+
+  .try-cmd:active {
+    scale: 0.97;
+  }
+
+  @media (max-width: 56rem) {
+    .layout {
+      grid-template-columns: minmax(0, 1fr);
+    }
+
+    .side {
+      position: static;
+    }
+
+    .log {
+      height: 17rem;
+    }
+  }
+</style>

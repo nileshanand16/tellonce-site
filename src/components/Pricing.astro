@@ -3,181 +3,164 @@ import {
   CONTACT_URL,
   DEV_PASS_FREE_MONTHS,
   FOUNDING_SEATS,
-  PAYMENT_PROVIDER,
   PRICE_LIFETIME,
-  PRICE_MONTHLY,
-  PRICE_YEARLY,
-  PRO_DEVICES,
-  PRO_MONTHLY,
-  PRO_YEARLY,
   REFUND_DAYS,
+  SOLO_DEVICES,
+  SOLO_MONTHLY,
+  SOLO_TOOLS,
+  SOLO_YEARLY,
   STUDENT_DISCOUNT,
-  TEAM_MAX,
-  TEAM_MIN,
-  TEAM_MONTHLY,
-  TEAM_YEARLY_PER_MONTH,
+  TERMINAL_MONTHLY,
+  TERMINAL_TOOLS,
+  TERMINAL_YEARLY,
   TRIAL_DAYS,
   WAITLIST_URL,
 } from '../data/site.js';
 
-// Plans and prices come from LICENSING_PLAN.md (private), sections 2, 2a and 2b. Never more than four plans here.
+// Plans and prices come from the private licensing plan, section 2. Exactly four cards.
 const MONTHS = 12;
 const home = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+const early = WAITLIST_URL || `${home}#start`;
 const saving = (monthly: number, yearly: number) => Math.round((1 - yearly / (monthly * MONTHS)) * 100);
+const list = (items: string[]) => `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 
-const PLANS = [
+interface Plan {
+  id: string;
+  name: string;
+  for: string;
+  monthly: { price: string; per: string };
+  yearly?: { price: string; per: string; note: string };
+  points: string[];
+  cta: { label: string; href: string; primary?: boolean };
+}
+
+const PLANS: Plan[] = [
   {
-    id: 'personal',
-    name: 'Personal',
-    for: 'One person, one computer, in the terminal. Developers included.',
-    monthly: { price: `$${PRICE_MONTHLY}`, per: 'a month' },
-    yearly: { price: `$${PRICE_YEARLY}`, per: 'a year', note: `Save ${saving(PRICE_MONTHLY, PRICE_YEARLY)}%` },
-    points: ['Claude Code, Codex CLI, Gemini CLI', 'Secrets hidden, private sections', 'Health check, history and undo', 'Claude Code plugin', '1 device'],
-    status: 'launch',
+    id: 'trial',
+    name: 'Free trial',
+    for: 'Everyone, to try it.',
+    monthly: { price: '$0', per: `for ${TRIAL_DAYS} days` },
+    points: ['Everything in Terminal', `${list(TERMINAL_TOOLS)}`, 'No card, no account', 'Nothing is deleted when it ends'],
+    cta: { label: 'Get early access', href: early },
   },
   {
-    id: 'pro',
-    name: 'Pro',
-    for: 'One person on several computers, every tool.',
-    monthly: { price: `$${PRO_MONTHLY}`, per: 'a month' },
-    yearly: { price: `$${PRO_YEARLY}`, per: 'a year', note: `Save ${saving(PRO_MONTHLY, PRO_YEARLY)}%` },
+    id: 'terminal',
+    name: 'Terminal',
+    for: 'For anyone who works in the terminal.',
+    monthly: { price: `$${TERMINAL_MONTHLY}`, per: 'a month' },
+    yearly: { price: `$${TERMINAL_YEARLY}`, per: 'a year', note: `Save ${saving(TERMINAL_MONTHLY, TERMINAL_YEARLY)}%` },
     points: [
-      'Everything in Personal',
-      'Cursor, Antigravity, VS Code Copilot',
-      'Short version for ChatGPT and Claude.ai',
-      `Up to ${PRO_DEVICES} devices, kept in sync`,
-      'Profiles and the Mac app',
+      `${list(TERMINAL_TOOLS)}`,
+      'Import what you already have',
+      'Health check, secrets hidden, private sections',
+      'History and undo for every change',
+      'Claude Code plugin',
+      '1 computer',
     ],
-    status: 'soon',
+    cta: { label: 'Get early access', href: early, primary: true },
   },
   {
-    id: 'team',
-    name: 'Team',
-    for: `Companies with ${TEAM_MIN} to ${TEAM_MAX} people.`,
-    monthly: { price: `$${TEAM_MONTHLY}`, per: 'per person, a month' },
-    yearly: { price: `$${TEAM_YEARLY_PER_MONTH}`, per: 'per person, a month', note: 'Billed yearly' },
-    points: ['Pro for everyone', 'Shared team rules in every tool', 'Rules members cannot edit', 'Add and remove people, change history'],
-    status: 'soon',
+    id: 'solo',
+    name: 'Solo',
+    for: 'For one person who uses apps and editors too.',
+    monthly: { price: `$${SOLO_MONTHLY}`, per: 'a month' },
+    yearly: { price: `$${SOLO_YEARLY}`, per: 'a year', note: `Save ${saving(SOLO_MONTHLY, SOLO_YEARLY)}%` },
+    points: [
+      'Everything in Terminal',
+      `${list(SOLO_TOOLS)}`,
+      'Short version for ChatGPT and Claude.ai',
+      `Up to ${SOLO_DEVICES} computers, kept in sync`,
+      'Profiles: work, personal, each client',
+      'The Mac app',
+    ],
+    cta: { label: 'Join the Solo waitlist', href: early },
   },
   {
-    id: 'enterprise',
-    name: 'Enterprise',
-    for: `More than ${TEAM_MAX} people.`,
-    monthly: { price: 'Custom', per: 'yearly contract' },
-    yearly: { price: 'Custom', per: 'yearly contract' },
-    points: ['Everything in Team', 'Company login (SSO), user management', 'Audit log, self-hosted sync', 'Security review, invoices, priority support'],
-    status: 'contact',
+    id: 'teams',
+    name: 'Teams & Enterprise',
+    for: 'For companies.',
+    monthly: { price: 'Let’s talk', per: '' },
+    points: ['Everything in Solo, for everyone', 'Shared team rules in every tool', 'Rules members cannot edit', 'Company login, audit log, invoices'],
+    cta: { label: 'Contact us', href: CONTACT_URL || early },
   },
 ];
 
-function cta(status: string) {
-  if (status === 'contact') return { label: 'Contact us', href: CONTACT_URL || '#start' };
-  if (status === 'soon') return { label: 'Join the waitlist', href: WAITLIST_URL || '#start' };
-  return { label: `Start ${TRIAL_DAYS} days free`, href: WAITLIST_URL || '#start' };
-}
-
-const STATUS_LABEL: Record<string, string> = { launch: 'At launch', soon: 'Coming soon', contact: 'On request' };
-
 const OFFERS = [
+  { title: `Founding offer: Terminal for life, $${PRICE_LIFETIME}`, text: `Paid once. Only for the first ${FOUNDING_SEATS} people, at launch.` },
   { title: 'Dev Pass', text: `${DEV_PASS_FREE_MONTHS} months free, then half price for the rest of your first year. We check your public GitHub.` },
   { title: `${STUDENT_DISCOUNT}% off for students`, text: 'With a school email or the GitHub Student Pack.' },
-  { title: `${REFUND_DAYS} day refund`, text: `Not for you? Write within ${REFUND_DAYS} days of paying. Full refund, no questions.` },
-  { title: `Sold through ${PAYMENT_PROVIDER}`, text: 'They handle payment, tax and receipts. We never see your card.' },
 ];
 
 const FAQ = [
   {
     q: 'Can I buy it today?',
-    a: `Not yet. Join early access and you get one email when it is ready, with your ${TRIAL_DAYS} day trial. The prices on this page are the prices you will pay.`,
+    a: `Not yet. Join early access and you get one email when it opens, with your ${TRIAL_DAYS} day trial. The prices on this page are the prices you will pay.`,
   },
   {
-    q: 'What does the free trial cover?',
-    a: `${TRIAL_DAYS} days in your terminal with Claude Code, Codex CLI and Gemini CLI, everything included, no card. Cursor, Antigravity, VS Code Copilot and the ChatGPT version are part of Pro.`,
+    q: 'Terminal or Solo?',
+    a: `Terminal covers ${list(TERMINAL_TOOLS)} on one computer. Pick Solo if you also use ${list(SOLO_TOOLS)} or ChatGPT, work on more than one computer, or want the Mac app.`,
   },
   {
-    q: 'What happens when the trial ends?',
-    a: 'Nothing breaks and nothing is deleted. Your tools keep what was already synced. Only new syncing pauses until you add a key. Removing Tell Once is never blocked.',
-  },
-  {
-    q: 'Does the licence need the internet?',
-    a: `Once, to check your key with ${PAYMENT_PROVIDER}. After that it works offline and checks again about once a week when you are online. Only the key is sent, never your file.`,
-  },
-  {
-    q: 'Personal or Pro?',
-    a: 'Personal is the terminal tools on one computer. Pick Pro if you use Cursor, Antigravity, VS Code Copilot or ChatGPT, work on more than one computer, or want the Mac app.',
+    q: 'What does the trial cover?',
+    a: `${TRIAL_DAYS} days of everything in Terminal. When it ends, nothing breaks: your tools keep what they have, and only new syncing pauses.`,
   },
   {
     q: 'Is tax included?',
-    a: `${PAYMENT_PROVIDER} adds sales tax or VAT where the law requires it. You see the final amount before you pay.`,
+    a: 'Prices are in US dollars. Sales tax or VAT is added at checkout where your country requires it, and you see the total before you pay.',
   },
 ];
 ---
 
-<section id="pricing" class="section" aria-labelledby="pricing-title" data-pricing data-billing="yearly">
+<section id="pricing" class="section" aria-labelledby="pricing-title" data-pricing data-billing="monthly">
   <div class="wrap">
-    <div class="head" data-reveal>
-      <div class="desk-head">
-        <h2 id="pricing-title">Every plan and every price. <em>Nothing hidden.</em></h2>
-        <p>
-          Free for {TRIAL_DAYS} days in your terminal: Claude Code, Codex CLI and Gemini CLI. Using Cursor, Antigravity,
-          VS Code Copilot or ChatGPT? That is Pro.
+    <div class="head">
+      <div class="head-text">
+        <h2 id="pricing-title">Pricing</h2>
+        <p class="prose">
+          Free for {TRIAL_DAYS} days in your terminal. Using {list(SOLO_TOOLS)} or ChatGPT? That is Solo.
         </p>
       </div>
       <div class="billing" role="radiogroup" aria-label="Billing period">
         <span class="billing-pill" aria-hidden="true"></span>
-        <button type="button" role="radio" aria-checked="false" data-billing-option="monthly">Monthly</button>
-        <button type="button" role="radio" aria-checked="true" data-billing-option="yearly">Yearly</button>
+        <button type="button" role="radio" aria-checked="true" data-billing-option="monthly">Monthly</button>
+        <button type="button" role="radio" aria-checked="false" data-billing-option="yearly">Yearly</button>
       </div>
     </div>
 
-    <div class="plans" data-reveal style="--stagger:1">
+    <div class="plans">
       {
-        PLANS.map((plan) => {
-          const action = cta(plan.status);
-          return (
-            <article class:list={['plan', 'shine', `plan-${plan.status}`]} aria-labelledby={`plan-${plan.id}`}>
-              <div class="plan-top">
-                <p class="plan-name" id={`plan-${plan.id}`}>
-                  {plan.name}
-                </p>
-                <span class:list={['badge', `badge-${plan.status}`]}>{STATUS_LABEL[plan.status]}</span>
-              </div>
-              <p class="plan-for">{plan.for}</p>
-              <p class="price">
-                <span class="roll">
-                  <span class="amount m">{plan.monthly.price}</span>
-                  <span class="amount y">{plan.yearly.price}</span>
-                </span>
-                <span class="per m">{plan.monthly.per}</span>
-                <span class="per y">{plan.yearly.per}</span>
-              </p>
-              <p class="note">
-                <span class="y">{plan.yearly.note ?? ' '}</span>
-                <span class="m">{plan.status === 'contact' ? ' ' : 'Cancel any time'}</span>
-              </p>
-              <ul class="points">
-                {plan.points.map((point) => (
-                  <li>{point}</li>
-                ))}
-              </ul>
-              <a class:list={['btn', plan.status === 'launch' ? 'btn-primary' : 'btn-ghost']} href={action.href}>
-                {action.label}
-              </a>
-            </article>
-          );
-        })
+        PLANS.map((plan) => (
+          <article class:list={['plan', `plan-${plan.id}`]} aria-labelledby={`plan-${plan.id}`}>
+            <p class="plan-name" id={`plan-${plan.id}`}>
+              {plan.name}
+            </p>
+            <p class="plan-for">{plan.for}</p>
+            <p class="price">
+              <span class:list={['amount', plan.yearly && 'm']}>{plan.monthly.price}</span>
+              {plan.yearly && <span class="amount y">{plan.yearly.price}</span>}
+              <span class:list={['per', plan.yearly && 'm']}>{plan.monthly.per}</span>
+              {plan.yearly && <span class="per y">{plan.yearly.per}</span>}
+            </p>
+            <p class="note">{plan.yearly ? <span class="y save">{plan.yearly.note}</span> : null}{plan.yearly ? <span class="m">Cancel any time</span> : '\u00a0'}</p>
+            <ul class="points">
+              {plan.points.map((point) => (
+                <li>{point}</li>
+              ))}
+            </ul>
+            <a class:list={['btn', plan.cta.primary ? 'btn-primary' : 'btn-ghost']} href={plan.cta.href}>
+              {plan.cta.label}
+            </a>
+          </article>
+        ))
       }
     </div>
 
-    <aside class="founding" data-reveal style="--stagger:2" aria-label="Founding offer">
-      <p class="founding-mark" aria-hidden="true"><i></i>Founding offer</p>
-      <p class="founding-text">
-        <strong>Personal for life, ${PRICE_LIFETIME} once.</strong> Only for the first {FOUNDING_SEATS} people, at launch.
-      </p>
-      <a class="founding-link" href={WAITLIST_URL || '#start'}>Get on the list <span aria-hidden="true">→</span></a>
-    </aside>
+    <p class="promise">
+      <strong>{REFUND_DAYS} day refund, no questions.</strong> Stop paying and nothing breaks: your file stays yours and
+      your tools keep what they have. Prices in US dollars; tax is added at checkout where required.
+    </p>
 
-    <ul class="offers" data-reveal style="--stagger:3">
+    <ul class="offers">
       {
         OFFERS.map((item) => (
           <li>
@@ -188,7 +171,7 @@ const FAQ = [
       }
     </ul>
 
-    <div class="faq" data-reveal>
+    <div class="faq">
       <h3>Questions about paying</h3>
       <div class="faq-list">
         {
@@ -212,12 +195,12 @@ const FAQ = [
 </section>
 
 <script>
-  // Monthly / Yearly: the pill slides and every price rolls to the other value.
+  // Monthly / Yearly: the pill slides and the prices switch.
   const root = document.querySelector<HTMLElement>('[data-pricing]');
   const options = [...(root?.querySelectorAll<HTMLButtonElement>('[data-billing-option]') ?? [])];
   for (const option of options) {
     option.addEventListener('click', () => {
-      root?.setAttribute('data-billing', option.dataset.billingOption ?? 'yearly');
+      root?.setAttribute('data-billing', option.dataset.billingOption ?? 'monthly');
       for (const o of options) o.setAttribute('aria-checked', String(o === option));
     });
   }
@@ -268,12 +251,11 @@ const FAQ = [
     width: calc(50% - 3px);
     border-radius: 999px;
     background: var(--ink);
-    translate: 100% 0;
-    transition: translate 0.45s var(--ease-spring);
+    transition: translate 0.45s var(--ease-out);
   }
 
-  [data-billing='monthly'] .billing-pill {
-    translate: 0 0;
+  [data-billing='yearly'] .billing-pill {
+    translate: 100% 0;
   }
 
   .plans {
@@ -293,18 +275,12 @@ const FAQ = [
     box-shadow: var(--shadow-win);
   }
 
-  .plan-launch {
+  .plan-terminal {
     box-shadow:
       0 0 0 1.5px var(--ink),
       var(--shadow-win);
   }
 
-  .plan-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
 
   .plan-name {
     font-weight: 600;
@@ -312,24 +288,8 @@ const FAQ = [
     letter-spacing: -0.02em;
   }
 
-  .badge {
-    padding: 0.12rem 0.5rem;
-    border-radius: 999px;
-    font-size: 0.7rem;
-    font-weight: 500;
-    white-space: nowrap;
-  }
 
-  .badge-launch {
-    background: var(--ink);
-    color: #fff;
-  }
 
-  .badge-soon,
-  .badge-contact {
-    border: 1px solid var(--line);
-    color: var(--muted);
-  }
 
   .plan-for {
     min-height: 2.6em;
@@ -344,62 +304,51 @@ const FAQ = [
     margin-top: 0.5rem;
   }
 
-  /* Both prices sit in one slot; the active one rolls in. */
-  .roll {
-    position: relative;
-    display: inline-grid;
-    overflow: hidden;
-  }
-
   .amount {
-    grid-area: 1 / 1;
-    font-size: clamp(2rem, 3.2vw, 2.6rem);
+    font-size: clamp(2rem, 3.2vw, 2.5rem);
     font-weight: 600;
     letter-spacing: -0.05em;
     line-height: 1.05;
     font-variant-numeric: tabular-nums;
-    transition:
-      translate 0.5s var(--ease-out),
-      opacity 0.3s;
+  }
+
+  .plan-teams .amount {
+    font-size: clamp(1.6rem, 2.4vw, 1.9rem);
   }
 
   .per,
-  .note > span {
+  .note {
     font-size: 0.84rem;
     color: var(--muted);
   }
 
   .note {
-    display: grid;
     min-height: 1.3em;
   }
 
-  .note > span {
-    grid-area: 1 / 1;
-    transition: opacity 0.3s;
-  }
-
-  .note .y {
+  .save {
     color: var(--ok);
     font-weight: 500;
   }
 
   [data-billing='yearly'] .m,
   [data-billing='monthly'] .y {
-    opacity: 0;
-  }
-
-  [data-billing='yearly'] .per.m,
-  [data-billing='monthly'] .per.y {
     display: none;
   }
 
-  [data-billing='yearly'] .amount.m {
-    translate: 0 -100%;
+  .promise {
+    margin-top: 1rem;
+    padding: 1rem 1.25rem;
+    border-radius: var(--radius);
+    background: var(--win);
+    box-shadow: 0 0 0 1px var(--line);
+    font-size: 0.92rem;
+    color: var(--muted);
   }
 
-  [data-billing='monthly'] .amount.y {
-    translate: 0 100%;
+  .promise strong {
+    color: var(--ink);
+    font-weight: 600;
   }
 
   .points {
@@ -432,68 +381,17 @@ const FAQ = [
     width: 100%;
   }
 
-  .founding {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem 1.5rem;
-    margin-top: 0.75rem;
-    padding: 1rem 1.25rem;
-    border-radius: var(--radius);
-    background:
-      repeating-linear-gradient(-45deg, rgb(12 12 13 / 0.045) 0 1px, transparent 1px 7px),
-      var(--win);
-    box-shadow: 0 0 0 1px var(--line);
-  }
 
-  .founding-mark {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.2rem 0.6rem;
-    border-radius: 999px;
-    background: var(--ink);
-    color: #fff;
-    font-size: 0.74rem;
-    font-weight: 500;
-  }
 
-  .founding-mark i {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--signal);
-  }
 
-  .founding-text {
-    flex: 1;
-    min-width: 16rem;
-    font-size: 0.92rem;
-    color: var(--muted);
-  }
 
-  .founding-text strong {
-    color: var(--ink);
-    font-weight: 600;
-  }
 
-  .founding-link {
-    font-size: 0.9rem;
-    font-weight: 500;
-  }
 
-  .founding-link span {
-    display: inline-block;
-    transition: translate 0.25s var(--ease-out);
-  }
 
-  .founding-link:hover span {
-    translate: 3px 0;
-  }
 
   .offers {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
+    grid-template-columns: repeat(3, minmax(0, 1fr));
     gap: 1.5rem;
     margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
     padding: 0;

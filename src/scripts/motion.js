@@ -21,17 +21,3 @@ if (header) {
   onScroll();
 }
 
-// Edge light: tell the card under the pointer where the pointer is.
-if (window.matchMedia('(pointer: fine)').matches) {
-  document.addEventListener(
-    'pointermove',
-    (event) => {
-      const card = event.target instanceof Element ? event.target.closest('.shine') : null;
-      if (!(card instanceof HTMLElement)) return;
-      const box = card.getBoundingClientRect();
-      card.style.setProperty('--sx', `${event.clientX - box.left}px`);
-      card.style.setProperty('--sy', `${event.clientY - box.top}px`);
-    },
-    { passive: true },
-  );
-}

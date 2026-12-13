@@ -38,9 +38,10 @@ import { LEGAL, PAYMENT_PROVIDER, PAYMENT_PROVIDER_PRIVACY } from '../data/site.
 
   <h2>When the app goes online</h2>
   <p>
-    The app connects to the internet for one thing: activating your license key. When you enter a key, the app sends the
-    key and a name for your computer to {PAYMENT_PROVIDER} to confirm it is valid. After that it works offline. Your
-    context file is never part of this.
+    The app connects to the internet for one thing: your license key. It checks the key with {PAYMENT_PROVIDER} when you
+    activate it, then about once a week to confirm it is still valid. It sends the key, a random install number and the
+    name of your operating system (for example "Tell Once CLI (darwin)"). It never sends your file, your name or your
+    computer's name. If it cannot connect, it keeps working for 30 days before it asks you to go online once.
   </p>
 
   <h2>What your AI tools do with it</h2>

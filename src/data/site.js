@@ -6,24 +6,21 @@ export const SITE_DESCRIPTION =
 // "Get started" section and the form button reads "Early access opens soon".
 export const WAITLIST_URL = '';
 
-// Enterprise contact (email link or form). While empty, the Enterprise button says it opens soon.
+// Teams & Enterprise contact (email link or form). While empty, the button points at the early access section.
 export const CONTACT_URL = '';
 
 // Pricing. Change numbers here only; every page reads them from this file.
 export const TRIAL_DAYS = 30;
 export const REMINDER_DAY = 25;
 export const REFUND_DAYS = 14;
-// Plans come from LICENSING_PLAN.md (private), the single source of truth. Never more than four plans.
-export const PRICE_MONTHLY = 5; // Personal
-export const PRICE_YEARLY = 39; // Personal
-export const PRO_MONTHLY = 9;
-export const PRO_YEARLY = 79;
-export const TEAM_MONTHLY = 12; // per person
-export const TEAM_YEARLY_PER_MONTH = 10; // per person, billed yearly
-export const TEAM_MIN = 3;
-export const TEAM_MAX = 50;
-export const PRO_DEVICES = 3;
-// Founding lifetime is a launch offer on Personal, not a fifth plan.
+// Plans come from the private licensing plan, the single source of truth. Exactly four cards.
+// Names must match what the CLI prints: Terminal (terminal tools) and Solo (adds apps and editors).
+export const TERMINAL_MONTHLY = 5;
+export const TERMINAL_YEARLY = 39;
+export const SOLO_MONTHLY = 10;
+export const SOLO_YEARLY = 79;
+export const SOLO_DEVICES = 3;
+// Founding lifetime is a launch offer on Terminal, not a fifth plan.
 export const PRICE_LIFETIME = 59;
 export const FOUNDING_SEATS = 200;
 export const DEV_PASS_FREE_MONTHS = 3;
@@ -41,11 +38,11 @@ export const LEGAL = {
 export const PAYMENT_PROVIDER = 'Lemon Squeezy';
 export const PAYMENT_PROVIDER_PRIVACY = 'https://www.lemonsqueezy.com/privacy';
 
-export const TOOLS = ['Claude Code', 'Codex', 'Gemini CLI', 'Cursor', 'Antigravity', 'VS Code Copilot'];
+// Tools on each plan. Terminal covers the first list; Solo adds the second.
+export const TERMINAL_TOOLS = ['Claude Code', 'Codex CLI', 'Gemini CLI'];
+export const SOLO_TOOLS = ['Cursor', 'VS Code Copilot', 'Antigravity', 'Windsurf'];
 
-// Proof points shown on the site. Update when they change; never round up.
-export const PROOF = {
-  tests: 69,
-  dependencies: 0,
-  platforms: 'macOS, Windows and Linux',
-};
+// The version of the terminal tool that the site describes. Keep in step with the CLI's package.json.
+export const VERSION = '0.1.0';
+// Last time the status section was checked against reality.
+export const STATUS_UPDATED = '13 December 2026';

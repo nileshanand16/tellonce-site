@@ -1,14 +1,16 @@
 ---
 import Logo from './Logo.astro';
+import { WAITLIST_URL } from '../data/site.js';
 
 // Links start with the site root so they also work from the privacy and terms pages.
 const home = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
 const NAV = [
-  { label: 'How it works', href: '#how' },
-  { label: 'Features', href: '#features' },
-  { label: 'Privacy', href: '#privacy' },
+  { label: 'Try it', href: '#try' },
+  { label: 'Terminal', href: '#terminal' },
+  { label: 'Fine print', href: '#fine-print' },
   { label: 'Pricing', href: '#pricing' },
 ];
+const cta = WAITLIST_URL || `${home}#start`;
 ---
 
 <header class="menubar" data-header>
@@ -17,39 +19,31 @@ const NAV = [
       <Logo size={24} />
       <span>Tell Once</span>
     </a>
-    <nav aria-label="Main" data-nav>
-      <span class="hover-pill" aria-hidden="true" data-pill></span>
+    <nav class="links" aria-label="Main" id="main-nav" data-nav>
       {NAV.map((item) => <a href={`${home}${item.href}`}>{item.label}</a>)}
+      <a class="nav-cta" href={cta}>Get early access</a>
     </nav>
-    <div class="right">
-      <span class="status" data-sync-status aria-hidden="true"><i></i><span data-sync-label>All tools in sync</span></span>
-      <a class="btn btn-primary install" href={`${home}#start`}>Join early access</a>
-    </div>
+    <a class="btn btn-primary cta" href={cta}>Get early access</a>
+    <button class="menu" type="button" aria-expanded="false" aria-controls="main-nav" data-menu>
+      <span class="sr">Menu</span>
+      <i aria-hidden="true"></i>
+      <i aria-hidden="true"></i>
+    </button>
   </div>
 </header>
 
 <script>
-  // A soft pill glides behind whichever nav link the pointer is over.
-  const nav = document.querySelector<HTMLElement>('[data-nav]');
-  const pill = nav?.querySelector<HTMLElement>('[data-pill]');
-  if (nav && pill) {
-    for (const link of nav.querySelectorAll<HTMLElement>('a')) {
-      link.addEventListener('pointerenter', () => {
-        pill.style.width = `${link.offsetWidth}px`;
-        pill.style.translate = `${link.offsetLeft}px 0`;
-        nav.classList.add('hovering');
-      });
-    }
-    nav.addEventListener('pointerleave', () => nav.classList.remove('hovering'));
-  }
-
-  // The hero demo announces each sync; the status in the bar follows it.
-  const status = document.querySelector<HTMLElement>('[data-sync-status]');
-  const label = document.querySelector<HTMLElement>('[data-sync-label]');
-  document.addEventListener('tellonce:sync', (event) => {
-    const syncing = (event as CustomEvent<{ syncing: boolean }>).detail.syncing;
-    status?.classList.toggle('syncing', syncing);
-    if (label) label.textContent = syncing ? 'Syncing 4 tools…' : 'All tools in sync';
+  // Small screens: the menu button opens the links as a sheet; any link closes it again.
+  const header = document.querySelector<HTMLElement>('[data-header]');
+  const button = header?.querySelector<HTMLButtonElement>('[data-menu]');
+  const setOpen = (open: boolean) => {
+    header?.classList.toggle('open', open);
+    button?.setAttribute('aria-expanded', String(open));
+  };
+  button?.addEventListener('click', () => setOpen(!header?.classList.contains('open')));
+  for (const link of header?.querySelectorAll('[data-nav] a') ?? []) link.addEventListener('click', () => setOpen(false));
+  document.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') setOpen(false);
   });
 </script>
 
@@ -58,141 +52,147 @@ const NAV = [
     position: sticky;
     top: 0;
     z-index: 60;
-    height: var(--menubar);
-    background: rgb(246 246 244 / 0.72);
-    backdrop-filter: blur(16px) saturate(1.4);
-    -webkit-backdrop-filter: blur(16px) saturate(1.4);
-    border-bottom: 1px solid transparent;
     transition:
-      border-color 0.3s,
-      background 0.3s;
+      background 0.3s,
+      box-shadow 0.3s;
   }
 
-  .menubar:global(.scrolled) {
-    border-bottom-color: var(--line);
-    background: rgb(255 255 255 / 0.8);
+  .menubar:global(.scrolled),
+  .menubar:global(.open) {
+    background: rgb(244 245 246 / 0.86);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    box-shadow: 0 1px 0 var(--line);
   }
 
   .bar {
     display: flex;
     align-items: center;
     gap: 2rem;
-    height: 100%;
-    width: min(100% - 2.5rem, 84rem);
+    width: min(100% - 2.5rem, var(--measure));
+    height: var(--menubar);
     margin-inline: auto;
-    font-size: 0.9rem;
   }
 
   .app {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
+    gap: 0.6rem;
     font-weight: 600;
-    font-size: 1rem;
-    letter-spacing: -0.025em;
+    letter-spacing: -0.02em;
   }
 
-  nav {
-    position: relative;
+  .links {
     display: flex;
-    align-items: center;
+    gap: 0.25rem;
+    margin-right: auto;
   }
 
-  nav a {
-    position: relative;
-    z-index: 1;
-    padding: 0.4rem 0.75rem;
-    color: var(--muted);
-    transition: color 0.2s;
-  }
-
-  nav a:hover {
-    color: var(--ink);
-  }
-
-  .hover-pill {
-    position: absolute;
-    left: 0;
-    top: 50%;
-    height: 2rem;
-    margin-top: -1rem;
-    border-radius: 999px;
-    background: rgb(12 12 13 / 0.05);
-    opacity: 0;
-    transition:
-      translate 0.35s var(--ease-out),
-      width 0.35s var(--ease-out),
-      opacity 0.2s;
-  }
-
-  nav:global(.hovering) .hover-pill {
-    opacity: 1;
-  }
-
-  .right {
-    display: flex;
-    align-items: center;
-    gap: 1.25rem;
-    margin-left: auto;
-  }
-
-  .status {
+  .links a {
     display: inline-flex;
     align-items: center;
-    gap: 0.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
+    min-height: 2.5rem;
+    padding: 0 0.75rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
     color: var(--muted);
+    transition:
+      color 0.2s,
+      background 0.2s;
   }
 
-  .status i {
-    position: relative;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--ok);
-    transition: background 0.3s;
+  .links a:hover {
+    color: var(--ink);
+    background: rgb(12 12 13 / 0.05);
   }
 
-  .status i::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: inherit;
-    animation: ping 2.4s var(--ease-out) infinite;
+  .links .nav-cta,
+  .menu {
+    display: none;
   }
 
-  .status.syncing i {
-    background: var(--signal);
+  .cta {
+    min-height: 2.4rem;
+    font-size: 0.88rem;
   }
 
-  .status.syncing i::after {
-    animation-duration: 0.9s;
-  }
-
-  @keyframes ping {
-    0% {
-      scale: 1;
-      opacity: 0.6;
-    }
-    70%,
-    100% {
-      scale: 2.8;
-      opacity: 0;
-    }
-  }
-
-  .install {
-    min-height: 2.25rem;
-    padding: 0 1rem;
-    font-size: 0.86rem;
-  }
-
-  @media (max-width: 60rem) {
-    nav,
-    .status {
+  @media (max-width: 48rem) {
+    .cta {
       display: none;
+    }
+
+    .menu {
+      display: grid;
+      align-content: center;
+      gap: 6px;
+      width: 2.75rem;
+      height: 2.75rem;
+      margin-left: auto;
+      padding: 0 0.7rem;
+      border: 0;
+      border-radius: 10px;
+      background: none;
+      cursor: pointer;
+    }
+
+    .menu i {
+      height: 1.5px;
+      border-radius: 1px;
+      background: var(--ink);
+      transition:
+        rotate 0.3s var(--ease-out),
+        translate 0.3s var(--ease-out);
+    }
+
+    .menubar:global(.open) .menu i:first-child {
+      translate: 0 3.75px;
+      rotate: 45deg;
+    }
+
+    .menubar:global(.open) .menu i:last-child {
+      translate: 0 -3.75px;
+      rotate: -45deg;
+    }
+
+    .links {
+      position: absolute;
+      inset: var(--menubar) 0 auto;
+      flex-direction: column;
+      gap: 0;
+      padding: 0.5rem 1.25rem 1.25rem;
+      background: rgb(244 245 246 / 0.97);
+      box-shadow: 0 1px 0 var(--line);
+      visibility: hidden;
+      opacity: 0;
+      translate: 0 -0.5rem;
+      transition:
+        opacity 0.2s,
+        translate 0.3s var(--ease-out),
+        visibility 0.2s;
+    }
+
+    .menubar:global(.open) .links {
+      visibility: visible;
+      opacity: 1;
+      translate: none;
+    }
+
+    .links a {
+      min-height: 3rem;
+      font-size: 1.05rem;
+      color: var(--ink);
+      border-bottom: 1px solid var(--line);
+      border-radius: 0;
+    }
+
+    .links .nav-cta {
+      display: inline-flex;
+      justify-content: center;
+      margin-top: 1rem;
+      border: 0;
+      border-radius: 999px;
+      background: var(--ink);
+      color: #fff;
     }
   }
 </style>

@@ -1,6 +1,5 @@
 ---
 import Logo from './Logo.astro';
-import { TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
 
 const year = new Date().getFullYear();
 const home = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
@@ -9,15 +8,16 @@ const COLUMNS = [
   {
     title: 'Product',
     links: [
-      { label: 'How it works', href: `${home}#how` },
-      { label: 'Features', href: `${home}#features` },
+      { label: 'Try it', href: `${home}#try` },
+      { label: 'Terminal', href: `${home}#terminal` },
       { label: 'Pricing', href: `${home}#pricing` },
+      { label: 'Where things stand', href: `${home}#start` },
     ],
   },
   {
     title: 'Trust',
     links: [
-      { label: 'What it never does', href: `${home}#privacy` },
+      { label: 'Fine print', href: `${home}#fine-print` },
       { label: 'Privacy policy', href: `${home}privacy/` },
       { label: 'Terms', href: `${home}terms/` },
     ],
@@ -26,21 +26,13 @@ const COLUMNS = [
 ---
 
 <footer class="footer">
-  <div class="wrap close" data-reveal>
-    <h2>Stop repeating yourself.<br /><em>Tell it once.</em></h2>
-    <div class="cmd">
-      <a class="btn btn-primary" href={WAITLIST_URL || `${home}#start`}>Join early access</a>
-      <p>{TRIAL_DAYS} days free. No card, no account.</p>
-    </div>
-  </div>
-
   <div class="wrap base">
     <div class="brand">
       <a class="brand-link" href={`${home}#top`} aria-label="Tell Once, back to top">
         <Logo size={26} />
         <span>Tell Once</span>
       </a>
-      <p>One file about how you work. Every AI tool, in sync. It never leaves your laptop.</p>
+      <p>One file about how you work, in every AI tool. It never leaves your computer.</p>
     </div>
     <nav class="cols" aria-label="Footer">
       {
@@ -85,36 +77,15 @@ const COLUMNS = [
 
 <style>
   .footer {
-    padding-top: clamp(4rem, 9vw, 7rem);
+    padding-top: 1rem;
     border-top: 1px solid var(--line);
     background: var(--win);
     overflow: hidden;
   }
 
-  .close {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 2rem;
-    padding-bottom: clamp(3.5rem, 7vw, 5rem);
-    border-bottom: 1px solid var(--line);
-  }
 
-  .close h2 {
-    font-size: clamp(2.4rem, 5.5vw, 4.25rem);
-  }
 
-  .cmd {
-    display: grid;
-    justify-items: end;
-    gap: 0.6rem;
-  }
 
-  .cmd p {
-    font-size: 0.85rem;
-    color: var(--muted);
-  }
 
   .base {
     display: flex;
@@ -237,9 +208,4 @@ const COLUMNS = [
     color: var(--muted);
   }
 
-  @media (max-width: 40rem) {
-    .cmd {
-      justify-items: start;
-    }
-  }
 </style>

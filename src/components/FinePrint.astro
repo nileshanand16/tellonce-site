@@ -1,0 +1,229 @@
+---
+// Everything a careful buyer asks before installing, answered in plain words, each with a way to check it.
+// Facts here must stay true to the CLI: what it writes (src/sync.js), what it sends (src/license.js).
+const home = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+
+const FILES = [
+  { path: '~/.claude/CLAUDE.md', tool: 'Claude Code' },
+  { path: '~/.codex/AGENTS.md', tool: 'Codex CLI' },
+  { path: '~/.gemini/GEMINI.md', tool: 'Gemini CLI' },
+  { path: '.cursor/rules/tellonce.mdc', tool: 'Cursor, on Solo' },
+];
+
+const ANSWERS = [
+  {
+    q: 'What goes over the internet?',
+    a: 'Your licence key, and nothing else. Once when you activate it, then about once a week to check it is still valid. It sends the key, a random install number and the name of your operating system. Never your file, your name or your computer name. Offline for a while? It keeps working for 30 days before it asks to connect once.',
+    check: 'Watch it in a network monitor such as Little Snitch or LuLu.',
+  },
+  {
+    q: 'What about passwords and keys?',
+    a: 'Anything that looks like a password, a key or a token is replaced with [redacted] before a tool sees it. A section whose heading ends in (private) never leaves the file at all.',
+    check: 'tellonce show --synced prints exactly what your tools receive.',
+  },
+  {
+    q: 'What if I want it gone?',
+    a: 'One command takes Tell Once out of every tool and puts your original files back. It always works, even after your trial ends or you stop paying.',
+    check: 'tellonce unsync',
+  },
+  {
+    q: 'What if I stop paying?',
+    a: 'Nothing breaks and nothing is deleted. Your tools keep what they already have. Only new syncing pauses until you add a key.',
+    check: 'tellonce license shows where you stand.',
+  },
+  {
+    q: 'What if Tell Once stops existing?',
+    a: 'Your context is a plain Markdown file in your home folder. It works without us. Copy it anywhere, or paste it into any tool by hand.',
+    check: 'tellonce path shows where it lives.',
+  },
+  {
+    q: 'Do the AI tools send it anywhere?',
+    a: 'Usually, yes. Claude Code, Codex and the rest send their instructions to their own servers as part of each conversation. That is covered by their privacy policies, not ours. Keep anything sensitive in a private section.',
+    check: 'Read each tool’s own policy.',
+  },
+];
+---
+
+<section class="section fine" id="fine-print" aria-labelledby="fine-title">
+  <div class="wrap">
+    <div class="top">
+      <h2 id="fine-title">The fine print, up front.</h2>
+      <p class="prose">
+        A tool that writes into your AI tools’ files should be easy to check. Here is exactly what it does, and how to
+        see it for yourself.
+      </p>
+    </div>
+
+    <div class="writes">
+      <div class="writes-text">
+        <h3>What it writes</h3>
+        <p>
+          Four files, and only one marked block inside each. Your own lines above and below the block are never
+          changed. Before every write it saves a backup, and any change can be undone.
+        </p>
+        <p class="check"><span>Check it</span><code>tellonce sync --dry-run</code> shows every change before it happens.</p>
+      </div>
+      <ul class="files">
+        {
+          FILES.map((file) => (
+            <li>
+              <code>{file.path}</code>
+              <span>{file.tool}</span>
+            </li>
+          ))
+        }
+        <li class="files-end">It touches nothing else on your computer.</li>
+      </ul>
+    </div>
+
+    <dl class="answers">
+      {
+        ANSWERS.map((item) => (
+          <div class="answer">
+            <dt>{item.q}</dt>
+            <dd>
+              <p>{item.a}</p>
+              <p class="check">
+                <span>Check it</span>
+                {item.check}
+              </p>
+            </dd>
+          </div>
+        ))
+      }
+    </dl>
+
+    <p class="more">
+      The full version is in the <a class="link" href={`${home}privacy/`}>privacy policy</a> and the
+      {' '}<a class="link" href={`${home}terms/`}>terms</a>.
+    </p>
+  </div>
+</section>
+
+<style>
+  .fine {
+    background: var(--win);
+    border-block: 1px solid var(--line);
+  }
+
+  .top {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: end;
+    gap: 1.5rem 4rem;
+  }
+
+  .top h2 {
+    font-size: clamp(2.2rem, 5vw, 3.6rem);
+  }
+
+  .writes {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    gap: 2rem 4rem;
+    margin-top: clamp(3rem, 6vw, 4.5rem);
+    padding-top: 2rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .writes-text {
+    display: grid;
+    align-content: start;
+    gap: 0.9rem;
+  }
+
+  h3,
+  dt {
+    font-size: 1.15rem;
+    font-weight: 600;
+    letter-spacing: -0.02em;
+  }
+
+  .writes-text > p:not(.check) {
+    color: var(--ink-2);
+    max-width: 30rem;
+  }
+
+  .files {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.9rem;
+  }
+
+  .files li {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.8rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .files code {
+    font-size: 0.86rem;
+  }
+
+  .files span {
+    color: var(--muted);
+  }
+
+  .files-end {
+    color: var(--muted);
+    border-bottom: 0 !important;
+  }
+
+  .answers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0 4rem;
+    margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
+  }
+
+  .answer {
+    display: grid;
+    align-content: start;
+    gap: 0.6rem;
+    padding: 1.75rem 0;
+    border-top: 1px solid var(--line);
+  }
+
+  dd {
+    display: grid;
+    gap: 0.75rem;
+    margin: 0;
+    color: var(--ink-2);
+  }
+
+  .check {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 0.6rem;
+    font-size: 0.86rem;
+    color: var(--muted);
+  }
+
+  .check span {
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    color: var(--signal-ink);
+  }
+
+  .check code {
+    color: var(--ink);
+  }
+
+  .more {
+    margin-top: 1.5rem;
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 52rem) {
+    .top,
+    .writes,
+    .answers {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>
