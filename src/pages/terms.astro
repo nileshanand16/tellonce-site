@@ -1,0 +1,133 @@
+---
+import Legal from '../layouts/Legal.astro';
+import {
+  FOUNDING_SEATS,
+  LEGAL,
+  PAYMENT_PROVIDER,
+  REFUND_DAYS,
+  TRIAL_DAYS,
+} from '../data/site.js';
+---
+
+<Legal
+  title="Terms"
+  heading="The terms, in plain words."
+  summary="What you get when you use or buy Tell Once, and what we each promise. Please read them once. They are short."
+>
+  <div class="callout">
+    <p><strong>The short version</strong></p>
+    <ul>
+      <li>Try everything free for {TRIAL_DAYS} days. No card needed.</li>
+      <li>Your license is for you. Personal covers one computer, Pro up to three.</li>
+      <li>Full refund within {REFUND_DAYS} days of paying, no questions asked.</li>
+      <li>Your files are yours. Stopping never deletes anything.</li>
+    </ul>
+  </div>
+
+  <h2>1. Agreement</h2>
+  <p>
+    These terms are an agreement between you and {LEGAL.owner || <span class="todo">owner name</span>} ("we", "us"),
+    the maker of Tell Once. By downloading, installing or buying Tell Once, you agree to them. If you do not agree,
+    please do not use it.
+  </p>
+
+  <h2>2. Free trial</h2>
+  <p>
+    Your first {TRIAL_DAYS} days are free, with every feature. The trial starts the first time you open Tell Once. When
+    it ends, the app stops syncing new changes until you buy a license. Your files, backups and everything already
+    synced into your tools stay exactly as they are.
+  </p>
+
+  <h2>3. Your license</h2>
+  <p>
+    When you buy Tell Once, you get a personal license. Personal covers one computer and the terminal tools (Claude Code, Codex CLI, Gemini CLI). Pro covers up to three computers and adds Cursor, Antigravity, VS Code Copilot and the short version for ChatGPT and Claude.ai.
+    It is not for sharing with other people, and each person in a team needs their own license.
+  </p>
+  <ul>
+    <li>
+      <strong>Monthly</strong> renews every month until you cancel. You can cancel at any time, and your license keeps
+      working until the end of the month you paid for. You get every update while your plan is active.
+    </li>
+    <li>
+      <strong>Yearly</strong> renews every year until you cancel. You can cancel at any time, and your license keeps working
+      until the end of the year you paid for. You get every update while your plan is active.
+    </li>
+    <li>
+      <strong>Lifetime</strong> is paid once and does not expire. It includes all future updates to Tell Once for as long as we
+      make it. Lifetime is a founding offer, limited to the first {FOUNDING_SEATS} buyers.
+    </li>
+  </ul>
+  <p>Please do not:</p>
+  <ul>
+    <li>Share, sell or publish your license key.</li>
+    <li>Get around the trial or the license check.</li>
+    <li>Copy, resell or redistribute Tell Once, or try to extract its source code, except where the law allows it.</li>
+  </ul>
+
+  <h2>4. Payments</h2>
+  <p>
+    Purchases are handled by {PAYMENT_PROVIDER}, which acts as the merchant of record. It takes your payment, adds any
+    sales tax or VAT that applies where you live, and sends your receipt. Its own terms of sale also apply to your
+    purchase. Prices are shown in US dollars. We may change prices for new purchases. A change will never affect a
+    Lifetime license you already own, and Yearly customers will hear from us before a new price applies at renewal.
+  </p>
+
+  <h2>5. Refunds</h2>
+  <p>
+    If Tell Once is not right for you, write to us within {REFUND_DAYS} days of any payment, including a renewal, and we
+    will refund it in full. After a refund, the license key stops working. This does not limit any rights you have under
+    the consumer law where you live.
+  </p>
+
+  <h2>6. Your content</h2>
+  <p>
+    Everything you write in Tell Once belongs to you, and we never receive it. Tell Once backs up any file before it
+    changes it. You are still responsible for what you put in your context file and which tools you sync it to.
+    Remember that AI tools may send their instructions to their own servers. See our
+    <a href={`${import.meta.env.BASE_URL.replace(/\/$/, '')}/privacy/`}>privacy policy</a>.
+  </p>
+
+  <h2>7. Other companies' tools</h2>
+  <p>
+    Tell Once works with tools made by other companies, such as Anthropic, OpenAI, Google, Cursor and Microsoft. We are
+    not part of or endorsed by any of them, and their names belong to them. If one of them changes how their tool reads
+    instructions, we will do our best to keep up, but we cannot promise it.
+  </p>
+
+  <h2>8. No warranty</h2>
+  <p>
+    We work hard to make Tell Once reliable, but it is provided "as is". To the extent the law allows, we do not
+    promise that it will be free of errors or work without interruption.
+  </p>
+
+  <h2>9. Limits on liability</h2>
+  <p>
+    To the extent the law allows, we are not liable for indirect or follow-on losses, such as lost data, lost profits or
+    lost work. Our total liability for anything to do with Tell Once is limited to what you paid us in the 12 months
+    before the claim. Nothing here limits liability that cannot be limited by law.
+  </p>
+
+  <h2>10. Ending this agreement</h2>
+  <p>
+    You can stop using Tell Once at any time. If you seriously break these terms, for example by sharing your license key
+    publicly, we may cancel your license. We will tell you why first and give you a chance to fix it.
+  </p>
+
+  <h2>11. Changes to these terms</h2>
+  <p>
+    If we change these terms, we will update the date at the top. If a change is important, we will tell customers by
+    email before it applies. The terms in place when you bought a Lifetime license keep applying to that license.
+  </p>
+
+  <h2>12. Law</h2>
+  <p>
+    These terms are governed by the laws of {LEGAL.country || <span class="todo">country</span>}. If you live in a
+    country whose consumer law gives you more protection, that protection still applies.
+  </p>
+
+  <h2>13. Contact</h2>
+  <p>
+    Questions, refunds or anything else:
+    {LEGAL.email ? <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> : <span class="todo">support email</span>}.
+  </p>
+</Legal>

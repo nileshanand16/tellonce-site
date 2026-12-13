@@ -6,4 +6,5 @@ import { defineConfig } from 'astro/config';
 export default defineConfig({
   site: 'https://nileshanand16.github.io',
   base: '/tellonce-site',
+  devToolbar: { enabled: false },
 });

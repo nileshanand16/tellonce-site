@@ -1,0 +1,318 @@
+---
+// Exactly which files Tell Once writes, and what it does inside them. The diff below is the real format.
+const FILES = [
+  { app: 'Claude Code', path: '~/.claude/CLAUDE.md' },
+  { app: 'Codex', path: '~/.codex/AGENTS.md' },
+  { app: 'Gemini CLI', path: '~/.gemini/GEMINI.md' },
+  { app: 'Cursor', path: '.cursor/rules/tellonce.mdc', pro: true },
+];
+
+const YOURS = ['# My notes', 'Run tests with make test.', 'The staging server is called pluto.'];
+const OURS = ['<!-- tellonce:start -->', '- Write in British English', '- Keep answers short', '- Stripe key [hidden]', '<!-- tellonce:end -->'];
+
+const FACTS = [
+  { title: 'Backed up first', text: 'Before any file is changed, the old version is saved. Every change can be undone.' },
+  { title: 'Leave in one step', text: 'Remove Tell Once and every file goes back to exactly how it was before.' },
+  { title: 'See it before it happens', text: 'A dry run shows every change without writing anything.' },
+];
+---
+
+<section id="touches" class="section" aria-labelledby="touches-title">
+  <div class="wrap">
+    <div class="desk-head" data-reveal>
+      <p class="eyebrow">Exactly what it changes</p>
+      <h2 id="touches-title">Four files. One marked block. <em>Nothing else.</em></h2>
+      <p>
+        Tell Once writes to the files your AI tools already read. Inside each one it only touches the lines between its
+        own markers. Whatever you wrote yourself stays exactly as it was.
+      </p>
+    </div>
+
+    <div class="layout">
+      <ul class="files" data-reveal style="--stagger:1">
+        {
+          FILES.map((file) => (
+            <li>
+              <span class="app">
+                {file.app}
+                {file.pro && <span class="pro">Pro</span>}
+              </span>
+              <code>{file.path}</code>
+            </li>
+          ))
+        }
+        <li class="files-note">
+          <span class="app">That is the whole list.</span>
+          <span class="muted">It does not read your code, your chats or any other file.</span>
+        </li>
+      </ul>
+
+      <figure class="diff" data-reveal style="--stagger:2" data-diff data-view="after">
+        <div class="diff-bar">
+          <code>~/.claude/CLAUDE.md</code>
+          <div class="toggle" role="tablist" aria-label="Show the file before or after Tell Once">
+            <span class="toggle-pill" aria-hidden="true"></span>
+            <button type="button" role="tab" aria-selected="false" data-view="before">Before</button>
+            <button type="button" role="tab" aria-selected="true" data-view="after">After</button>
+          </div>
+        </div>
+        <pre class="diff-body"><code>{YOURS.map((line) => <span class="ln yours">{line}</span>)}<span class="block">{OURS.map((line, i) => <span class:list={['ln', 'ours', { marker: i === 0 || i === OURS.length - 1 }]}>{line}</span>)}</span></code></pre>
+        <figcaption>
+          <span class="key key-yours"></span> Your lines, never touched
+          <span class="key key-ours"></span> Tell Once's block
+        </figcaption>
+      </figure>
+    </div>
+
+    <ul class="facts" data-reveal style="--stagger:3">
+      {
+        FACTS.map((fact) => (
+          <li>
+            <p class="fact-title">{fact.title}</p>
+            <p class="fact-text">{fact.text}</p>
+          </li>
+        ))
+      }
+    </ul>
+  </div>
+</section>
+
+<script>
+  // Before / After: the block folds away and back, so you can see your own lines never move.
+  const diff = document.querySelector<HTMLElement>('[data-diff]');
+  const tabs = [...(diff?.querySelectorAll<HTMLButtonElement>('[data-view]') ?? [])];
+  for (const tab of tabs) {
+    tab.addEventListener('click', () => {
+      diff?.setAttribute('data-view', tab.dataset.view ?? 'after');
+      for (const t of tabs) t.setAttribute('aria-selected', String(t === tab));
+    });
+  }
+</script>
+
+<style>
+  .layout {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    gap: clamp(1.5rem, 4vw, 3rem);
+    align-items: start;
+  }
+
+  .files {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    border-top: 1px solid var(--line);
+  }
+
+  .files li {
+    display: grid;
+    gap: 0.15rem;
+    padding: 1rem 0;
+    border-bottom: 1px solid var(--line);
+  }
+
+  .files li.files-note {
+    border-bottom: 0;
+  }
+
+  .app {
+    font-weight: 500;
+    letter-spacing: -0.01em;
+  }
+
+  .pro {
+    margin-left: 0.4rem;
+    padding: 0.05rem 0.4rem;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    font-size: 0.68rem;
+    font-weight: 500;
+    color: var(--muted);
+    vertical-align: 0.1em;
+  }
+
+  .files code {
+    font-size: 0.85rem;
+    color: var(--muted);
+  }
+
+  .muted {
+    font-size: 0.9rem;
+    color: var(--muted);
+  }
+
+  .diff {
+    margin: 0;
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--win);
+    box-shadow: var(--shadow-win);
+    overflow: hidden;
+  }
+
+  .diff-bar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.5rem 0.5rem 0.5rem 1rem;
+    border-bottom: 1px solid var(--line-soft);
+    background: var(--bar);
+  }
+
+  .diff-bar > code {
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .toggle {
+    position: relative;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    padding: 3px;
+    border-radius: 999px;
+    background: var(--line-soft);
+  }
+
+  .toggle button {
+    position: relative;
+    z-index: 1;
+    min-width: 4.75rem;
+    min-height: 2.25rem;
+    border: 0;
+    background: none;
+    font: inherit;
+    font-size: 0.8rem;
+    font-weight: 500;
+    color: var(--muted);
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+
+  .toggle button[aria-selected='true'] {
+    color: var(--ink);
+  }
+
+  .toggle-pill {
+    position: absolute;
+    top: 3px;
+    bottom: 3px;
+    left: 3px;
+    width: calc(50% - 3px);
+    border-radius: 999px;
+    background: var(--win);
+    box-shadow: 0 1px 2px rgb(12 12 13 / 0.12);
+    translate: 100% 0;
+    transition: translate 0.35s var(--ease-out);
+  }
+
+  .diff[data-view='before'] .toggle-pill {
+    translate: 0 0;
+  }
+
+  .diff-body {
+    margin: 0;
+    padding: 1.1rem 0;
+    min-height: 16rem;
+    font-size: 0.82rem;
+    line-height: 1.85;
+  }
+
+  .ln {
+    display: block;
+    padding-inline: 1rem;
+    border-left: 3px solid transparent;
+  }
+
+  .yours {
+    color: var(--ink-2);
+  }
+
+  /* The block folds open and shut. Your own lines above it never move. */
+  .block {
+    display: block;
+    max-height: 12rem;
+    margin-top: 0.6rem;
+    overflow: hidden;
+    transition:
+      max-height 0.5s var(--ease-out),
+      opacity 0.35s,
+      filter 0.35s;
+  }
+
+  .diff[data-view='before'] .block {
+    max-height: 0;
+    opacity: 0;
+    filter: blur(3px);
+  }
+
+  .ours {
+    background: var(--signal-soft);
+    border-left-color: var(--signal);
+    color: var(--ink);
+  }
+
+  .marker {
+    color: var(--signal-ink);
+  }
+
+  figcaption {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.4rem 0.5rem;
+    padding: 0.75rem 1rem;
+    border-top: 1px solid var(--line-soft);
+    font-size: 0.78rem;
+    color: var(--muted);
+  }
+
+  .key {
+    width: 10px;
+    height: 10px;
+    border-radius: 2px;
+  }
+
+  .key-yours {
+    border: 1px solid var(--line);
+  }
+
+  .key-ours {
+    margin-left: 0.8rem;
+    background: var(--signal-soft);
+    box-shadow: inset 2px 0 0 var(--signal);
+  }
+
+  .facts {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.5rem;
+    margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .facts li {
+    padding-top: 1rem;
+    border-top: 1px solid var(--ink);
+  }
+
+  .fact-title {
+    font-weight: 600;
+    letter-spacing: -0.01em;
+  }
+
+  .fact-text {
+    margin-top: 0.35rem;
+    font-size: 0.92rem;
+    color: var(--muted);
+  }
+
+  @media (max-width: 52rem) {
+    .layout,
+    .facts {
+      grid-template-columns: minmax(0, 1fr);
+    }
+  }
+</style>

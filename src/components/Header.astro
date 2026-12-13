@@ -1,63 +1,197 @@
 ---
-import { REPO_URL } from '../data/site.js';
+import Logo from './Logo.astro';
+
+// Links start with the site root so they also work from the privacy and terms pages.
+const home = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
+const NAV = [
+  { label: 'How it works', href: '#how' },
+  { label: 'Features', href: '#features' },
+  { label: 'Privacy', href: '#privacy' },
+  { label: 'Pricing', href: '#pricing' },
+];
 ---
 
-<header class="header wrap">
-  <a class="mark" href="#top" aria-label="Tell Once, back to top">
-    <span class="dot" aria-hidden="true"></span>Tell Once
-  </a>
-  <nav aria-label="Main">
-    <a href="#how">How it works</a>
-    <a href="#privacy">Privacy</a>
-    <a href="#pricing">Pricing</a>
-    <a href={REPO_URL}>GitHub</a>
-  </nav>
+<header class="menubar" data-header>
+  <div class="bar">
+    <a class="app" href={`${home}#top`} aria-label="Tell Once, back to top">
+      <Logo size={24} />
+      <span>Tell Once</span>
+    </a>
+    <nav aria-label="Main" data-nav>
+      <span class="hover-pill" aria-hidden="true" data-pill></span>
+      {NAV.map((item) => <a href={`${home}${item.href}`}>{item.label}</a>)}
+    </nav>
+    <div class="right">
+      <span class="status" data-sync-status aria-hidden="true"><i></i><span data-sync-label>All tools in sync</span></span>
+      <a class="btn btn-primary install" href={`${home}#start`}>Join early access</a>
+    </div>
+  </div>
 </header>
 
-<style>
-  .header {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding-block: 1.25rem;
+<script>
+  // A soft pill glides behind whichever nav link the pointer is over.
+  const nav = document.querySelector<HTMLElement>('[data-nav]');
+  const pill = nav?.querySelector<HTMLElement>('[data-pill]');
+  if (nav && pill) {
+    for (const link of nav.querySelectorAll<HTMLElement>('a')) {
+      link.addEventListener('pointerenter', () => {
+        pill.style.width = `${link.offsetWidth}px`;
+        pill.style.translate = `${link.offsetLeft}px 0`;
+        nav.classList.add('hovering');
+      });
+    }
+    nav.addEventListener('pointerleave', () => nav.classList.remove('hovering'));
   }
 
-  .mark {
+  // The hero demo announces each sync; the status in the bar follows it.
+  const status = document.querySelector<HTMLElement>('[data-sync-status]');
+  const label = document.querySelector<HTMLElement>('[data-sync-label]');
+  document.addEventListener('tellonce:sync', (event) => {
+    const syncing = (event as CustomEvent<{ syncing: boolean }>).detail.syncing;
+    status?.classList.toggle('syncing', syncing);
+    if (label) label.textContent = syncing ? 'Syncing 4 tools…' : 'All tools in sync';
+  });
+</script>
+
+<style>
+  .menubar {
+    position: sticky;
+    top: 0;
+    z-index: 60;
+    height: var(--menubar);
+    background: rgb(246 246 244 / 0.72);
+    backdrop-filter: blur(16px) saturate(1.4);
+    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    border-bottom: 1px solid transparent;
+    transition:
+      border-color 0.3s,
+      background 0.3s;
+  }
+
+  .menubar:global(.scrolled) {
+    border-bottom-color: var(--line);
+    background: rgb(255 255 255 / 0.8);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 2rem;
+    height: 100%;
+    width: min(100% - 2.5rem, 84rem);
+    margin-inline: auto;
+    font-size: 0.9rem;
+  }
+
+  .app {
     display: inline-flex;
     align-items: center;
     gap: 0.55rem;
-    font-family: var(--font-display);
-    font-size: 1.3rem;
     font-weight: 600;
-    text-decoration: none;
-  }
-
-  .dot {
-    width: 0.6rem;
-    height: 0.6rem;
-    border-radius: 50%;
-    background: var(--accent);
+    font-size: 1rem;
+    letter-spacing: -0.025em;
   }
 
   nav {
+    position: relative;
     display: flex;
-    gap: 1.5rem;
-    font-size: 0.95rem;
+    align-items: center;
   }
 
   nav a {
-    text-decoration: none;
+    position: relative;
+    z-index: 1;
+    padding: 0.4rem 0.75rem;
     color: var(--muted);
-    padding-block: 0.5rem;
+    transition: color 0.2s;
   }
 
   nav a:hover {
     color: var(--ink);
   }
 
-  @media (max-width: 40rem) {
-    nav a:not(:last-child) {
+  .hover-pill {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    height: 2rem;
+    margin-top: -1rem;
+    border-radius: 999px;
+    background: rgb(12 12 13 / 0.05);
+    opacity: 0;
+    transition:
+      translate 0.35s var(--ease-out),
+      width 0.35s var(--ease-out),
+      opacity 0.2s;
+  }
+
+  nav:global(.hovering) .hover-pill {
+    opacity: 1;
+  }
+
+  .right {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    margin-left: auto;
+  }
+
+  .status {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-family: var(--font-mono);
+    font-size: 0.75rem;
+    color: var(--muted);
+  }
+
+  .status i {
+    position: relative;
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--ok);
+    transition: background 0.3s;
+  }
+
+  .status i::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    background: inherit;
+    animation: ping 2.4s var(--ease-out) infinite;
+  }
+
+  .status.syncing i {
+    background: var(--signal);
+  }
+
+  .status.syncing i::after {
+    animation-duration: 0.9s;
+  }
+
+  @keyframes ping {
+    0% {
+      scale: 1;
+      opacity: 0.6;
+    }
+    70%,
+    100% {
+      scale: 2.8;
+      opacity: 0;
+    }
+  }
+
+  .install {
+    min-height: 2.25rem;
+    padding: 0 1rem;
+    font-size: 0.86rem;
+  }
+
+  @media (max-width: 60rem) {
+    nav,
+    .status {
       display: none;
     }
   }

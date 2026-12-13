@@ -1,35 +1,54 @@
+@import '@fontsource-variable/geist';
+@import '@fontsource-variable/geist-mono';
+
 :root {
-  --paper: #f6f4ef;
-  --paper-raised: #fbfaf7;
-  --ink: #1a1a17;
-  --muted: #5f5e57;
-  --line: #e0ddd3;
-  --accent: #0d6a4e;
-  --accent-soft: #d9ece3;
-  --code-bg: #eeebe3;
+  /* One family (Geist + Geist Mono), neutral surfaces, near-black ink and one signal colour.
+     The signal colour is the brand: it only appears where something is told once and spreads. */
+  --desk: #f4f5f6;
+  --desk-dot: #d3d6db;
+  --win: #ffffff;
+  --bar: #f9fafa;
+  --line: #e3e5e8;
+  --line-soft: #eef0f2;
+  --ink: #0c0c0d;
+  --ink-2: #2b2b2e;
+  --muted: #6b6b70;
+  --faint: #a4a4a9;
+  --signal: #ff5a1f;
+  --signal-ink: #d9430d;
+  --signal-soft: #fff0e9;
+  /* Older names, kept so every section follows the one palette. */
+  --blue: var(--signal);
+  --blue-ink: var(--signal-ink);
+  --sel: var(--signal-soft);
+  --brass: var(--signal);
+  --brass-soft: var(--signal-soft);
+  --ok: #17915a;
+  --warn: #c26a00;
+  --bad: #d6352a;
+  --term: #0c0c0d;
+  --term-ink: #ededee;
+  --term-dim: #85858b;
+  --wall: var(--desk);
 
-  --font-display: 'Newsreader Variable', Georgia, 'Times New Roman', serif;
-  --font-body: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, 'Helvetica Neue', Arial, sans-serif;
-  --font-mono: 'JetBrains Mono Variable', ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  --font-display: 'Geist Variable', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
+  --font-body: var(--font-display);
+  --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
 
-  --measure: 68rem;
-  --radius: 10px;
-  --space-section: clamp(4rem, 10vw, 7rem);
+  --measure: 72rem;
+  --radius: 14px;
+  --menubar: 3.5rem;
+  --shadow-win: 0 0 0 1px rgb(12 12 13 / 0.07), 0 1px 2px rgb(12 12 13 / 0.04), 0 12px 32px -12px rgb(12 12 13 / 0.14);
+  --shadow-lift: 0 0 0 1px rgb(12 12 13 / 0.08), 0 8px 16px rgb(12 12 13 / 0.06), 0 32px 64px -20px rgb(12 12 13 / 0.3);
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+  /* Page frame: x position of the two rails, matching the edges of .wrap. --vw is set by motion.js. */
+  --rail: max(1.25rem, calc((var(--vw, 100vw) - var(--measure)) / 2));
+  --rail-line: rgb(12 12 13 / 0.08);
+  --plus: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='9' height='9'%3E%3Cpath d='M4.5 0v9M0 4.5h9' stroke='%23a4a6ab' stroke-width='1'/%3E%3C/svg%3E");
+  --hatch: repeating-linear-gradient(-45deg, rgb(12 12 13 / 0.1) 0 1px, transparent 1px 6px);
 
-  color-scheme: light dark;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root {
-    --paper: #121210;
-    --paper-raised: #191917;
-    --ink: #ecebe5;
-    --muted: #a3a197;
-    --line: #2c2b27;
-    --accent: #63c7a0;
-    --accent-soft: #17352a;
-    --code-bg: #1e1d1a;
-  }
+  color-scheme: light;
 }
 
 *,
@@ -40,25 +59,47 @@
 
 html {
   -webkit-text-size-adjust: 100%;
+  overflow-x: clip;
   scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--menubar) + 1.5rem);
 }
 
 body {
   margin: 0;
-  background: var(--paper);
+  background-color: var(--desk);
   color: var(--ink);
   font-family: var(--font-body);
-  font-size: 1.0625rem;
-  line-height: 1.6;
+  font-size: 1rem;
+  line-height: 1.55;
   -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+
+::selection {
+  background: var(--sel);
+  color: var(--ink);
 }
 
 h1,
-h2,
-h3 {
+h2 {
   font-family: var(--font-display);
-  font-weight: 500;
-  line-height: 1.12;
+  font-weight: 600;
+  line-height: 1.02;
+  letter-spacing: -0.045em;
+  margin: 0;
+  text-wrap: balance;
+}
+
+/* The second line of a heading is quieter, never italic. */
+h2 em,
+h1 em {
+  font-style: normal;
+  color: var(--faint);
+}
+
+h3 {
+  font-weight: 600;
+  line-height: 1.2;
   letter-spacing: -0.01em;
   margin: 0;
   text-wrap: balance;
@@ -71,31 +112,33 @@ p {
 
 a {
   color: inherit;
-  text-underline-offset: 0.2em;
-  text-decoration-thickness: 1px;
+  text-decoration: none;
 }
 
-a:hover {
-  color: var(--accent);
+.link {
+  color: var(--blue);
+}
+
+.link:hover {
+  text-decoration: underline;
+  text-underline-offset: 3px;
 }
 
 code,
-pre {
+pre,
+kbd {
+  font-family: var(--font-mono);
   font-variant-ligatures: none;
 }
 
 code {
-  font-family: var(--font-mono);
-  font-size: 0.88em;
-  background: var(--code-bg);
-  padding: 0.1em 0.35em;
-  border-radius: 4px;
+  font-size: 0.9em;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 3px;
-  border-radius: 4px;
+  outline: 2px solid var(--blue);
+  outline-offset: 2px;
+  border-radius: 5px;
 }
 
 .wrap {
@@ -104,27 +147,152 @@ code {
 }
 
 .section {
-  padding-block: var(--space-section);
-  border-top: 1px solid var(--line);
+  padding-block: clamp(4rem, 9vw, 7rem);
+}
+
+/* Plain heading that sits on the wallpaper above each window. */
+.desk-head {
+  display: grid;
+  gap: 0.75rem;
+  margin-bottom: clamp(1.75rem, 4vw, 2.5rem);
+  max-width: 40rem;
+}
+
+.desk-head h2 {
+  font-size: clamp(2.2rem, 4.6vw, 3.4rem);
 }
 
 .eyebrow {
+  font-size: 0.75rem;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
   font-family: var(--font-mono);
-  font-size: 0.8rem;
+  font-weight: 500;
   letter-spacing: 0.04em;
+  text-transform: uppercase;
   color: var(--muted);
-  margin-bottom: 1rem;
 }
 
-.section-title {
-  font-size: clamp(1.9rem, 4vw, 2.6rem);
-  max-width: 22ch;
+.eyebrow::before {
+  content: '';
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  background: var(--signal);
 }
 
-.lede {
+/* Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  padding: 0 1.25rem;
+  border-radius: 999px;
+  font-weight: 500;
+  font-size: 0.94rem;
+  letter-spacing: -0.01em;
+  white-space: nowrap;
+  transition:
+    background 0.2s,
+    border-color 0.2s,
+    box-shadow 0.2s,
+    translate 0.25s var(--ease-out);
+}
+
+.btn-primary {
+  background: var(--ink);
+  color: #fff;
+  box-shadow: 0 1px 0 rgb(255 255 255 / 0.14) inset, 0 6px 16px -6px rgb(12 12 13 / 0.5);
+}
+
+.btn-primary:hover {
+  background: #232326;
+  translate: 0 -1px;
+}
+
+/* A small orange dot that slides in on hover: the brand signal. */
+.btn-primary::before {
+  content: '';
+  width: 0;
+  height: 6px;
+  margin-right: -0.5rem;
+  border-radius: 50%;
+  background: var(--signal);
+  transition:
+    width 0.3s var(--ease-out),
+    margin 0.3s var(--ease-out);
+}
+
+.btn-primary:hover::before {
+  width: 6px;
+  margin-right: 0;
+}
+
+.btn-ghost {
+  border: 1px solid var(--line);
+  background: var(--win);
+  color: var(--ink);
+}
+
+.btn-ghost:hover {
+  border-color: var(--faint);
+}
+
+.btn[aria-disabled='true'] {
+  background: var(--line-soft);
   color: var(--muted);
-  max-width: 54ch;
-  margin-top: 1rem;
+  box-shadow: none;
+  pointer-events: none;
+}
+
+.btn svg {
+  width: 1rem;
+  height: 1rem;
+}
+
+/* Marks a value that still has to be filled in (legal details). */
+.todo {
+  padding: 0 0.35em;
+  border-radius: 4px;
+  background: #ffe7a3;
+  color: #6b4b00;
+  font-weight: 600;
+}
+
+.desk-head p {
+  color: var(--muted);
+  font-size: 1.08rem;
+  letter-spacing: -0.01em;
+  max-width: 34rem;
+}
+
+.js [data-reveal] {
+  opacity: 0;
+  translate: 0 18px;
+  filter: blur(4px);
+  transition:
+    opacity 0.8s var(--ease-out),
+    translate 0.8s var(--ease-out),
+    filter 0.8s var(--ease-out);
+  transition-delay: calc(var(--stagger, 0) * 70ms);
+}
+
+.js [data-reveal].in {
+  opacity: 1;
+  translate: none;
+  filter: none;
+}
+
+.sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
 }
 
 .skip-link {
@@ -132,14 +300,14 @@ code {
   left: 1rem;
   top: -3rem;
   background: var(--ink);
-  color: var(--paper);
+  color: #fff;
   padding: 0.5rem 0.9rem;
   border-radius: 6px;
-  z-index: 10;
+  z-index: 200;
 }
 
 .skip-link:focus {
-  top: 1rem;
+  top: 3rem;
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -149,7 +317,106 @@ code {
   *,
   *::before,
   *::after {
-    animation: none !important;
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition: none !important;
+  }
+  .js [data-reveal] {
+    opacity: 1;
+    translate: none;
+    filter: none;
+  }
+}
+
+/* ---------- Layers: frame, seams, grain, edge light ---------- */
+
+/* Two hairline rails down the whole page, on the content edges. */
+.rails {
+  position: fixed;
+  inset: 0;
+  z-index: 5;
+  pointer-events: none;
+  background:
+    linear-gradient(var(--rail-line), var(--rail-line)) var(--rail) 0 / 1px 100% no-repeat,
+    linear-gradient(var(--rail-line), var(--rail-line)) calc(var(--vw, 100vw) - var(--rail) - 1px) 0 / 1px 100% no-repeat;
+}
+
+/* Film grain over everything, so the page reads as material, not a flat screen. */
+.grain {
+  position: fixed;
+  inset: 0;
+  z-index: 70;
+  pointer-events: none;
+  opacity: 0.05;
+  mix-blend-mode: multiply;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Each section starts on a seam: a full-width hairline, a + where it crosses each rail,
+   and the section name sitting on the line like a tab. */
+.section[data-label] {
+  position: relative;
+}
+
+.section[data-label]::before {
+  content: '';
+  position: absolute;
+  inset: -4.5px 0 auto;
+  z-index: 6;
+  height: 9px;
+  pointer-events: none;
+  background:
+    var(--plus) calc(var(--rail) - 4px) 0 / 9px 9px no-repeat,
+    var(--plus) calc(var(--vw, 100vw) - var(--rail) - 5px) 0 / 9px 9px no-repeat,
+    linear-gradient(var(--rail-line), var(--rail-line)) 0 50% / 100% 1px no-repeat;
+}
+
+.section[data-label]::after {
+  content: attr(data-label);
+  position: absolute;
+  top: 0;
+  left: calc(var(--rail) + 1rem);
+  z-index: 6;
+  translate: 0 -50%;
+  padding: 0 0.6rem;
+  background: var(--section-bg, var(--desk));
+  font-family: var(--font-mono);
+  font-size: 0.72rem;
+  color: var(--muted);
+  white-space: pre;
+}
+
+/* Edge light: a soft highlight runs along the border of a card, where the pointer is. */
+.shine {
+  position: relative;
+}
+
+.shine::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  padding: 1px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(240px circle at var(--sx, -999px) var(--sy, -999px), rgb(12 12 13 / 0.55), transparent 70%);
+  -webkit-mask:
+    linear-gradient(#000 0 0) content-box,
+    linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  opacity: 0;
+  transition: opacity 0.35s;
+}
+
+.shine:hover::after {
+  opacity: 1;
+}
+
+@media (max-width: 40rem) {
+  .rails {
+    display: none;
   }
 }

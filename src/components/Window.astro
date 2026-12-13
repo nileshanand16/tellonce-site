@@ -1,0 +1,134 @@
+---
+// A desktop window: title bar with a close box and a centred title, then a body.
+// The focused window gets darker dots and title, so it is clear which one you are using.
+interface Props {
+  title: string;
+  id?: string;
+  class?: string;
+  style?: string;
+  dark?: boolean;
+  active?: boolean;
+  label?: string;
+}
+
+const { title, id, class: className, style, dark = false, active = false, label } = Astro.props;
+---
+
+<div
+  class:list={['win', className, { dark, active }]}
+  id={id}
+  style={style}
+  data-window
+  role="group"
+  aria-label={label ?? title}
+>
+  <div class="win-bar" data-handle>
+    <span class="win-dots" aria-hidden="true"><i></i><i></i><i></i></span>
+    <span class="win-title">{title}</span>
+    <span class="win-extra"><slot name="bar" /></span>
+  </div>
+  <div class="win-body">
+    <slot />
+  </div>
+</div>
+
+<style>
+  .win {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    border-radius: var(--radius);
+    background: var(--win);
+    box-shadow: var(--shadow-win);
+    overflow: hidden;
+    transition: box-shadow 0.3s;
+  }
+
+  .win-bar {
+    position: relative;
+    display: grid;
+    grid-template-columns: 2.6rem minmax(0, 1fr) 2.6rem;
+    align-items: center;
+    height: 2.2rem;
+    padding-inline: 0.75rem;
+    border-bottom: 1px solid var(--line-soft);
+    background: var(--bar);
+    user-select: none;
+  }
+
+  .win-dots {
+    display: flex;
+    gap: 5px;
+  }
+
+  .win-dots i {
+    width: 9px;
+    height: 9px;
+    border-radius: 50%;
+    background: #e3e3df;
+    transition: background 0.3s;
+  }
+
+  .active .win-dots i {
+    background: #cfcfca;
+  }
+
+  .win-title {
+    justify-self: center;
+    max-width: 100%;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    font-family: var(--font-mono);
+    font-size: 0.72rem;
+    font-weight: 500;
+    color: var(--faint);
+    transition: color 0.3s;
+  }
+
+  .active .win-title {
+    color: var(--ink-2);
+  }
+
+  .win-extra {
+    display: flex;
+    justify-content: flex-end;
+  }
+
+  .win-body {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+  }
+
+  .dark {
+    background: var(--term);
+    color: var(--term-ink);
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.06) inset,
+      0 1px 2px rgb(12 12 13 / 0.1),
+      0 16px 40px -12px rgb(12 12 13 / 0.45);
+  }
+
+  .dark > .win-bar {
+    background: #151517;
+    border-bottom-color: #232326;
+  }
+
+  .dark .win-dots i {
+    background: #2e2e32;
+  }
+
+  .dark.active .win-dots i {
+    background: #3d3d42;
+  }
+
+  .dark .win-title {
+    color: #6b6b72;
+  }
+
+  .dark.active .win-title {
+    color: #c9c9cd;
+  }
+</style>

@@ -1,0 +1,42 @@
+---
+// The Tell Once mark: one point (what you say once) fanning out to every tool.
+interface Props {
+  size?: number;
+  class?: string;
+}
+const { size = 22, class: className } = Astro.props;
+---
+
+<svg class:list={['logo-mark', className]} width={size} height={size} viewBox="0 0 24 24" aria-hidden="true">
+  <rect width="24" height="24" rx="6.5" fill="#0c0c0d" />
+  <g stroke="#fff" stroke-width="1.7" stroke-linecap="round" fill="none">
+    <path class="fan fan-1" d="M7.5 12 17 7" pathLength="1" />
+    <path class="fan fan-2" d="M7.5 12H17" pathLength="1" />
+    <path class="fan fan-3" d="M7.5 12 17 17" pathLength="1" />
+  </g>
+  <circle cx="7.2" cy="12" r="2.6" fill="#ff5a1f" />
+</svg>
+
+<style>
+  .fan {
+    stroke-dasharray: 1;
+    stroke-dashoffset: 0;
+  }
+
+  /* On hover the lines redraw from the dot outwards, one after another. */
+  :global(a:hover) > .logo-mark .fan {
+    animation: fan-out 0.6s var(--ease-out) both;
+  }
+  :global(a:hover) > .logo-mark .fan-2 {
+    animation-delay: 60ms;
+  }
+  :global(a:hover) > .logo-mark .fan-3 {
+    animation-delay: 120ms;
+  }
+
+  @keyframes fan-out {
+    from {
+      stroke-dashoffset: 1;
+    }
+  }
+</style>
