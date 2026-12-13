@@ -3,6 +3,7 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
 import Try from '../components/Try.astro';
+import Terminal from '../components/Terminal.astro';
 import Steps from '../components/Steps.astro';
 import Why from '../components/Why.astro';
 import Files from '../components/Files.astro';
@@ -14,12 +15,13 @@ import Footer from '../components/Footer.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../data/site.js';
 ---
 
-<!-- Order: the problem, try it, how it works, the symlink question, what it touches, trust, status, price, ask. -->
+<!-- Order: the problem, try it, the commands, how it works, the symlink question, what it touches, trust, status, price, ask. -->
 <Base title={SITE_TITLE} description={SITE_DESCRIPTION}>
   <Header />
   <main id="main">
     <Hero />
     <Try />
+    <Terminal />
     <Steps />
     <Why />
     <Files />

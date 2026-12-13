@@ -127,7 +127,7 @@ const initial = upsertBlock(OWN_NOTES, first);
       </p>
       <div class="foot-links">
         <a class="btn btn-primary" href="#pricing">See plans and the {TRIAL_DAYS} day trial</a>
-        <a class="inline-link" href="#how">Prefer commands? See the four commands ↓</a>
+        <a class="inline-link" href="#terminal">Prefer commands? Type them below ↓</a>
       </div>
     </div>
   </div>
@@ -165,8 +165,11 @@ const initial = upsertBlock(OWN_NOTES, first);
     let lastText = src.value;
     let previous: Record<Tab, string> | null = null;
     let timer = 0;
+    // Off after `tellonce unsync` in the terminal below: tool files hold no block until the next sync.
+    let linked = true;
 
     const files = (text: string): Record<Tab, string> & { redactions: number } => {
+      if (!linked) return { claude: OWN, codex: '', gemini: '', cursor: '', redactions: 0 };
       const r = render(text);
       return {
         claude: upsertBlock(OWN, r.text),
@@ -187,6 +190,13 @@ const initial = upsertBlock(OWN_NOTES, first);
 
     // Lines are built as text, never HTML. The managed block is tinted and [redacted] is marked.
     const paint = (text: string) => {
+      if (!text) {
+        const gone = document.createElement('div');
+        gone.className = 'ln gone';
+        gone.textContent = 'No file here. Tell Once created it, so unsync deleted it.';
+        out.replaceChildren(gone);
+        return;
+      }
       const frag = document.createDocumentFragment();
       let inBlock = false;
       for (const l of text.replace(/\n$/, '').split('\n')) {
@@ -228,7 +238,20 @@ const initial = upsertBlock(OWN_NOTES, first);
       paint(files(src.value)[current]);
     };
 
+    const emit = () =>
+      document.dispatchEvent(new CustomEvent('tellonce:state', { detail: { text: src.value, linked } }));
+
     const sync = () => {
+      if (!linked) {
+        previous = null;
+        stat.files.textContent = 'Not in any tool: run tellonce sync';
+        stat.red.textContent = '0 values redacted';
+        stat.red.classList.remove('warn');
+        synced.textContent = 'Not synced';
+        show();
+        emit();
+        return;
+      }
       const f = files(src.value);
       const terminal: Tab[] = ['claude', 'codex', 'gemini'];
       const changed = previous ? terminal.filter((t) => f[t] !== previous![t]).length : 3;
@@ -240,6 +263,7 @@ const initial = upsertBlock(OWN_NOTES, first);
       stat.red.classList.toggle('warn', f.redactions > 0);
       synced.textContent = `Synced at ${new Date().toLocaleTimeString([], { hour12: false })}`;
       show();
+      emit();
     };
 
     const commit = (next: string) => {
@@ -367,6 +391,17 @@ const initial = upsertBlock(OWN_NOTES, first);
         next.focus();
         next.click();
       });
+    });
+
+    // The terminal below sends new text (after `add`) or switches the tools on and off (`sync`, `unsync`).
+    document.addEventListener('tellonce:command', (e) => {
+      const d = (e as CustomEvent<{ text?: string; linked?: boolean }>).detail ?? {};
+      const relink = d.linked !== undefined && d.linked !== linked;
+      if (d.linked !== undefined) linked = d.linked;
+      if (relink) previous = null;
+      if (typeof d.text === 'string' && d.text !== src.value) setText(d.text);
+      else if (relink) sync();
+      else emit();
     });
 
     sync();
@@ -613,6 +648,11 @@ const initial = upsertBlock(OWN_NOTES, first);
     color: var(--mute);
     font-family: var(--font-sans, inherit);
     font-size: 0.75rem;
+  }
+
+  .out :global(.gone) {
+    padding-top: 0.5rem;
+    color: var(--ash);
   }
 
   .out :global(.own-tag) {
