@@ -1,0 +1,357 @@
+---
+// Safety: what Tell Once changes on your computer, what it keeps to itself, and six promises you can check.
+// Replaces the old Files, Features and Steps sections. Every line here is a fact about the CLI today.
+import { PROMISES, TOOLS, TOOLS_PLANNED } from '../data/site.js';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+
+const changes = [
+  {
+    title: 'Backed up first',
+    body: 'Every file is copied before it changes. tellonce restore undoes any of the last 20 changes to each file.',
+  },
+  {
+    title: 'Imported files move in',
+    body: 'If tellonce init imports a file, its text moves into your context file and the first sync replaces it. The original is kept.',
+  },
+  {
+    title: 'Leave in one step',
+    body: 'tellonce unsync removes every block, puts imported files back and deletes the files it created.',
+  },
+  {
+    title: 'Preview first',
+    body: 'tellonce sync --dry-run lists every change without touching your tool files.',
+  },
+];
+
+const kept = [
+  {
+    title: 'Secrets',
+    body: 'Passwords and API keys are refused when you add them. Phone numbers and emails become [redacted] before a tool sees them.',
+  },
+  { title: 'Private sections', body: 'Add (private) to a heading and that part stays in your file. It is never synced.' },
+  { title: 'Off the record', body: 'Saves nothing new for one Claude Code session, or everywhere. Switches back after 12 hours by default.' },
+  { title: 'Off for some projects', body: 'With the plugin, switch your context off for a client folder or a single session.' },
+  { title: 'Health check', body: 'Warns when the file gets too long, a date has passed, or two rules clash.' },
+];
+---
+
+<section class="section" id="safety" aria-labelledby="safety-title">
+  <div class="wrap">
+    <div class="row">
+      <div class="copy">
+        <h2 class="title-sm" id="safety-title">It only touches its own part of each file.</h2>
+        <p class="intro">
+          Tell Once writes one marked block into each tool's instruction file. In a file it did not import, everything
+          outside that block stays as you wrote it. It never reads your code or your chats.
+        </p>
+        <dl class="facts">
+          {
+            changes.map((c) => (
+              <div>
+                <dt>{c.title}</dt>
+                <dd>{c.body}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <figure class="panel">
+        <figcaption>Files it writes</figcaption>
+        <ul class="tools">
+          {
+            TOOLS.map((t) => (
+              <li>
+                <span class="t-name">{t.name}</span>
+                <code class="t-file">{t.file}</code>
+                <span class="t-plan">{t.plan === 'Solo' ? 'Solo' : 'Every plan'}</span>
+              </li>
+            ))
+          }
+        </ul>
+        <p class="later">Not built yet: {TOOLS_PLANNED.join(', ')}.</p>
+      </figure>
+    </div>
+
+    <div class="row">
+      <div class="copy">
+        <h2 class="title-sm">What stays with you.</h2>
+        <dl class="facts">
+          {
+            kept.map((c) => (
+              <div>
+                <dt>{c.title}</dt>
+                <dd>{c.body}</dd>
+              </div>
+            ))
+          }
+        </dl>
+      </div>
+
+      <figure class="panel ask" aria-label="The Claude Code plugin asking before it saves">
+        <figcaption>Claude Code plugin</figcaption>
+        <div class="ask-body">
+          <p class="ask-q">Save to your context?</p>
+          <p class="ask-fact">"We use Postgres 16 for every new service." <span>→ Decisions</span></p>
+          <div class="ask-opts" aria-hidden="true">
+            <span class="opt opt-on">Yes</span>
+            <span class="opt">No</span>
+            <span class="opt">Edit</span>
+          </div>
+        </div>
+        <p class="later">
+          When you mention something lasting, the plugin asks before saving it. Claude Code shows each save command
+          before it runs, unless you have allowlisted it.
+        </p>
+      </figure>
+    </div>
+
+    <div class="promises" id="privacy">
+      <div class="p-head">
+        <h3>Six promises you can check</h3>
+        <a class="inline-link" href={`${base}/privacy/#check`}>How to check each one</a>
+      </div>
+      <ul>
+        {
+          PROMISES.map((p) => (
+            <li>
+              <svg class="tick" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              {p.title}
+            </li>
+          ))
+        }
+      </ul>
+      <p class="caveat">
+        Your AI tools still send their instruction files to their own servers when you chat. Keep anything that must stay
+        on your computer in a private section.
+      </p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .row {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    align-items: start;
+    gap: 3rem 4rem;
+  }
+
+  .row + .row {
+    margin-top: 6rem;
+  }
+
+  .intro {
+    margin-top: 1rem;
+    max-width: 34rem;
+    color: var(--mute);
+  }
+
+  .facts {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 2rem;
+  }
+
+  dt {
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  dd {
+    margin: 0.25rem 0 0;
+    max-width: 34rem;
+    color: var(--mute);
+    font-size: 0.9375rem;
+  }
+
+  .panel {
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-xl);
+    background: var(--surface);
+  }
+
+  figcaption {
+    padding: 0.875rem 1.25rem;
+    border-bottom: 1px solid var(--hairline);
+    color: var(--mute);
+    font-size: 0.8125rem;
+  }
+
+  .tools {
+    margin: 0;
+    padding: 0.5rem;
+    list-style: none;
+  }
+
+  /* Rows like a command palette list: name, path, plan. */
+  .tools li {
+    display: grid;
+    grid-template-columns: 7.5rem 1fr auto;
+    align-items: center;
+    gap: 1rem;
+    padding: 0.75rem;
+    border-radius: var(--r-md);
+  }
+
+  .tools li:first-child {
+    background: var(--surface-2);
+  }
+
+  .t-name {
+    color: var(--ink);
+    font-size: 0.9375rem;
+    font-weight: 500;
+  }
+
+  .t-file {
+    min-width: 0;
+    overflow-wrap: anywhere;
+    color: var(--body);
+    font-size: 0.8125rem;
+  }
+
+  .t-plan {
+    color: var(--ash);
+    font-size: 0.8125rem;
+  }
+
+  .later {
+    padding: 0.875rem 1.25rem;
+    border-top: 1px solid var(--hairline);
+    color: var(--ash);
+    font-size: 0.8125rem;
+  }
+
+  .ask-body {
+    padding: 1.5rem 1.25rem;
+  }
+
+  .ask-q {
+    color: var(--ink);
+    font-size: 1rem;
+    font-weight: 500;
+  }
+
+  .ask-fact {
+    margin-top: 0.375rem;
+    color: var(--body);
+    font-size: 0.9375rem;
+  }
+
+  .ask-fact span {
+    color: var(--ash);
+  }
+
+  .ask-opts {
+    display: flex;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+  }
+
+  .opt {
+    padding: 0.375rem 0.875rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--r-md);
+    color: var(--body);
+    font-size: 0.875rem;
+    font-weight: 500;
+  }
+
+  .opt-on {
+    border-color: var(--primary);
+    background: var(--primary);
+    color: var(--on-primary);
+  }
+
+  .promises {
+    margin-top: 6rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--hairline);
+  }
+
+  .p-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.5rem 1.5rem;
+  }
+
+  h3 {
+    font-size: 1.25rem;
+    font-weight: 500;
+    letter-spacing: 0.2px;
+  }
+
+  .p-head a {
+    padding-block: 0.5rem;
+    font-size: 0.9375rem;
+  }
+
+  .promises ul {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1rem 2rem;
+    margin-top: 1.5rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .promises li {
+    display: flex;
+    gap: 0.625rem;
+    color: var(--body);
+    font-size: 0.9375rem;
+  }
+
+  .tick {
+    flex: none;
+    margin-top: 0.3rem;
+    color: var(--ink);
+  }
+
+  .caveat {
+    margin-top: 1.75rem;
+    max-width: 44rem;
+    color: var(--ash);
+    font-size: 0.875rem;
+  }
+
+  @media (max-width: 64rem) {
+    .row {
+      grid-template-columns: 1fr;
+    }
+
+    .row + .row,
+    .promises {
+      margin-top: 4rem;
+    }
+
+    .promises ul {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .tools li {
+      grid-template-columns: 1fr auto;
+      gap: 0.25rem 1rem;
+    }
+
+    .t-file {
+      grid-column: 1 / -1;
+      grid-row: 2;
+    }
+
+    .promises ul {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

@@ -1,19 +1,7 @@
 ---
-// Hero: the problem first, then a before/after picture that explains the product without reading.
+// Hero: the problem in one line. The live demo (Try.astro) sits directly below and is the product shot.
 // The red stripe band appears here and nowhere else on the page.
 import { TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
-
-const rules = ['Use pnpm, not npm', 'Write in British English', 'Ask before deleting files'];
-const before = [
-  { file: 'CLAUDE.md', tool: 'Claude Code', lines: ['- Use pnpm, not npm', '- Write in British English'], note: 'Has two rules', tone: 'mute' },
-  { file: 'AGENTS.md', tool: 'Codex', lines: ['- Use npm'], note: 'Clashes with Claude', tone: 'red' },
-  { file: 'GEMINI.md', tool: 'Gemini CLI', lines: [], note: 'Never set up', tone: 'yellow' },
-];
-const after = [
-  { file: 'CLAUDE.md', tool: 'Claude Code' },
-  { file: 'AGENTS.md', tool: 'Codex' },
-  { file: 'GEMINI.md', tool: 'Gemini CLI' },
-];
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -22,138 +10,69 @@ const after = [
   </div>
 
   <div class="wrap copy">
-    <p class="for">For Claude Code, Codex and Gemini CLI</p>
     <h1 id="hero-title">Stop re&#8209;explaining yourself<br />to every AI tool.</h1>
     <p class="sub">
-      Write how you work once. Tell Once copies it into each tool's instruction file, so every session starts already
-      knowing your rules.
+      Write how you work once. Tell Once copies it into Claude Code, Codex and Gemini CLI, so every session starts
+      already knowing your rules.
     </p>
     <div class="ctas">
       {
-        WAITLIST_URL ? (
+        WAITLIST_URL && (
           <a class="btn btn-primary" href={WAITLIST_URL}>
             Join the waitlist
-          </a>
-        ) : (
-          <a class="btn btn-primary" href="#try">
-            See it run
           </a>
         )
       }
       <a class="btn btn-secondary" href="#why">Compare with free tools</a>
     </div>
-    <p class="fine">Coming soon · {TRIAL_DAYS} days free at launch · No card, no account</p>
+    <p class="fine">Not released yet · {TRIAL_DAYS} days free at launch · No card, no account</p>
   </div>
-
-  <div class="wrap story" aria-label="Example: without and with Tell Once">
-    <figure class="side">
-      <figcaption>
-        <span class="tag">Without Tell Once</span>
-        <span class="say">Three files written at different times. They disagree.</span>
-      </figcaption>
-      <div class="files">
-        {
-          before.map((f) => (
-            <div class="file">
-              <div class="file-head">
-                <span class="mono">{f.file}</span>
-                <span class="tool">{f.tool}</span>
-              </div>
-              <div class="file-body mono">
-                {f.lines.length ? f.lines.map((l) => <span>{l}</span>) : <span class="empty">empty</span>}
-              </div>
-              <span class={`note note-${f.tone}`}>{f.note}</span>
-            </div>
-          ))
-        }
-      </div>
-    </figure>
-
-    <div class="arrow" aria-hidden="true">
-      <svg width="40" height="40" viewBox="0 0 40 40">
-        <path d="M10 20h20m-7-7 7 7-7 7" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"></path>
-      </svg>
-    </div>
-
-    <figure class="side">
-      <figcaption>
-        <span class="tag tag-on">With Tell Once</span>
-        <span class="say">One file you edit. Every tool gets the same rules.</span>
-      </figcaption>
-      <div class="flow">
-        <div class="file source">
-          <div class="file-head">
-            <span class="mono">context.md</span>
-            <span class="tool">You edit this</span>
-          </div>
-          <div class="file-body mono">
-            {rules.map((r) => <span>- {r}</span>)}
-          </div>
-        </div>
-        <div class="targets">
-          {
-            after.map((f) => (
-              <div class="file target">
-                <div class="file-head">
-                  <span class="mono">{f.file}</span>
-                  <span class="tool">{f.tool}</span>
-                </div>
-                <span class="note note-green">✓ Same {rules.length} rules</span>
-              </div>
-            ))
-          }
-        </div>
-      </div>
-    </figure>
-  </div>
-  <p class="wrap example">Example files.</p>
 </section>
 
 <style>
   .hero {
     position: relative;
-    padding-block: 3.5rem 3rem;
+    padding-block: 4.5rem 2.5rem;
     overflow: hidden;
     isolation: isolate;
   }
 
-  /* The one red moment on the page: three diagonal stripes fading into the canvas. */
+  /* The one red moment on the page: three crisp diagonal bands, faded out by a mask. */
   .stripes {
     position: absolute;
-    top: -10rem;
+    top: -6rem;
     left: 50%;
     width: min(90rem, 140vw);
-    height: 30rem;
+    height: 26rem;
     transform: translateX(-50%);
     z-index: -1;
     pointer-events: none;
-    mask-image: linear-gradient(180deg, #000 30%, transparent 95%);
-    -webkit-mask-image: linear-gradient(180deg, #000 30%, transparent 95%);
+    mask-image: linear-gradient(180deg, #000 10%, transparent 85%);
+    -webkit-mask-image: linear-gradient(180deg, #000 10%, transparent 85%);
   }
 
   .stripes span {
     position: absolute;
     top: 0;
-    width: 14%;
+    width: 7%;
     height: 100%;
-    background: linear-gradient(180deg, var(--stripe-start), var(--stripe-end) 60%, transparent);
+    background: linear-gradient(180deg, var(--stripe-start), var(--stripe-end));
     transform: skewX(-32deg);
-    filter: blur(18px);
   }
 
   .stripes span:nth-child(1) {
-    left: 30%;
-    opacity: 0.5;
+    left: 38%;
+    opacity: 0.55;
   }
 
   .stripes span:nth-child(2) {
-    left: 46%;
-    opacity: 0.36;
+    left: 48%;
+    opacity: 0.4;
   }
 
   .stripes span:nth-child(3) {
-    left: 62%;
-    opacity: 0.22;
+    left: 58%;
+    opacity: 0.25;
   }
 
   .copy {
@@ -162,30 +81,20 @@ const after = [
     text-align: center;
   }
 
-  .for {
-    padding: 0.25rem 0.75rem;
-    border: 1px solid var(--hairline-strong);
-    border-radius: 999px;
-    background: rgb(13 13 13 / 0.7);
-    color: var(--on-dark-mute);
-    font-size: 0.8125rem;
-    font-weight: 500;
-  }
-
   h1 {
-    margin-top: 1.5rem;
-    font-size: clamp(2.4rem, 6vw, 4.25rem);
+    font-size: clamp(2.4rem, 6vw, 4rem);
     font-weight: 600;
-    line-height: 1.08;
-    letter-spacing: -0.01em;
-    font-feature-settings: 'calt', 'kern', 'ss02', 'ss03', 'ss08';
+    line-height: 1.1;
+    letter-spacing: 0;
+    font-feature-settings: 'calt', 'kern', 'liga', 'ss03';
   }
 
   .sub {
     margin-top: 1.25rem;
-    max-width: 36rem;
+    max-width: 38rem;
     color: var(--mute);
-    font-size: clamp(1rem, 1.6vw, 1.1875rem);
+    font-size: clamp(1rem, 1.6vw, 1.125rem);
+    text-wrap: pretty;
   }
 
   .ctas {
@@ -202,165 +111,13 @@ const after = [
     font-size: 0.8125rem;
   }
 
-  /* Before and after. */
-  .story {
-    display: grid;
-    grid-template-columns: 1fr auto 1.15fr;
-    align-items: stretch;
-    gap: 1rem;
-    margin-top: 3rem;
-  }
-
-  .side {
-    display: grid;
-    grid-template-rows: auto 1fr;
-    gap: 1rem;
-    padding: 1.25rem;
-    border: 1px solid var(--hairline);
-    border-radius: var(--r-xl);
-    background: var(--surface);
-  }
-
-  figcaption {
-    display: grid;
-    gap: 0.375rem;
-  }
-
-  .tag {
-    justify-self: start;
-    padding: 0.125rem 0.5rem;
-    border-radius: var(--r-xs);
-    background: var(--red-soft);
-    color: var(--red);
-    font-size: 0.75rem;
-    font-weight: 500;
-    letter-spacing: 0.4px;
-  }
-
-  .tag-on {
-    background: var(--green-soft);
-    color: var(--green);
-  }
-
-  .say {
-    color: var(--ink);
-    font-size: 1rem;
-    font-weight: 500;
-  }
-
-  .files {
-    display: grid;
-    gap: 0.625rem;
-  }
-
-  .file {
-    display: grid;
-    gap: 0.5rem;
-    padding: 0.75rem 0.875rem;
-    border: 1px solid var(--hairline);
-    border-radius: var(--r-md);
-    background: var(--canvas);
-  }
-
-  .file-head {
-    display: flex;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem;
-    color: var(--ink);
-    font-size: 0.8125rem;
-  }
-
-  .tool {
-    color: var(--ash);
-    font-size: 0.75rem;
-  }
-
-  .file-body {
-    display: grid;
-    color: var(--body);
-    font-size: 0.75rem;
-    line-height: 1.6;
-  }
-
-  .empty {
-    color: var(--ash);
-    font-style: italic;
-  }
-
-  .note {
-    justify-self: start;
-    font-size: 0.75rem;
-    font-weight: 500;
-  }
-
-  .note-mute {
-    color: var(--mute);
-  }
-
-  .note-red {
-    color: var(--red);
-  }
-
-  .note-yellow {
-    color: var(--yellow);
-  }
-
-  .note-green {
-    color: var(--green);
-  }
-
-  .arrow {
-    display: grid;
-    place-items: center;
-    color: var(--mute);
-  }
-
-  .flow {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: start;
-    gap: 0.75rem;
-  }
-
-  .source {
-    border-color: var(--hairline-strong);
-    background: var(--surface-3);
-  }
-
-  .targets {
-    display: grid;
-    gap: 0.625rem;
-  }
-
-  .target {
-    gap: 0.25rem;
-  }
-
-  .example {
-    margin-top: 0.75rem;
-    color: var(--ash);
-    font-size: 0.75rem;
-    text-align: right;
-  }
-
-  @media (max-width: 64rem) {
-    .story {
-      grid-template-columns: 1fr;
-    }
-
-    .arrow {
-      transform: rotate(90deg);
-    }
-  }
-
-  @media (max-width: 30rem) {
+  @media (max-width: 40rem) {
     .hero {
-      padding-top: 3.5rem;
+      padding-block: 3rem 1.5rem;
     }
 
-    .flow {
-      grid-template-columns: 1fr;
+    .stripes span {
+      width: 12%;
     }
   }
 </style>

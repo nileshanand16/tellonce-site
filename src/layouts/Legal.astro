@@ -19,7 +19,6 @@ const { title, heading, summary } = Astro.props;
   <main id="main" class="legal-page">
     <article class="wrap doc">
       <header class="doc-head">
-        <p class="kicker">{title}</p>
         <h1>{heading}</h1>
         <p class="summary">{summary}</p>
         <p class="updated">Last updated {LEGAL.updated}</p>
@@ -65,6 +64,7 @@ const { title, heading, summary } = Astro.props;
   }
 
   .prose {
+    max-width: 70ch;
     padding-top: 1rem;
     color: var(--body);
     line-height: 1.7;

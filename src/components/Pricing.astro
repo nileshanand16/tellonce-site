@@ -1,6 +1,6 @@
 ---
-// Pricing: exactly four cards, every number from site.js. Checkout is not open, so no button
-// pretends to sell anything; each says what really happens today.
+// Pricing: the dated status (the one place that says what is built and what is not), then four plans.
+// Every number comes from site.js. Checkout is not open, so plans that cannot be bought show no button.
 import {
   CONTACT_URL,
   DEV_PASS_FREE_MONTHS,
@@ -8,6 +8,8 @@ import {
   LICENCE,
   PAYMENT_PROVIDER,
   PRICE_LIFETIME,
+  PROOF,
+  STATUS_CHECKED,
   REFUND_DAYS,
   REMINDER_DAYS_LEFT,
   SOLO,
@@ -28,14 +30,13 @@ const list = (items: string[]) =>
 
 type Plan = {
   name: string;
-  badge: string;
-  badgeTone?: string;
+  badge?: string;
   who: string;
   price: string;
   per: string;
   sub: string;
   features: string[];
-  cta: { label: string; href?: string };
+  cta?: { label: string; href: string };
   featured?: boolean;
 };
 
@@ -52,7 +53,6 @@ const plans: Plan[] = [
   },
   {
     name: TERMINAL.name,
-    badge: 'At launch',
     who: 'Anyone who works in the terminal.',
     price: `$${TERMINAL.monthly}`,
     per: 'a month',
@@ -64,13 +64,11 @@ const plans: Plan[] = [
       'Claude Code plugin',
       `${TERMINAL.devices} computer`,
     ],
-    cta: { label: 'Checkout opens at launch' },
     featured: true,
   },
   {
     name: SOLO.name,
-    badge: 'In progress',
-    badgeTone: 'yellow',
+    badge: 'Partly built',
     who: 'One person on several computers, in apps and editors.',
     price: `$${SOLO.monthly}`,
     per: 'a month',
@@ -82,7 +80,7 @@ const plans: Plan[] = [
       `Up to ${SOLO.devices} computers, kept in sync (planned)`,
       'Profiles and a Mac app (planned)',
     ],
-    cta: WAITLIST_URL ? { label: 'Join the Solo waitlist', href: WAITLIST_URL } : { label: 'Waitlist opens soon' },
+    cta: WAITLIST_URL ? { label: 'Join the Solo waitlist', href: WAITLIST_URL } : undefined,
   },
   {
     name: 'Teams & Enterprise',
@@ -97,15 +95,24 @@ const plans: Plan[] = [
       'Rules members cannot edit, change history',
       'Company login (SSO), audit log, invoices',
     ],
-    cta: CONTACT_URL ? { label: 'Contact us', href: CONTACT_URL } : { label: 'Contact opens soon' },
+    cta: CONTACT_URL ? { label: 'Contact us', href: CONTACT_URL } : undefined,
   },
 ];
 
+const built = [
+  `The terminal tool, version ${PROOF.version}: Claude Code, Codex, Gemini CLI, and Cursor per project`,
+  'Health check, secret refusal and redaction, private sections, private mode',
+  'Backups, undo by id, unsync, and the Claude Code plugin',
+  `The ${TRIAL_DAYS} day trial and licence key commands`,
+];
+const notYet = [
+  'A public release: not on npm, source not public',
+  'Checkout: you cannot buy a plan yet',
+  `Solo extras: ${TOOLS_PLANNED.join(', ')}, sync between computers, profiles, a Mac app`,
+  'Anything for teams',
+];
+
 const faqs = [
-  {
-    q: 'Can I buy it today?',
-    a: `No. Checkout is not open and the tool is not public yet. The prices here are the planned launch prices.`,
-  },
   {
     q: 'What does the free trial cover?',
     a: `${TRIAL_DAYS} days of everything in ${TERMINAL.name}: ${list(terminalTools)}. No card. ${list(soloTools)} and the short version for ChatGPT and Claude.ai need ${SOLO.name}.`,
@@ -132,10 +139,29 @@ const faqs = [
 <section class="section" id="pricing" aria-labelledby="pricing-title">
   <div class="wrap">
     <div class="head" data-reveal>
-      <p class="kicker">Pricing</p>
       <h2 class="title" id="pricing-title">{`From $${TERMINAL.monthly} a month. Free for ${TRIAL_DAYS} days first.`}</h2>
       <p class="lead">
         {`Free for ${TRIAL_DAYS} days in your terminal with ${list(terminalTools)}. Using ${list(soloTools)} or ChatGPT? That is ${SOLO.name}.`}
+      </p>
+    </div>
+
+    <div class="status" id="status" data-reveal>
+      <p class="status-line">
+        <strong>Status on {STATUS_CHECKED}:</strong> built and tested, not released. These are the launch prices.
+      </p>
+      <div class="status-cols">
+        <div>
+          <h3 class="status-h">Built</h3>
+          <ul>{built.map((b) => <li>{b}</li>)}</ul>
+        </div>
+        <div>
+          <h3 class="status-h">Not yet</h3>
+          <ul>{notYet.map((b) => <li>{b}</li>)}</ul>
+        </div>
+      </div>
+      <p class="proof">
+        {PROOF.tests} automated tests passing on {PROOF.platforms} · {PROOF.dependencies} runtime dependencies · no
+        servers, accounts or analytics
       </p>
     </div>
 
@@ -145,7 +171,7 @@ const faqs = [
           <article class:list={['plan', 'card', p.featured && 'featured']}>
             <div class="plan-top">
               <h3>{p.name}</h3>
-              <span class:list={['badge', p.badgeTone && `badge-${p.badgeTone}`]}>{p.badge}</span>
+              {p.badge && <span class="badge">{p.badge}</span>}
             </div>
             <p class="who">{p.who}</p>
             <p class="price">
@@ -153,48 +179,36 @@ const faqs = [
               {p.per && <span class="per">{p.per}</span>}
             </p>
             <p class="sub">{p.sub}</p>
-            {p.cta.href ? (
-              <a class:list={['btn', p.featured ? 'btn-primary' : 'btn-tertiary']} href={p.cta.href}>
-                {p.cta.label}
-              </a>
-            ) : (
-              <span class="btn" aria-disabled="true">
-                {p.cta.label}
-              </span>
-            )}
             <ul>
               {p.features.map((f) => (
                 <li>{f}</li>
               ))}
             </ul>
+            {p.cta && (
+              <a class="btn btn-tertiary" href={p.cta.href}>
+                {p.cta.label}
+              </a>
+            )}
           </article>
         ))
       }
     </div>
 
-    <div class="offers" data-reveal>
-      <div>
-        <h3>Founding offer</h3>
-        <p>{TERMINAL.name} for life, ${PRICE_LIFETIME} once. Only for the first {FOUNDING_SEATS} buyers, at launch.</p>
-      </div>
-      <div>
-        <h3>Dev Pass</h3>
-        <p>{DEV_PASS_FREE_MONTHS} months free, then half price for the rest of your first year. We check your public GitHub.</p>
-      </div>
-      <div>
-        <h3>{STUDENT_DISCOUNT}% off for students</h3>
-        <p>With a school email or the GitHub Student Pack.</p>
-      </div>
-      <div>
-        <h3>{REFUND_DAYS} day refund</h3>
-        <p>
-          Sold through {PAYMENT_PROVIDER}, who handle payment, tax and receipts. Write within {REFUND_DAYS} days of paying for
-          a full refund.
-        </p>
-      </div>
-    </div>
+    <ul class="offers" data-reveal>
+      <li>
+        <strong>Founding offer.</strong> {TERMINAL.name} for life, ${PRICE_LIFETIME} once, for the first {FOUNDING_SEATS} buyers.
+      </li>
+      <li>
+        <strong>Dev Pass.</strong> {DEV_PASS_FREE_MONTHS} months free, then half price for the rest of your first year. We check your
+        public GitHub.
+      </li>
+      <li><strong>{STUDENT_DISCOUNT}% off for students</strong> with a school email or the GitHub Student Pack.</li>
+      <li>
+        <strong>{REFUND_DAYS} day refund.</strong> Sold through {PAYMENT_PROVIDER}, who handle payment, tax and receipts.
+      </li>
+    </ul>
 
-    <div class="faq" data-reveal>
+    <div class="faq" id="faq" data-reveal>
       <h3 class="faq-title">Questions about paying</h3>
       {
         faqs.map((f) => (
@@ -221,13 +235,12 @@ const faqs = [
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 1rem;
-    margin-top: 3rem;
+    margin-top: 1rem;
   }
 
   .plan {
-    display: grid;
-    grid-template-rows: auto auto auto auto auto 1fr;
-    align-content: start;
+    display: flex;
+    flex-direction: column;
     gap: 0.75rem;
     padding: 1.5rem;
   }
@@ -282,11 +295,11 @@ const faqs = [
   }
 
   .plan .btn {
-    margin-top: 0.5rem;
     width: 100%;
   }
 
   .plan ul {
+    flex: 1;
     display: grid;
     align-content: start;
     gap: 0.625rem;
@@ -315,23 +328,66 @@ const faqs = [
     transform: rotate(45deg);
   }
 
+  .status {
+    margin-top: 2.5rem;
+    padding: 1.5rem;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-xl);
+  }
+
+  .status-line {
+    color: var(--body);
+  }
+
+  .status-line strong {
+    color: var(--ink);
+    font-weight: 500;
+  }
+
+  .status-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.5rem 3rem;
+    margin-top: 1.25rem;
+  }
+
+  .status-h {
+    color: var(--mute);
+    font-size: 0.8125rem;
+    font-weight: 500;
+  }
+
+  .status ul {
+    display: grid;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+    padding-left: 1.1rem;
+    color: var(--body);
+    font-size: 0.875rem;
+  }
+
+  .proof {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--hairline);
+    color: var(--ash);
+    font-size: 0.8125rem;
+  }
+
   .offers {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 2rem;
-    margin-top: 3rem;
-    padding-top: 2rem;
-    border-top: 1px solid var(--hairline);
-  }
-
-  .offers h3 {
-    font-size: 1rem;
-  }
-
-  .offers p {
-    margin-top: 0.5rem;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 0.75rem 3rem;
+    margin-top: 2.5rem;
+    padding: 0;
+    list-style: none;
     color: var(--mute);
-    font-size: 0.875rem;
+    font-size: 0.9375rem;
+  }
+
+  .offers strong {
+    color: var(--ink);
+    font-weight: 500;
   }
 
   .faq {
@@ -393,15 +449,15 @@ const faqs = [
   }
 
   @media (max-width: 72rem) {
-    .plans,
-    .offers {
+    .plans {
       grid-template-columns: repeat(2, 1fr);
     }
   }
 
   @media (max-width: 40rem) {
     .plans,
-    .offers {
+    .offers,
+    .status-cols {
       grid-template-columns: 1fr;
     }
 

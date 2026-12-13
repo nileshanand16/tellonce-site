@@ -1,10 +1,11 @@
 ---
-// Try to break it: edit a context file and see the exact file each tool would read.
+// The live demo, right under the hero: edit a context file (or type commands) and see the exact file
+// each tool would read.
 // Runs unchanged copies of the CLI's render.js, context.js and secrets.js, plus its block functions
 // (src/scripts/cli). The first render below is done at build time with the same code.
 import { render } from '../scripts/cli/render.js';
 import { upsertBlock } from '../scripts/cli/files.js';
-import { TRIAL_DAYS } from '../data/site.js';
+import Terminal from './Terminal.astro';
 
 const START_TEXT = `# About me
 - Backend engineer. TypeScript and Go, on macOS.
@@ -34,49 +35,58 @@ const first = render(START_TEXT).text;
 const initial = upsertBlock(OWN_NOTES, first);
 ---
 
-<section class="section" id="try" aria-labelledby="try-title">
+<section class="section demo" id="try" aria-label="Live demo">
   <div class="wrap">
-    <div class="top" data-reveal>
-      <div class="head">
-        <p class="kicker">Live demo</p>
-        <h2 class="title" id="try-title">Try to break it.</h2>
-        <p class="lead">
-          Paste a fake key, take a section off the record, then undo. Each tab shows exactly the file that tool would
-          read. Nothing leaves your browser.
-        </p>
-      </div>
+    <div class="top">
+      <p class="cap">
+        <strong>Try to break it.</strong> Paste a fake key, take a section off the record, then undo. Each tab is the
+        exact file that tool would read. Nothing leaves your browser.
+      </p>
       <button class="btn btn-secondary add-open" type="button" data-add-open>
         Type a new rule <span class="key">/</span>
       </button>
     </div>
 
-    <div class="app" data-try data-start={START_TEXT} data-own={OWN_NOTES} data-reveal>
+    <div class="app" data-try data-start={START_TEXT} data-own={OWN_NOTES}>
       <div class="titlebar">
         <span>Tell Once</span>
-        <span class="synced mono"><span class="ok-dot" aria-hidden="true"></span><span data-synced>Synced</span></span>
+        <span class="synced"><span class="ok-dot" aria-hidden="true"></span><span data-synced>Synced</span></span>
       </div>
 
       <div class="panes">
         <div class="pane left">
-          <div class="pane-head mono">
-            <label for="try-src">~/.tellonce/context.md</label>
+          <div class="modes" role="tablist" aria-label="How you change the file">
+            <button type="button" role="tab" class="mode" id="mode-edit" aria-selected="true" aria-controls="panel-edit" data-mode="edit">
+              <span class="mono">context.md</span>
+            </button>
+            <button type="button" role="tab" class="mode" id="mode-term" aria-selected="false" aria-controls="panel-term" tabindex="-1" data-mode="term">
+              Terminal
+            </button>
             <span class="hint">Headings marked (private) stay here</span>
           </div>
-          <textarea id="try-src" class="src mono" data-src spellcheck="false" autocomplete="off">{START_TEXT}</textarea>
 
-          <form class="add" data-add hidden>
-            <label class="sr" for="try-add">New rule for My rules</label>
-            <span class="mono dim" aria-hidden="true">$ tellonce add rules</span>
-            <input id="try-add" class="mono" data-add-input type="text" maxlength="160" autocomplete="off" spellcheck="false" placeholder="a new rule" />
-            <button type="submit" class="key" aria-label="Add rule">↵</button>
-          </form>
-          <p class="msg mono" data-msg role="status" aria-live="polite"></p>
+          <div class="panel" id="panel-edit" role="tabpanel" aria-labelledby="mode-edit" data-panel="edit">
+            <label class="sr" for="try-src">~/.tellonce/context.md</label>
+            <textarea id="try-src" class="src mono" data-src spellcheck="false" autocomplete="off">{START_TEXT}</textarea>
 
-          <div class="chips">
-            <button type="button" class="chip" data-act="key">Paste a fake key</button>
-            <button type="button" class="chip" data-act="password">Type a password</button>
-            <button type="button" class="chip" data-act="private">Take About me off the record</button>
-            <button type="button" class="chip ghost" data-act="reset">Start over</button>
+            <form class="add" data-add hidden>
+              <label class="sr" for="try-add">New rule for My rules</label>
+              <span class="mono dim" aria-hidden="true">$ tellonce add rules</span>
+              <input id="try-add" class="mono" data-add-input type="text" maxlength="160" autocomplete="off" spellcheck="false" placeholder="a new rule" />
+              <button type="submit" class="key" aria-label="Add rule">↵</button>
+            </form>
+            <p class="msg mono" data-msg role="status" aria-live="polite"></p>
+
+            <div class="chips">
+              <button type="button" class="chip" data-act="key">Paste a fake key</button>
+              <button type="button" class="chip" data-act="password">Type a password</button>
+              <button type="button" class="chip" data-act="private">Take About me off the record</button>
+              <button type="button" class="chip ghost" data-act="reset">Start over</button>
+            </div>
+          </div>
+
+          <div class="panel" id="panel-term" role="tabpanel" aria-labelledby="mode-term" data-panel="term" hidden>
+            <Terminal />
           </div>
         </div>
 
@@ -110,7 +120,7 @@ const initial = upsertBlock(OWN_NOTES, first);
         </div>
       </div>
 
-      <div class="statusbar mono">
+      <div class="statusbar">
         <div class="stats">
           <span data-stat-files>3 files updated</span>
           <span class="dim" data-stat-private>1 private section kept out</span>
@@ -120,16 +130,10 @@ const initial = upsertBlock(OWN_NOTES, first);
       </div>
     </div>
 
-    <div class="foot" data-reveal>
-      <p>
-        This runs the same code the terminal tool uses to write each file, in your browser. In the terminal, files
-        update when you run <code>tellonce sync</code>, or straight away with <code>tellonce add</code>.
-      </p>
-      <div class="foot-links">
-        <a class="btn btn-primary" href="#pricing">See plans and the {TRIAL_DAYS} day trial</a>
-        <a class="inline-link" href="#terminal">Prefer commands? Type them below ↓</a>
-      </div>
-    </div>
+    <p class="foot">
+      This runs the same code the terminal tool uses to write each file. In the terminal, files update when you run
+      <code>tellonce sync</code>, or straight away with <code>tellonce add</code>.
+    </p>
   </div>
 </section>
 
@@ -353,7 +357,32 @@ const initial = upsertBlock(OWN_NOTES, first);
       say(`+ Saved to My rules: ${fact}`, 'ok');
     });
 
+    // Left pane: edit the file directly, or change it with commands in the terminal.
+    const modes = [...root.querySelectorAll<HTMLButtonElement>('[data-mode]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+    const hint = root.querySelector<HTMLElement>('.modes .hint');
+    const setMode = (mode: string, focus: boolean) => {
+      modes.forEach((b) => {
+        const on = b.dataset.mode === mode;
+        b.setAttribute('aria-selected', String(on));
+        b.tabIndex = on ? 0 : -1;
+      });
+      panels.forEach((p) => (p.hidden = p.dataset.panel !== mode));
+      if (hint) hint.textContent = mode === 'term' ? 'Same file, changed by commands' : 'Headings marked (private) stay here';
+      if (focus && mode === 'term') root.querySelector<HTMLInputElement>('#term-input')?.focus({ preventScroll: true });
+    };
+    modes.forEach((b, i) => {
+      b.addEventListener('click', () => setMode(b.dataset.mode ?? 'edit', true));
+      b.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const next = modes[(i + 1) % modes.length];
+        next.focus();
+        setMode(next.dataset.mode ?? 'edit', false);
+      });
+    });
+
     const openAdd = () => {
+      setMode('edit', false);
       addForm.hidden = false;
       addInput.focus();
     };
@@ -409,15 +438,27 @@ const initial = upsertBlock(OWN_NOTES, first);
 </script>
 
 <style>
-  .top {
-    display: flex;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 2rem;
+  .demo {
+    padding-top: 0;
   }
 
-  .head {
-    max-width: 44rem;
+  .top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem 2rem;
+  }
+
+  .cap {
+    max-width: 46rem;
+    color: var(--mute);
+    font-size: 0.9375rem;
+    text-wrap: pretty;
+  }
+
+  .cap strong {
+    color: var(--ink);
+    font-weight: 500;
   }
 
   .add-open {
@@ -426,7 +467,7 @@ const initial = upsertBlock(OWN_NOTES, first);
   }
 
   .app {
-    margin-top: 2.5rem;
+    margin-top: 1.25rem;
     overflow: hidden;
     border: 1px solid var(--hairline-strong);
     border-radius: var(--r-xl);
@@ -473,16 +514,53 @@ const initial = upsertBlock(OWN_NOTES, first);
     border-right: 1px solid var(--hairline);
   }
 
-  .pane-head {
+  .modes {
     display: flex;
-    justify-content: space-between;
-    gap: 1rem;
-    color: var(--ink);
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .mode {
+    height: 1.875rem;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: var(--r-sm);
+    background: transparent;
+    color: var(--mute);
     font-size: 0.8125rem;
+    font-weight: 500;
+    cursor: pointer;
+  }
+
+  .mode:hover {
+    color: var(--ink);
+  }
+
+  .mode[aria-selected='true'] {
+    background: var(--surface-3);
+    color: var(--ink);
+  }
+
+  .mode:focus-visible {
+    outline: 2px solid var(--ink);
+    outline-offset: 2px;
   }
 
   .hint {
+    margin-left: auto;
     color: var(--ash);
+    font-size: 0.8125rem;
+  }
+
+  .panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .panel[hidden] {
+    display: none;
   }
 
   .src {
@@ -713,25 +791,10 @@ const initial = upsertBlock(OWN_NOTES, first);
   }
 
   .foot {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 1.25rem 2rem;
-    margin-top: 1.75rem;
-    color: var(--mute);
-    font-size: 0.9375rem;
-  }
-
-  .foot p {
-    max-width: 34rem;
-  }
-
-  .foot-links {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 1rem 1.5rem;
+    max-width: 46rem;
+    margin-top: 1.25rem;
+    color: var(--ash);
+    font-size: 0.875rem;
   }
 
   .sr {
@@ -747,6 +810,10 @@ const initial = upsertBlock(OWN_NOTES, first);
     .top {
       flex-direction: column;
       align-items: flex-start;
+    }
+
+    .add-open {
+      display: none;
     }
 
     .panes {

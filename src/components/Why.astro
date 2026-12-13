@@ -40,7 +40,6 @@ const prices = [`From $${TERMINAL.monthly} a month`, 'Free', 'Included with each
 <section class="section" id="why" aria-labelledby="why-title">
   <div class="wrap">
     <div class="head" data-reveal>
-      <p class="kicker">Compare</p>
       <h2 class="title" id="why-title">What you get that free tools do not.</h2>
       <p class="lead">
         A symlink copies one file and does nothing else. Free sync scripts are good at copying rules. Tell Once also
@@ -54,7 +53,7 @@ const prices = [`From $${TERMINAL.monthly} a month`, 'Free', 'Included with each
           <tr>
             <th scope="col"><span class="sr">Feature</span></th>
             <th scope="col" class="us">
-              <span class="us-name"><span class="dot" aria-hidden="true"></span>Tell Once</span>
+              <span class="us-name">Tell Once</span>
             </th>
             {
               cols.map((c) => (
@@ -75,7 +74,7 @@ const prices = [`From $${TERMINAL.monthly} a month`, 'Free', 'Included with each
                   {r.note && <span class="note">{r.note}</span>}
                 </th>
                 {r.marks.map((m, i) => (
-                  <td class={i === 0 ? 'us' : ''}>
+                  <td class={i === 0 ? 'us' : ''} data-label={i === 0 ? 'Tell Once' : cols[i - 1].name}>
                     <span class={`mark mark-${m} ${i === 0 ? 'mine' : ''}`}>
                       <span class="ic" aria-hidden="true">
                         {m === 'yes' && (
@@ -93,7 +92,11 @@ const prices = [`From $${TERMINAL.monthly} a month`, 'Free', 'Included with each
           }
           <tr class="price">
             <th scope="row"><span class="what">Price</span></th>
-            {prices.map((p, i) => <td class={i === 0 ? 'us strong' : ''}>{p}</td>)}
+            {prices.map((p, i) => (
+              <td class={i === 0 ? 'us strong' : ''} data-label={i === 0 ? 'Tell Once' : cols[i - 1].name}>
+                {p}
+              </td>
+            ))}
           </tr>
         </tbody>
       </table>
@@ -140,9 +143,9 @@ const prices = [`From $${TERMINAL.monthly} a month`, 'Free', 'Included with each
     width: 40%;
   }
 
-  /* The Tell Once column: a faint red wash, the same red as the logo dot. */
+  /* The Tell Once column: one step up the surface ladder, like a featured tier. */
   .us {
-    background: rgb(255 87 87 / 0.05);
+    background: var(--surface-2);
   }
 
   .us-name,
@@ -153,13 +156,6 @@ const prices = [`From $${TERMINAL.monthly} a month`, 'Free', 'Included with each
     color: var(--ink);
     font-size: 1rem;
     font-weight: 600;
-  }
-
-  .dot {
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--stripe-start);
   }
 
   .c-sub {
@@ -206,11 +202,6 @@ const prices = [`From $${TERMINAL.monthly} a month`, 'Free', 'Included with each
     color: var(--canvas);
   }
 
-  .mark-yes.mine .ic {
-    background: var(--stripe-start);
-    color: #fff;
-  }
-
   .mark-yes .lbl,
   .mark-partly .lbl {
     color: var(--body);
@@ -232,11 +223,11 @@ const prices = [`From $${TERMINAL.monthly} a month`, 'Free', 'Included with each
 
   .mark-soon .ic {
     border-style: dashed;
-    border-color: var(--yellow);
+    border-color: var(--mute);
   }
 
   .mark-soon .lbl {
-    color: var(--yellow);
+    color: var(--mute);
   }
 
   .price th,
@@ -247,7 +238,7 @@ const prices = [`From $${TERMINAL.monthly} a month`, 'Free', 'Included with each
   }
 
   .price td.us {
-    background: rgb(255 87 87 / 0.07);
+    background: var(--surface-3);
   }
 
   .strong {
@@ -270,10 +261,77 @@ const prices = [`From $${TERMINAL.monthly} a month`, 'Free', 'Included with each
     white-space: nowrap;
   }
 
+  /* Phones: one block per row, each verdict labelled, so no column hides off screen. */
   @media (max-width: 40rem) {
-    th,
-    td {
-      padding: 0.875rem 1rem;
+    .scroll {
+      overflow: visible;
+    }
+
+    .cmp {
+      min-width: 0;
+    }
+
+    .cmp thead {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      overflow: hidden;
+      clip-path: inset(50%);
+    }
+
+    .cmp,
+    .cmp tbody,
+    .cmp tr {
+      display: block;
+    }
+
+    .cmp tr {
+      padding: 1rem 1.125rem;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .cmp tbody tr:first-child {
+      border-top: 0;
+    }
+
+    .cmp tbody th {
+      display: block;
+      width: auto;
+      margin-bottom: 0.5rem;
+      padding: 0;
+      border: 0;
+    }
+
+    .cmp td {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      padding: 0.375rem 0;
+      border: 0;
+      background: none;
+    }
+
+    .cmp td::before {
+      content: attr(data-label);
+      color: var(--mute);
+      font-size: 0.8125rem;
+    }
+
+    .cmp td.us::before {
+      color: var(--ink);
+      font-weight: 500;
+    }
+
+    .price th,
+    .price td,
+    .price td.us {
+      background: none;
+    }
+
+    .price {
+      background: var(--surface-2);
+      border-radius: 0 0 var(--r-xl) var(--r-xl);
     }
   }
 </style>
