@@ -15,6 +15,9 @@
   --hairline: #2a2a26;
   --hairline-soft: rgb(255 255 255 / 0.08);
   --hairline-strong: rgb(255 255 255 / 0.16);
+  /* Floating chrome (the top bar): page colour you can see through, blurred. */
+  --glass: rgb(11 11 10 / 0.72);
+  --glass-blur: blur(20px) saturate(160%);
 
   --ink: #f4f4f6;
   --body: #cdcdcd;
@@ -54,6 +57,9 @@
   --section: 6rem;
   --nav: 3.5rem;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
+  /* Critically damped spring as a CSS curve: settles without overshoot. Used for anything that moves into place. */
+  --spring: linear(0, 0.157 6.7%, 0.448 14.3%, 0.684 22.4%, 0.84 31%, 0.931 40.4%, 0.976 51%, 0.994 63.7%, 1);
+  --press: 100ms;
 
   color-scheme: dark;
 }
@@ -110,6 +116,7 @@ h3,
 h4 {
   color: var(--ink);
   font-weight: 500;
+  font-optical-sizing: auto;
   text-wrap: balance;
 }
 
@@ -191,7 +198,7 @@ pre,
   font-family: var(--font-mono);
   font-feature-settings: normal;
   font-size: 0.8125rem;
-  letter-spacing: 0.02em;
+  letter-spacing: 0.03em;
 }
 
 .eyebrow::before {
@@ -202,11 +209,12 @@ pre,
   background: var(--accent);
 }
 
+/* Tracking and leading follow size: big headings sit tight, body text stays open. */
 .title {
   font-size: clamp(1.875rem, 4vw, 2.75rem);
   font-weight: 600;
-  line-height: 1.1;
-  letter-spacing: -0.025em;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
 }
 
 .title-sm {
@@ -248,7 +256,17 @@ pre,
   transition:
     background-color 0.15s ease,
     border-color 0.15s ease,
-    color 0.15s ease;
+    color 0.15s ease,
+    transform 0.3s var(--spring);
+  -webkit-tap-highlight-color: transparent;
+  touch-action: manipulation;
+}
+
+/* Feedback lives on the press, not the release: the button gives under the pointer at once
+   and springs back when let go. */
+.btn:active:not([aria-disabled='true'], :disabled) {
+  transform: scale(0.97);
+  transition-duration: var(--press);
 }
 
 .btn-primary {
@@ -288,6 +306,7 @@ pre,
 
 .btn[aria-disabled='true'],
 .btn:disabled {
+  transform: none;
   background: var(--surface-2);
   border-color: var(--hairline);
   color: var(--ash);
@@ -373,7 +392,8 @@ pre,
     transform: translateY(12px);
     transition:
       opacity 0.6s var(--ease),
-      transform 0.6s var(--ease);
+      transform 0.7s var(--spring);
+    transition-delay: calc(var(--stagger, 0) * 60ms);
   }
 
   .js [data-reveal].in {
@@ -382,6 +402,7 @@ pre,
   }
 }
 
+/* Reduced motion: nothing travels. Colour changes still show state. */
 @media (prefers-reduced-motion: reduce) {
   html {
     scroll-behavior: auto;
@@ -391,7 +412,30 @@ pre,
   *::before,
   *::after {
     animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
     transition-duration: 0.01ms !important;
+  }
+
+  .btn:active:not([aria-disabled='true'], :disabled) {
+    transform: none;
+  }
+}
+
+/* Less transparency: see-through layers turn solid. */
+@media (prefers-reduced-transparency: reduce) {
+  :root {
+    --glass: var(--surface);
+    --glass-blur: none;
+  }
+}
+
+/* More contrast: quiet text and hairlines step up. */
+@media (prefers-contrast: more) {
+  :root {
+    --hairline: #4a4a44;
+    --hairline-soft: rgb(255 255 255 / 0.2);
+    --mute: #c4c2bc;
+    --ash: #b0aea8;
   }
 }
 

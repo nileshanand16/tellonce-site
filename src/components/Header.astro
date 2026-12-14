@@ -28,15 +28,18 @@ const links = [
       <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn>
         <span class="sr-only">Menu</span>
         <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
-          <path d="M3 6h12M3 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+          <path class="bar bar-top" d="M3 6h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+          <path class="bar bar-bottom" d="M3 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
         </svg>
       </button>
     </div>
   </div>
 
-  <nav class="mobile" id="mobile-menu" aria-label="Main" hidden data-menu>
-    <div class="wrap">
-      {links.map((l) => <a href={l.href}>{l.label}</a>)}
+  <nav class="mobile" id="mobile-menu" aria-label="Main" inert data-menu>
+    <div class="mobile-clip">
+      <div class="wrap">
+        {links.map((l) => <a href={l.href}>{l.label}</a>)}
+      </div>
     </div>
   </nav>
 </header>
@@ -45,16 +48,20 @@ const links = [
   const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
   const menu = document.querySelector<HTMLElement>('[data-menu]');
   if (btn && menu) {
+    // The menu opens and closes by flipping one attribute. The CSS transition starts from wherever
+    // the menu is on screen, so a second tap mid-way reverses it smoothly instead of jumping.
+    const isOpen = () => btn.getAttribute('aria-expanded') === 'true';
     const set = (open: boolean) => {
       btn.setAttribute('aria-expanded', String(open));
-      menu.hidden = !open;
+      menu.dataset.open = String(open);
+      menu.inert = !open;
     };
-    btn.addEventListener('click', () => set(menu.hidden));
+    btn.addEventListener('click', () => set(!isOpen()));
     menu.addEventListener('click', (e) => {
       if (e.target instanceof HTMLAnchorElement) set(false);
     });
     document.addEventListener('keydown', (e) => {
-      if (e.key === 'Escape' && !menu.hidden) {
+      if (e.key === 'Escape' && isOpen()) {
         set(false);
         btn.focus();
       }
@@ -63,15 +70,21 @@ const links = [
 </script>
 
 <style>
-  /* A plain bar across the top: page colour, see-through, one hairline underneath. */
+  /* A floating layer, not a strip: page colour you can see through, with the page blurred under it.
+     The hairline only appears once content actually scrolls underneath. */
   .nav {
     position: sticky;
     top: 0;
     z-index: 50;
-    border-bottom: 1px solid var(--hairline);
-    background: rgb(11 11 10 / 0.8);
-    -webkit-backdrop-filter: blur(12px);
-    backdrop-filter: blur(12px);
+    border-bottom: 1px solid transparent;
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    transition: border-color 0.3s ease;
+  }
+
+  .nav:global(.scrolled) {
+    border-bottom-color: var(--hairline);
   }
 
   .nav-inner {
@@ -88,7 +101,13 @@ const links = [
     gap: 0.625rem;
     color: var(--ink);
     font-weight: 600;
-    letter-spacing: 0.2px;
+    letter-spacing: -0.01em;
+    transition: transform 0.3s var(--spring);
+  }
+
+  .brand:active {
+    transform: scale(0.97);
+    transition-duration: var(--press);
   }
 
   .links {
@@ -103,14 +122,25 @@ const links = [
     color: var(--mute);
     font-size: 0.875rem;
     font-weight: 500;
-    letter-spacing: 0.2px;
-    transition: color 0.15s ease, background-color 0.15s ease;
+    letter-spacing: 0.01em;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease;
   }
 
   .links a:hover,
   .mobile a:hover {
     color: var(--on-dark);
     background: var(--surface-2);
+  }
+
+  /* Pressed state shows on pointer-down, before the jump happens. */
+  .links a:active,
+  .mobile a:active {
+    color: var(--on-dark);
+    background: var(--surface-3);
+    transition-duration: 0s;
   }
 
   .right {
@@ -128,15 +158,63 @@ const links = [
     border-radius: var(--r-md);
     background: var(--surface-2);
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.3s var(--spring);
   }
 
+  .menu-btn:active {
+    transform: scale(0.94);
+    transition-duration: var(--press);
+  }
+
+  /* The two bars turn into a cross, so the button shows where a second tap goes: closed again. */
+  .bar {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.35s var(--spring);
+  }
+
+  .menu-btn[aria-expanded='true'] .bar-top {
+    transform: translateY(3px) rotate(45deg);
+  }
+
+  .menu-btn[aria-expanded='true'] .bar-bottom {
+    transform: translateY(-3px) rotate(-45deg);
+  }
+
+  /* The menu unfolds down out of the bar and folds back up into it: same path in and out. */
   .mobile {
-    border-top: 1px solid var(--hairline);
+    display: grid;
+    grid-template-rows: 0fr;
+    border-top: 1px solid transparent;
+    transition:
+      grid-template-rows 0.4s var(--spring),
+      border-color 0.2s ease;
+  }
+
+  .mobile[data-open='true'] {
+    grid-template-rows: 1fr;
+    border-top-color: var(--hairline);
+  }
+
+  .mobile-clip {
+    min-height: 0;
+    overflow: hidden;
   }
 
   .mobile .wrap {
     display: grid;
     padding-block: 0.5rem;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.2s ease,
+      transform 0.4s var(--spring);
+  }
+
+  .mobile[data-open='true'] .wrap {
+    opacity: 1;
+    transform: none;
   }
 
   .mobile a {
@@ -151,6 +229,12 @@ const links = [
 
     .menu-btn {
       display: grid;
+    }
+  }
+
+  @media (min-width: 48.0625rem) {
+    .mobile {
+      display: none;
     }
   }
 </style>
