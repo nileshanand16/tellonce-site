@@ -6,10 +6,10 @@ import { LEGAL, WAITLIST_URL } from '../data/site.js';
 ---
 
 <section class="section close" id="start" aria-labelledby="start-title">
-  <div class="wrap inner" data-reveal>
+  <div class="wrap inner">
     <div class="copy">
-      <h2 class="title" id="start-title">Tell your AI once.</h2>
-      <blockquote class="note">
+      <h2 class="title" id="start-title" data-reveal>Tell your AI once.</h2>
+      <blockquote class="note" data-reveal style="--stagger:1">
         <p>
           I use Claude Code, Codex and Gemini CLI, and I kept telling each of them the same things. So I built one
           file that every tool reads, with my keys and private notes kept out. It is just me building it, and it is
@@ -17,8 +17,8 @@ import { LEGAL, WAITLIST_URL } from '../data/site.js';
         </p>
         <footer class="sign">{LEGAL.owner}, maker of Tell Once</footer>
       </blockquote>
-      <p class="nondev">Not a developer? Tell Once needs a terminal today. A Mac app is coming soon with Solo.</p>
-      <div class="ctas">
+      <p class="nondev" data-reveal style="--stagger:2">Not a developer? Tell Once needs a terminal today. A Mac app is coming soon with Solo.</p>
+      <div class="ctas" data-reveal style="--stagger:3">
         {
           WAITLIST_URL ? (
             <a class="btn btn-primary" href={WAITLIST_URL}>
@@ -52,6 +52,7 @@ import { LEGAL, WAITLIST_URL } from '../data/site.js';
     color: var(--body);
     font-size: 1.0625rem;
     line-height: 1.6;
+    letter-spacing: -0.005em;
   }
 
   .sign {
