@@ -1,5 +1,5 @@
 ---
-// Top navigation: wordmark left, section links centre, one white button right.
+// Top navigation: wordmark left, section links centre, one orange button right.
 // On small screens the links fold into a menu button; the white button stays visible.
 import Logo from './Logo.astro';
 
@@ -63,12 +63,15 @@ const links = [
 </script>
 
 <style>
-  /* Floating bar, as on raycast.com: a rounded panel with a hairline edge that sits over the page. */
+  /* A plain bar across the top: page colour, see-through, one hairline underneath. */
   .nav {
     position: sticky;
-    top: 0.75rem;
+    top: 0;
     z-index: 50;
-    margin-top: 0.75rem;
+    border-bottom: 1px solid var(--hairline);
+    background: rgb(11 11 10 / 0.8);
+    -webkit-backdrop-filter: blur(12px);
+    backdrop-filter: blur(12px);
   }
 
   .nav-inner {
@@ -77,13 +80,6 @@ const links = [
     justify-content: space-between;
     gap: 1.5rem;
     height: var(--nav);
-    padding-inline: 1rem 0.625rem;
-    border: 1px solid var(--hairline);
-    border-radius: var(--r-xl);
-    background: rgb(13 13 13 / 0.78);
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
-    -webkit-backdrop-filter: blur(16px) saturate(140%);
-    backdrop-filter: blur(16px) saturate(140%);
   }
 
   .brand {
@@ -134,13 +130,13 @@ const links = [
     cursor: pointer;
   }
 
+  .mobile {
+    border-top: 1px solid var(--hairline);
+  }
+
   .mobile .wrap {
     display: grid;
-    margin-top: 0.5rem;
-    padding: 0.5rem;
-    border: 1px solid var(--hairline);
-    border-radius: var(--r-xl);
-    background: var(--surface);
+    padding-block: 0.5rem;
   }
 
   .mobile a {

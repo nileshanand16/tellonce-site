@@ -24,8 +24,10 @@
 - `src/pages/index.astro`: the home page, made of one component per section in `src/components/`
 - `src/pages/privacy.astro`, `src/pages/terms.astro`: legal pages, using `src/layouts/Legal.astro`
 - `src/data/site.js`: every link, price and limit. Change numbers only here; components read them.
-- `src/styles/global.css`: colours, type and spacing. Dark only, following Raycast's design language
-  (surface ladder, hairline borders, no shadows, Inter with ss03, one white primary button, red stripes once in the hero).
+- `src/styles/global.css`: colours, type and spacing. Dark only, Tell Once's own look: "one file, many tools".
+  One orange accent (the logo dot) for the source file and the main button, warm near-black surfaces, hairline borders,
+  flat cards, no gloss or glow, big single-colour headings, mono labels. The branching line from the logo is the recurring
+  shape (hero diagram, safety tree). Do not copy another product's signature visuals.
 - Every terminal output on the site must be real output from the CLI (only `~` path shortening and marked cuts).
 - `src/scripts/`: small client scripts for motion
 

@@ -1,31 +1,34 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/geist-mono';
 
-/* Design system: Raycast's marketing language as the live raycast.com renders it (checked 14 December 2026):
-   one dark mode, a surface ladder, hairline borders, Inter with ss03, one glossy white primary button.
-   Depth comes from a 1px top highlight inside cards and buttons, never from drop shadows under them.
-   Section headings are small and two-tone: a white sentence, then a grey one.
-   Colour accents live only inside product illustrations; the red stripes appear once, in the hero. */
+/* Design system: Tell Once's own. The idea is the product: one file, many tools.
+   - One accent, the orange dot from the logo. It marks the source (your one file) and the main action. Nothing else is orange.
+   - Warm near-black surfaces, hairline borders, flat cards and buttons. No gloss, no glow, no drop shadows.
+   - Big, single-colour headings in Inter. Small mono labels for file names and section markers.
+   - The branching line from the logo (one point fanning out) is the one recurring shape: hero diagram, safety tree. */
 :root {
-  --canvas: #07080a;
-  --surface: #0d0d0d;
-  --surface-2: #101111;
-  --surface-3: #121212;
-  --surface-4: #18191a;
-  --hairline: #242728;
+  --canvas: #0b0b0a;
+  --surface: #11110f;
+  --surface-2: #151513;
+  --surface-3: #1a1a17;
+  --surface-4: #20201d;
+  --hairline: #2a2a26;
   --hairline-soft: rgb(255 255 255 / 0.08);
   --hairline-strong: rgb(255 255 255 / 0.16);
 
   --ink: #f4f4f6;
   --body: #cdcdcd;
-  --mute: #9c9c9d;
-  --ash: #86878a; /* Raycast uses #6a6b6c; lifted so small text passes WCAG AA (4.5:1) on every surface */
+  --mute: #a19f99;
+  --ash: #8a8882; /* lifted so small text passes WCAG AA (4.5:1) on every surface */
   --on-dark: #ffffff;
   --on-dark-mute: rgb(255 255 255 / 0.72);
 
-  --primary: #ffffff;
-  --primary-pressed: #e8e8e8;
-  --on-primary: #000000;
+  --accent: #ff6b2c; /* the logo dot */
+  --accent-text: #ff8c5a; /* the same orange, lighter, for text and lines on dark */
+  --accent-soft: rgb(255 107 44 / 0.14);
+  --primary: var(--accent);
+  --primary-pressed: #f05a1a;
+  --on-primary: #1a0a02;
 
   --blue: #57c1ff;
   --blue-soft: rgb(87 193 255 / 0.15);
@@ -35,12 +38,10 @@
   --green-soft: rgb(89 212 153 / 0.15);
   --yellow: #ffc533;
   --yellow-soft: rgb(255 197 51 / 0.15);
-  --stripe-start: #ff5757;
-  --stripe-end: #a1131a;
 
   --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --features: 'calt', 'kern', 'liga', 'ss03';
+  --features: 'calt', 'kern', 'liga', 'cv11';
 
   --r-xs: 4px;
   --r-sm: 6px;
@@ -85,7 +86,7 @@ body {
 }
 
 ::selection {
-  background: rgb(255 255 255 / 0.2);
+  background: rgb(255 107 44 / 0.35);
   color: var(--on-dark);
 }
 
@@ -141,7 +142,7 @@ pre,
 }
 
 :focus-visible {
-  outline: 2px solid var(--on-dark);
+  outline: 2px solid var(--accent-text);
   outline-offset: 2px;
   border-radius: var(--r-xs);
 }
@@ -180,34 +181,51 @@ pre,
   white-space: nowrap;
 }
 
-/* Section heading block, Raycast style: a short white sentence (.title) followed straight away by a grey one
-   (.lead) at the same size and weight, so the two read as one statement. */
-.title {
-  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
-  font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: 0.2px;
+/* Section heading block: a small mono marker with the orange dot, a big white heading, then one plain paragraph. */
+.eyebrow {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+  color: var(--mute);
+  font-family: var(--font-mono);
+  font-feature-settings: normal;
+  font-size: 0.8125rem;
+  letter-spacing: 0.02em;
 }
 
-/* Secondary section heading (Raycast heading-xl): most sections use this, only three use .title. */
+.eyebrow::before {
+  content: '';
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+.title {
+  font-size: clamp(1.875rem, 4vw, 2.75rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -0.025em;
+}
+
 .title-sm {
   font-size: 1.5rem;
-  font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: 0.2px;
+  font-weight: 600;
+  line-height: 1.25;
+  letter-spacing: -0.015em;
 }
 
 .lead {
-  max-width: 40rem;
+  max-width: 38rem;
+  margin-top: 1rem;
   color: var(--mute);
-  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
-  font-weight: 500;
-  line-height: 1.35;
-  letter-spacing: 0.2px;
+  font-size: clamp(1rem, 1.5vw, 1.125rem);
+  line-height: 1.55;
 }
 
 .lead code {
-  font-size: 0.85em;
+  font-size: 0.9em;
   color: var(--body);
 }
 
@@ -234,38 +252,34 @@ pre,
 }
 
 .btn-primary {
-  background: linear-gradient(180deg, #ffffff, #e4e4e6);
+  background: var(--primary);
   color: var(--on-primary);
-  box-shadow:
-    inset 0 1px 0 #ffffff,
-    0 0 0 1px rgb(255 255 255 / 0.12),
-    0 4px 16px rgb(255 255 255 / 0.08);
+  font-weight: 600;
 }
 
 .btn-primary:hover {
-  background: linear-gradient(180deg, #f4f4f6, #d9d9db);
+  background: #ff7d45;
 }
 
 .btn-primary:active {
-  background: #d6d6d6;
+  background: var(--primary-pressed);
 }
 
 .btn-secondary {
-  background: rgb(255 255 255 / 0.03);
+  background: transparent;
   color: var(--on-dark);
   border-color: var(--hairline-strong);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
 }
 
 .btn-secondary:hover {
   background: var(--surface-2);
+  border-color: rgb(255 255 255 / 0.24);
 }
 
 .btn-tertiary {
   background: var(--surface-3);
   color: var(--on-dark);
   border-color: var(--hairline);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
 }
 
 .btn-tertiary:hover {
@@ -277,7 +291,6 @@ pre,
   background: var(--surface-2);
   border-color: var(--hairline);
   color: var(--ash);
-  box-shadow: none;
   cursor: default;
 }
 
@@ -291,7 +304,7 @@ pre,
   padding: 0 0.375rem;
   border: 1px solid var(--hairline);
   border-radius: var(--r-xs);
-  background: linear-gradient(180deg, #1a1b1c, var(--surface));
+  background: var(--surface-3);
   color: var(--body);
   font-family: var(--font);
   font-size: 0.75rem;
@@ -334,26 +347,23 @@ pre,
   color: var(--red);
 }
 
-/* Card: surface one notch above the canvas, hairline edge, no shadow. */
+/* Card: flat, one notch above the canvas, hairline edge. */
 .card {
   border: 1px solid var(--hairline);
   border-radius: var(--r-lg);
-  background:
-    linear-gradient(180deg, rgb(255 255 255 / 0.025), rgb(255 255 255 / 0) 45%),
-    var(--surface);
-  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+  background: var(--surface);
 }
 
 .inline-link {
   color: var(--on-dark);
   font-weight: 500;
   text-decoration: underline;
-  text-decoration-color: var(--hairline-strong);
+  text-decoration-color: rgb(255 140 90 / 0.5);
   text-underline-offset: 3px;
 }
 
 .inline-link:hover {
-  text-decoration-color: var(--on-dark);
+  text-decoration-color: var(--accent-text);
 }
 
 /* Reveal on scroll, only when scripts run and motion is welcome. */

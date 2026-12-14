@@ -1,32 +1,25 @@
 ---
 // Safety: three things a visitor worries about, each shown as a small picture of the real files,
-// then everything else as lit keys on a faded keyboard. Every line is true of the CLI today.
+// then everything else as a small tree, the same branching shape as the hero. Every line is true of the CLI today.
 // The six promises (PROMISES in site.js) are spelled out on the privacy page, not here.
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 
-// Each lit key: a bold word, then the rest in grey. Icons are 24px strokes.
-const keys = [
-  { b: 'Local.', t: 'Your file never leaves your computer.', icon: '<rect x="3" y="5" width="18" height="11" rx="2"/><path d="M2 19h20"/>' },
-  { b: 'No account.', t: 'Nothing to sign up for. No tracking.', icon: '<circle cx="12" cy="8" r="3.5"/><path d="M5 20c.8-3.5 3.6-5.5 7-5.5"/><path d="M16 16l4 4M20 16l-4 4"/>' },
-  { b: 'Undo.', t: 'Any of your last 20 changes.', icon: '<path d="M4 4v6h6"/><path d="M4.6 10A8 8 0 1 1 6 16.5"/>' },
-  { b: 'Preview.', t: 'See each change first with <code>--dry-run</code>.', icon: '<path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/>' },
-  { b: 'Clean exit.', t: 'tellonce unsync removes it all.', icon: '<path d="M9 4h6M4.5 7h15M6.5 7l1 13h9l1-13"/>' },
-  { b: 'Off the record.', t: 'A mode where nothing is saved.', icon: '<circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/>' },
-];
-// Rows of a keyboard. Strings are faded keys (legend, optional width class); numbers point at keys[].
-const rows: (number | [string, string?, string?])[][] = [
-  [['esc', 'w-esc'], ['`', '', '~'], ['1', '', '!'], ['2', '', '@'], ['3', '', '#'], ['4', '', '$'], ['5', '', '%']],
-  [['⇥', 'w-tab'], 0, 1, ['W']],
-  [['⇪', 'w-caps'], 2, 3, ['F']],
-  [['⇧', 'w-shift'], 4, 5, ['C']],
-  [['ctrl', 'w-mod'], ['⌥', 'w-mod'], ['⌘', 'w-mod'], ['', 'w-space']],
+// Everything else, as branches of one tree: a short name, then the rest in grey.
+const promises = [
+  { b: 'local', t: 'Your file never leaves your computer.' },
+  { b: 'no account', t: 'Nothing to sign up for. No tracking.' },
+  { b: 'undo', t: 'Go back on any of your last 20 changes.' },
+  { b: 'preview', t: 'See each change first with <code>--dry-run</code>.' },
+  { b: 'clean exit', t: '<code>tellonce unsync</code> removes it all.' },
+  { b: 'off the record', t: 'A mode where nothing is saved.' },
 ];
 ---
 
 <section class="section" id="safety" aria-labelledby="safety-title">
   <div class="wrap">
     <div class="head" data-reveal>
+      <p class="eyebrow">Safety</p>
       <h2 class="title" id="safety-title">Safe to point at your real setup.</h2>
       <p class="lead">It never reads your code or your chats. It only writes the files your tools already read.</p>
     </div>
@@ -71,39 +64,28 @@ const rows: (number | [string, string?, string?])[][] = [
     </div>
 
     <div class="promises" id="privacy" data-reveal>
-      <div class="p-head">
+      <div class="p-side">
         <h3>Also built in</h3>
+        <p class="caveat">
+          Your AI tools still send their own files to their servers when you chat. Keep what must stay local in a
+          private section.
+        </p>
         <a class="inline-link" href={`${base}/privacy/#check`}>How to check these yourself</a>
       </div>
 
-      <div class="kb" role="list">
-        {
-          rows.map((row, r) => (
-            <div class={`kb-row kb-row-${r}`} role="none">
-              {row.map((k) =>
-                typeof k === 'number' ? (
-                  <div class="key lit" role="listitem" style={`--i:${k}`}>
-                    <svg viewBox="0 0 24 24" width="24" height="24" aria-hidden="true" set:html={keys[k].icon} />
-                    <p>
-                      <strong>{keys[k].b}</strong> <span set:html={keys[k].t} />
-                    </p>
-                  </div>
-                ) : (
-                  <div class={`key ghost ${k[1] ?? ''}`} aria-hidden="true">
-                    {k[2] && <span class="shift">{k[2]}</span>}
-                    <span class="legend">{k[0]}</span>
-                  </div>
-                ),
-              )}
-            </div>
-          ))
-        }
+      <div class="tree">
+        <p class="root"><span class="dot" aria-hidden="true"></span>tellonce</p>
+        <ul>
+          {
+            promises.map((x) => (
+              <li>
+                <span class="name">{x.b}</span>
+                <span class="what" set:html={x.t} />
+              </li>
+            ))
+          }
+        </ul>
       </div>
-
-      <p class="caveat">
-        Your AI tools still send their own files to their servers when you chat. Keep what must stay local in a private
-        section.
-      </p>
     </div>
   </div>
 </section>
@@ -127,7 +109,7 @@ const rows: (number | [string, string?, string?])[][] = [
     border-radius: var(--r-xl);
   }
 
-  /* The picture: a small window lit from above. Colour lives only in here. */
+  /* The picture: a small flat window. Colour lives only in here. */
   .art {
     display: grid;
     align-content: center;
@@ -137,9 +119,7 @@ const rows: (number | [string, string?, string?])[][] = [
     padding: 1.25rem;
     border: 1px solid var(--hairline-soft);
     border-radius: calc(var(--r-xl) - 0.375rem);
-    background:
-      radial-gradient(120% 80% at 50% 0%, rgb(255 255 255 / 0.06), transparent 60%),
-      var(--surface-2);
+    background: var(--surface-2);
     color: var(--body);
     font-family: var(--font-mono);
     font-feature-settings: normal;
@@ -235,211 +215,105 @@ const rows: (number | [string, string?, string?])[][] = [
     font-size: 0.9375rem;
   }
 
-  /* Everything else, as keys on a keyboard: faded keys all round, the promises lit up in the middle. */
+  /* Everything else: a tree with one root and six branches, drawn with borders. */
   .promises {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
+    gap: 2rem 4rem;
     margin-top: 5rem;
-    padding-top: 2.5rem;
+    padding-top: 3rem;
     border-top: 1px solid var(--hairline);
   }
 
-  .p-head {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: baseline;
-    justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-  }
-
-  .p-head h3 {
-    font-size: 1.25rem;
-    letter-spacing: 0.2px;
-  }
-
-  .p-head a {
-    padding-block: 0.5rem;
-    font-size: 0.9375rem;
-  }
-
-  .kb {
-    --u: 8.25rem;
-    --gap: 0.875rem;
-    display: grid;
-    gap: var(--gap);
-    margin: 1rem calc(var(--gutter) * -1) 0;
-    padding: 0.5rem var(--gutter);
-    overflow: hidden;
-    -webkit-mask-image:
-      linear-gradient(to bottom, transparent, #000 24%, #000 76%, transparent),
-      linear-gradient(to right, transparent, #000 10%, #000 72%, transparent);
-    -webkit-mask-composite: source-in;
-    mask-image:
-      linear-gradient(to bottom, transparent, #000 24%, #000 76%, transparent),
-      linear-gradient(to right, transparent, #000 10%, #000 72%, transparent);
-    mask-composite: intersect;
-  }
-
-  .kb-row {
-    display: flex;
-    gap: var(--gap);
-  }
-
-  /* A real keyboard's stagger. */
-  .kb-row-0 {
-    margin-left: 4rem;
-  }
-
-  .key {
-    position: relative;
-    flex: none;
-    width: var(--u);
-    height: var(--u);
-    border-radius: 14px;
-  }
-
-  .ghost {
-    display: grid;
-    place-items: center;
-    align-content: center;
-    gap: 0.25rem;
-    border: 1px solid rgb(255 255 255 / 0.045);
-    background: linear-gradient(180deg, rgb(255 255 255 / 0.03), rgb(255 255 255 / 0.008));
-    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.03);
-    color: rgb(255 255 255 / 0.13);
-    font-size: 2rem;
-    line-height: 1;
-  }
-
-  .shift {
+  .p-side h3 {
     font-size: 1.5rem;
-  }
-
-  .w-esc {
-    width: calc(var(--u) * 0.9);
-  }
-
-  .w-tab {
-    width: calc(var(--u) * 1.5);
-  }
-
-  .w-caps {
-    width: calc(var(--u) * 1.15);
-  }
-
-  .w-shift {
-    width: calc(var(--u) * 1.75);
-  }
-
-  .w-mod {
-    width: calc(var(--u) * 1.1);
-  }
-
-  .w-space {
-    width: calc(var(--u) * 4);
-  }
-
-  .w-tab,
-  .w-caps,
-  .w-shift {
-    place-items: end start;
-    padding: 1.125rem 1.25rem;
-    font-size: 1.75rem;
-  }
-
-  .w-esc,
-  .w-mod {
-    font-size: 1.25rem;
-  }
-
-  /* Lit keys: a raised cap lit from above, which presses down when touched. */
-  .lit {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    width: calc(var(--u) * 2.1);
-    padding: 1.125rem 1.25rem;
-    border: 1px solid rgb(255 255 255 / 0.1);
-    background:
-      radial-gradient(120% 90% at 30% 0%, rgb(255 255 255 / 0.05), transparent 60%),
-      linear-gradient(180deg, #1b1c1e, #121314);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.09),
-      0 0 0 1px rgb(0 0 0 / 0.6),
-      0 2px 0 rgb(0 0 0 / 0.7),
-      0 10px 24px rgb(0 0 0 / 0.5);
-    color: var(--mute);
-    transition:
-      transform 0.2s var(--ease),
-      box-shadow 0.2s var(--ease),
-      border-color 0.2s var(--ease);
-  }
-
-  .lit svg {
-    align-self: flex-start;
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.6;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-    color: var(--mute);
-  }
-
-  .lit p {
-    font-size: 1.0625rem;
-    font-weight: 500;
-    line-height: 1.3;
-    letter-spacing: 0.1px;
-  }
-
-  .lit code {
-    font-family: var(--font-mono);
-    font-size: 0.9375rem;
-    white-space: nowrap;
-  }
-
-  .lit strong {
-    color: var(--ink);
     font-weight: 600;
-  }
-
-  .lit:hover {
-    border-color: rgb(255 255 255 / 0.16);
-    transform: translateY(2px);
-    box-shadow:
-      inset 0 1px 0 rgb(255 255 255 / 0.12),
-      0 0 0 1px rgb(0 0 0 / 0.6),
-      0 0 0 rgb(0 0 0 / 0.7),
-      0 4px 10px rgb(0 0 0 / 0.5);
-  }
-
-  /* Now and then a key taps itself, one after another, like someone typing slowly. */
-  @media (prefers-reduced-motion: no-preference) {
-    .lit {
-      animation: tap 12s var(--ease) infinite;
-      animation-delay: calc(var(--i) * 2s + 1s);
-    }
-
-    .lit:hover {
-      animation-play-state: paused;
-    }
-  }
-
-  @keyframes tap {
-    0%,
-    6%,
-    100% {
-      transform: none;
-    }
-
-    2% {
-      transform: translateY(2px);
-      border-color: rgb(255 255 255 / 0.18);
-    }
+    letter-spacing: -0.015em;
   }
 
   .caveat {
-    margin-top: 1.25rem;
-    max-width: 44rem;
-    color: var(--ash);
+    margin-block: 0.75rem 1.25rem;
+    max-width: 24rem;
+    color: var(--mute);
+    font-size: 0.9375rem;
+  }
+
+  .p-side a {
+    font-size: 0.9375rem;
+  }
+
+  .tree {
+    font-family: var(--font-mono);
+    font-feature-settings: normal;
+    font-size: 0.875rem;
+  }
+
+  .root {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    color: var(--ink);
+  }
+
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .tree ul {
+    margin: 0.25rem 0 0 0.21875rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .tree li {
+    position: relative;
+    display: grid;
+    grid-template-columns: 9.5rem minmax(0, 1fr);
+    gap: 1rem;
+    padding: 0.75rem 0 0.75rem 1.75rem;
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  /* The trunk: a line down the left, stopping at the last branch. */
+  .tree li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    border-left: 1px solid var(--hairline-strong);
+  }
+
+  .tree li:last-child::before {
+    bottom: 50%;
+  }
+
+  /* The branch: a short line out to each name. */
+  .tree li::after {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 1.125rem;
+    border-top: 1px solid var(--hairline-strong);
+  }
+
+  .name {
+    color: var(--ink);
+  }
+
+  .what {
+    color: var(--mute);
+    font-family: var(--font);
+    font-feature-settings: var(--features);
+    font-size: 0.9375rem;
+  }
+
+  .what :global(code) {
+    color: var(--body);
     font-size: 0.875rem;
   }
 
@@ -450,44 +324,19 @@ const rows: (number | [string, string?, string?])[][] = [
     }
 
     .promises {
+      grid-template-columns: 1fr;
       margin-top: 4rem;
     }
-
-    .kb {
-      --u: 7.25rem;
-    }
   }
 
-  /* Small screens: just the lit keys, in a grid. */
-  @media (max-width: 52rem) {
-    .kb {
-      grid-template-columns: repeat(2, 1fr);
-      margin: 1.5rem 0 0;
-      padding: 0;
-      overflow: visible;
-      -webkit-mask-image: none;
-      mask-image: none;
-    }
-
-    .kb-row {
-      display: contents;
-    }
-
-    .ghost {
-      display: none;
-    }
-
-    .lit {
-      width: auto;
-      height: auto;
-      min-height: 8rem;
-      gap: 1.5rem;
-    }
-  }
-
-  @media (max-width: 36rem) {
-    .kb {
+  @media (max-width: 40rem) {
+    .tree li {
       grid-template-columns: 1fr;
+      gap: 0.125rem;
+    }
+
+    .tree li::after {
+      top: 1.375rem;
     }
   }
 </style>

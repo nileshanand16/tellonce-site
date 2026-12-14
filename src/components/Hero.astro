@@ -1,188 +1,356 @@
 ---
-// Hero: the problem in one line. The live demo (Try.astro) sits directly below and is the product shot.
-// The red stripe band appears here and nowhere else on the page.
+// Hero: the problem in one line, and the product as a picture: one file (orange dot) branching out to the
+// file each tool reads. Paths are the real ones the CLI writes (TOOLS and PROJECT_TOOLS in the CLI's config.js).
+// The live demo (Try.astro) sits directly below and is the working version of this picture.
 import { TERMINAL, TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
+
+const targets = [
+  { tool: 'Claude Code', path: '~/.claude/CLAUDE.md' },
+  { tool: 'Codex CLI', path: '~/.codex/AGENTS.md' },
+  { tool: 'Gemini CLI', path: '~/.gemini/GEMINI.md' },
+  { tool: 'Cursor', path: '.cursor/rules/tellonce.mdc' },
+];
+// Branch curves in a 100 x 100 box: from the source on the left (y 50) to each target row's centre.
+const ys = [12.5, 37.5, 62.5, 87.5];
 ---
 
 <section class="hero" aria-labelledby="hero-title">
-  <div class="stripes" aria-hidden="true">
-    <span class="rim"></span><span></span><span></span><span></span><span class="rim"></span>
-  </div>
-
-  <div class="wrap copy">
-    <h1 id="hero-title">Stop re&#8209;explaining yourself<br />to every AI tool.</h1>
-    <p class="sub">
-      You told Claude Code to use pnpm. Codex still runs npm, and Gemini never heard about it. Tell Once fixes that.
-      Write your rules once, in one file, and it keeps Claude Code, Codex CLI, Gemini CLI and Cursor up to date.
-    </p>
-    <div class="ctas">
-      {
-        WAITLIST_URL ? (
-          <a class="btn btn-primary" href={WAITLIST_URL}>
-            Join the waitlist
-          </a>
-        ) : (
-          <a class="btn btn-primary" href="#try">
-            Try the demo
-          </a>
-        )
-      }
-      <a class="btn btn-secondary" href="#pricing">See pricing</a>
+  <div class="wrap grid">
+    <div class="copy">
+      <p class="eyebrow">Launching soon</p>
+      <h1 id="hero-title">Stop re&#8209;explaining yourself to every AI tool.</h1>
+      <p class="sub">
+        You told Claude Code to use pnpm. Codex still runs npm, and Gemini never heard about it. Write your rules once,
+        in one file. Tell Once keeps Claude Code, Codex CLI, Gemini CLI and Cursor up to date.
+      </p>
+      <div class="ctas">
+        {
+          WAITLIST_URL ? (
+            <a class="btn btn-primary" href={WAITLIST_URL}>
+              Join the waitlist
+            </a>
+          ) : (
+            <a class="btn btn-primary" href="#try">
+              Try the demo
+            </a>
+          )
+        }
+        <a class="btn btn-secondary" href="#pricing">See pricing</a>
+      </div>
+      <p class="fine">
+        Not on sale yet. {TRIAL_DAYS} days free, then from ${TERMINAL.monthly} a month.{' '}
+        <a class="inline-link" href="#buy">How buying works</a>
+      </p>
     </div>
-    <p class="fine">
-      <strong>Launching soon, not on sale yet.</strong> {TRIAL_DAYS} days free, then from ${TERMINAL.monthly} a month.{' '}
-      <a class="inline-link" href="#buy">How buying works</a>
-    </p>
+
+    <figure class="fan" aria-label="One file, context.md, is copied into the file each AI tool reads.">
+      <div class="source">
+        <p class="src-path"><span class="dot" aria-hidden="true"></span>~/.tellonce/context.md</p>
+        <div class="src-body" aria-hidden="true">
+          <p class="h"># My rules</p>
+          <p>- Use pnpm, not npm</p>
+          <p>- Run the tests first</p>
+          <p>- Ask before migrations</p>
+        </div>
+      </div>
+
+      <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+        {
+          ys.map((y, i) => (
+            <g style={`--i:${i}`}>
+              <path class="base" d={`M0 50 C 55 50, 45 ${y}, 100 ${y}`} pathLength="100" />
+              <path class="pulse" d={`M0 50 C 55 50, 45 ${y}, 100 ${y}`} pathLength="100" />
+            </g>
+          ))
+        }
+      </svg>
+
+      <ul class="targets">
+        {
+          targets.map((t, i) => (
+            <li style={`--i:${i}`}>
+              <span class="tool">{t.tool}</span>
+              <span class="path">{t.path}</span>
+              <span class="ok" aria-hidden="true">
+                <svg viewBox="0 0 16 16" width="12" height="12">
+                  <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+                </svg>
+              </span>
+            </li>
+          ))
+        }
+      </ul>
+    </figure>
   </div>
 </section>
 
 <style>
   .hero {
+    padding-block: 6rem 4rem;
     position: relative;
-    margin-top: -4.25rem; /* run the stripes up behind the floating nav */
-    padding-block: 11rem 4rem;
-    overflow: hidden;
     isolation: isolate;
+    border-bottom: 1px solid var(--hairline);
   }
 
-  /* The one red moment on the page: soft diagonal bands with a cool blue rim and film grain, drifting slowly.
-     Pure CSS and an inline SVG noise, so nothing is fetched. */
-  .stripes {
-    position: absolute;
-    inset: 0 auto auto 50%;
-    width: min(100rem, 160vw);
-    height: 100%;
-    transform: translateX(-50%);
-    z-index: -1;
-    pointer-events: none;
-    mask-image: radial-gradient(ellipse 60% 70% at 50% 40%, #000 35%, transparent 75%);
-    -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 40%, #000 35%, transparent 75%);
-  }
-
-  .stripes::after {
+  /* A faint dot grid, like graph paper, fading out towards the bottom. */
+  .hero::before {
     content: '';
     position: absolute;
     inset: 0;
-    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-    mix-blend-mode: soft-light;
-    opacity: 0.5;
+    z-index: -1;
+    background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
+    background-size: 22px 22px;
+    mask-image: radial-gradient(ellipse 80% 90% at 70% 40%, #000 30%, transparent 85%);
+    -webkit-mask-image: radial-gradient(ellipse 80% 90% at 70% 40%, #000 30%, transparent 85%);
   }
 
-  .stripes span {
-    position: absolute;
-    top: -20%;
-    width: 7%;
-    height: 140%;
-    border-radius: 999px;
-    background: linear-gradient(180deg, #ff9a9a 0%, var(--stripe-start) 40%, var(--stripe-end) 100%);
-    box-shadow:
-      -14px 0 40px rgb(87 120 255 / 0.35),
-      inset 6px 0 18px rgb(255 255 255 / 0.25);
-    filter: blur(3px);
-    transform: rotate(38deg);
-    animation: drift 14s var(--ease) infinite alternate;
-  }
-
-  .stripes span:nth-child(1) {
-    left: 30%;
-    opacity: 0.35;
-  }
-
-  .stripes span:nth-child(2) {
-    left: 40%;
-    opacity: 1;
-    animation-delay: -3s;
-  }
-
-  .stripes span:nth-child(3) {
-    left: 49%;
-    opacity: 0.85;
-    animation-delay: -6s;
-  }
-
-  .stripes span:nth-child(4) {
-    left: 58%;
-    opacity: 0.6;
-    animation-delay: -9s;
-  }
-
-  .stripes span:nth-child(5) {
-    left: 68%;
-    opacity: 0.25;
-  }
-
-  /* Thin cool rims on the outside, like light catching an edge. */
-  .stripes .rim {
-    width: 0.6%;
-    background: linear-gradient(180deg, rgb(140 160 255 / 0.9), rgb(87 120 255 / 0.1));
-    box-shadow: 0 0 24px rgb(87 120 255 / 0.5);
-    filter: blur(1px);
-  }
-
-  @keyframes drift {
-    from {
-      translate: -1.5rem 0;
-    }
-    to {
-      translate: 1.5rem 0;
-    }
-  }
-
-  .copy {
+  .grid {
     display: grid;
-    justify-items: center;
-    text-align: center;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items: center;
+    gap: 4rem;
   }
 
   h1 {
-    font-size: clamp(2.4rem, 6vw, 4rem);
+    font-size: clamp(2.5rem, 5.2vw, 4.25rem);
     font-weight: 600;
-    line-height: 1.1;
-    letter-spacing: -0.02em;
+    line-height: 1.02;
+    letter-spacing: -0.035em;
     color: var(--on-dark);
-    text-shadow: 0 2px 30px rgb(0 0 0 / 0.45);
-    font-feature-settings: 'calt', 'kern', 'liga', 'ss03';
   }
 
   .sub {
-    margin-top: 1.25rem;
-    max-width: 38rem;
+    margin-top: 1.5rem;
+    max-width: 34rem;
     color: var(--body);
-    text-shadow: 0 1px 16px rgb(0 0 0 / 0.6);
-    font-size: clamp(1rem, 1.6vw, 1.125rem);
-    text-wrap: pretty;
+    font-size: clamp(1rem, 1.5vw, 1.125rem);
   }
 
   .ctas {
     display: flex;
     flex-wrap: wrap;
-    justify-content: center;
     gap: 0.75rem;
     margin-top: 2rem;
   }
 
+  .ctas .btn {
+    min-height: 2.75rem;
+    padding-inline: 1.25rem;
+    font-size: 0.9375rem;
+  }
+
   .fine {
-    margin-top: 1rem;
+    margin-top: 1.25rem;
     color: var(--mute);
     font-size: 0.875rem;
   }
 
-  .fine strong {
+  /* The picture: source card, branch lines, four target files. */
+  .fan {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 6rem minmax(0, 1.1fr);
+    align-items: center;
+    margin: 0;
+  }
+
+  .source {
+    position: relative;
+    z-index: 1;
+    border: 1px solid rgb(255 107 44 / 0.45);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    font-family: var(--font-mono);
+    font-feature-settings: normal;
+    font-size: 0.8125rem;
+    line-height: 1.6;
+    box-shadow: 0 0 0 4px var(--accent-soft);
+  }
+
+  .src-path {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.625rem 0.875rem;
+    border-bottom: 1px solid var(--hairline);
     color: var(--ink);
+    font-size: 0.75rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .dot {
+    flex: none;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+  }
+
+  .src-body {
+    padding: 0.75rem 0.875rem 0.875rem;
+    color: var(--body);
+  }
+
+  .src-body .h {
+    color: var(--accent-text);
+  }
+
+  .lines {
+    width: 100%;
+    height: 100%;
+    min-height: 15rem;
+    overflow: visible;
+  }
+
+  .lines path {
+    fill: none;
+    vector-effect: non-scaling-stroke;
+  }
+
+  .base {
+    stroke: var(--hairline-strong);
+    stroke-width: 1.25;
+  }
+
+  .pulse {
+    stroke: var(--accent);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-dasharray: 14 100;
+    stroke-dashoffset: 14;
+    opacity: 0;
+  }
+
+  .targets {
+    display: grid;
+    grid-template-rows: repeat(4, 1fr);
+    gap: 0.625rem;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .targets li {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    align-items: center;
+    column-gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    background: var(--surface);
+  }
+
+  .tool {
+    color: var(--ink);
+    font-size: 0.875rem;
     font-weight: 500;
   }
 
+  .path {
+    grid-row: 2;
+    color: var(--ash);
+    font-family: var(--font-mono);
+    font-feature-settings: normal;
+    font-size: 0.6875rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .ok {
+    grid-row: 1 / span 2;
+    grid-column: 2;
+    display: grid;
+    place-items: center;
+    width: 1.25rem;
+    height: 1.25rem;
+    border-radius: 50%;
+    background: var(--green-soft);
+    color: var(--green);
+  }
+
+  /* Motion: every few seconds a pulse runs down each branch, and the file it reaches ticks. */
+  @media (prefers-reduced-motion: no-preference) {
+    .pulse {
+      animation: run 4.5s var(--ease) infinite;
+      animation-delay: calc(var(--i) * 0.12s + 0.6s);
+    }
+
+    .targets li {
+      animation: land 4.5s ease infinite;
+      animation-delay: calc(var(--i) * 0.12s + 0.6s);
+    }
+  }
+
+  @keyframes run {
+    0% {
+      stroke-dashoffset: 14;
+      opacity: 1;
+    }
+    30% {
+      stroke-dashoffset: -100;
+      opacity: 1;
+    }
+    31%,
+    100% {
+      stroke-dashoffset: -100;
+      opacity: 0;
+    }
+  }
+
+  @keyframes land {
+    0%,
+    24%,
+    60%,
+    100% {
+      border-color: var(--hairline);
+    }
+    30% {
+      border-color: rgb(255 107 44 / 0.55);
+    }
+  }
+
+  @media (max-width: 64rem) {
+    .grid {
+      grid-template-columns: 1fr;
+      gap: 3.5rem;
+    }
+
+    .fan {
+      max-width: 40rem;
+    }
+  }
+
+  /* Phones: the file on top, the four tools below it in a grid; the branches become one short line. */
   @media (max-width: 40rem) {
     .hero {
-      padding-block: 8rem 2.5rem;
+      padding-block: 3.5rem 3rem;
     }
 
-    .stripes span {
-      width: 12%;
+    .fan {
+      grid-template-columns: 1fr;
     }
 
-    .stripes .rim {
-      width: 1%;
+    .lines {
+      display: none;
+    }
+
+    .source::after {
+      content: '';
+      position: absolute;
+      left: 50%;
+      top: 100%;
+      width: 1px;
+      height: 1.25rem;
+      background: var(--hairline-strong);
+    }
+
+    .targets {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      grid-template-rows: none;
+      margin-top: 1.25rem;
     }
   }
 </style>
