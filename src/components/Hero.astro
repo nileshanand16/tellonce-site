@@ -17,13 +17,13 @@ const ys = [12.5, 37.5, 62.5, 87.5];
 <section class="hero" aria-labelledby="hero-title">
   <div class="wrap grid">
     <div class="copy">
-      <p class="eyebrow">Launching soon</p>
-      <h1 id="hero-title">Stop re&#8209;explaining yourself to every AI tool.</h1>
-      <p class="sub">
+      <p class="eyebrow" data-reveal style="--stagger:0">Launching soon</p>
+      <h1 id="hero-title" data-reveal style="--stagger:1">Stop re&#8209;explaining yourself to every AI tool.</h1>
+      <p class="sub" data-reveal style="--stagger:2">
         You told Claude Code to use pnpm. Codex still runs npm, and Gemini never heard about it. Write your rules once,
         in one file. Tell Once keeps Claude Code, Codex CLI, Gemini CLI and Cursor up to date.
       </p>
-      <div class="ctas">
+      <div class="ctas" data-reveal style="--stagger:3">
         {
           WAITLIST_URL ? (
             <a class="btn btn-primary" href={WAITLIST_URL}>
@@ -37,13 +37,13 @@ const ys = [12.5, 37.5, 62.5, 87.5];
         }
         <a class="btn btn-secondary" href="#pricing">See pricing</a>
       </div>
-      <p class="fine">
+      <p class="fine" data-reveal style="--stagger:4">
         Not on sale yet. {TRIAL_DAYS} days free, then from ${TERMINAL.monthly} a month.{' '}
         <a class="inline-link" href="#buy">How buying works</a>
       </p>
     </div>
 
-    <figure class="fan" aria-label="One file, context.md, is copied into the file each AI tool reads.">
+    <figure class="fan" aria-label="One file, context.md, is copied into the file each AI tool reads." data-fan>
       <div class="source">
         <p class="src-path"><span class="dot" aria-hidden="true"></span>~/.tellonce/context.md</p>
         <div class="src-body" aria-hidden="true">
@@ -83,6 +83,33 @@ const ys = [12.5, 37.5, 62.5, 87.5];
     </figure>
   </div>
 </section>
+
+<script>
+  // The branches play once when the page opens, then again whenever someone points at or taps the picture.
+  // Motion follows a cause; nothing loops on its own. A run that is already going is left to finish.
+  const fan = document.querySelector<HTMLElement>('[data-fan]');
+  if (fan) {
+    let playing = false;
+    const play = () => {
+      if (playing) return;
+      playing = true;
+      fan.classList.remove('play');
+      void fan.offsetWidth; // restart the CSS animations from the first frame
+      fan.classList.add('play');
+    };
+    const last = fan.querySelectorAll('.targets li');
+    last[last.length - 1]?.addEventListener('animationend', () => {
+      playing = false;
+    });
+    fan.addEventListener('pointerenter', (e) => {
+      if (e.pointerType === 'mouse') play();
+    });
+    fan.addEventListener('pointerdown', play);
+    // First run waits for the heading to settle; later runs answer the pointer at once.
+    play();
+    last[last.length - 1]?.addEventListener('animationend', () => fan.style.setProperty('--lead', '0s'), { once: true });
+  }
+</script>
 
 <style>
   .hero {
@@ -153,9 +180,15 @@ const ys = [12.5, 37.5, 62.5, 87.5];
     margin: 0;
   }
 
+  .fan {
+    --lead: 0.7s;
+    -webkit-tap-highlight-color: transparent;
+  }
+
   .source {
     position: relative;
     z-index: 1;
+    transition: transform 0.35s var(--spring);
     border: 1px solid rgb(255 107 44 / 0.45);
     border-radius: var(--r-lg);
     background: var(--surface);
@@ -271,16 +304,28 @@ const ys = [12.5, 37.5, 62.5, 87.5];
     color: var(--green);
   }
 
-  /* Motion: every few seconds a pulse runs down each branch, and the file it reaches ticks. */
+  /* Pressing the source gives under the finger at once, the same as a button. */
+  .fan:active .source {
+    transform: scale(0.98);
+    transition-duration: var(--press);
+  }
+
+  /* Motion: one run per cause. A pulse travels down each branch in turn; the file it reaches lights its
+     edge and its tick lands. Each later branch starts a beat after the one above, so the eye follows the spread. */
   @media (prefers-reduced-motion: no-preference) {
-    .pulse {
-      animation: run 4.5s var(--ease) infinite;
-      animation-delay: calc(var(--i) * 0.12s + 0.6s);
+    .fan:global(.play) .pulse {
+      animation: run 1.1s var(--ease) both;
+      animation-delay: calc(var(--lead) + var(--i) * 0.11s);
     }
 
-    .targets li {
-      animation: land 4.5s ease infinite;
-      animation-delay: calc(var(--i) * 0.12s + 0.6s);
+    .fan:global(.play) .targets li {
+      animation: land 1.6s ease both;
+      animation-delay: calc(var(--lead) + var(--i) * 0.11s + 0.35s);
+    }
+
+    .fan:global(.play) .ok {
+      animation: tick 0.6s var(--spring) both;
+      animation-delay: calc(var(--lead) + var(--i) * 0.11s + 0.35s);
     }
   }
 
@@ -289,11 +334,10 @@ const ys = [12.5, 37.5, 62.5, 87.5];
       stroke-dashoffset: 14;
       opacity: 1;
     }
-    30% {
+    90% {
       stroke-dashoffset: -100;
       opacity: 1;
     }
-    31%,
     100% {
       stroke-dashoffset: -100;
       opacity: 0;
@@ -301,14 +345,22 @@ const ys = [12.5, 37.5, 62.5, 87.5];
   }
 
   @keyframes land {
-    0%,
-    24%,
-    60%,
+    0% {
+      border-color: rgb(255 107 44 / 0.6);
+    }
     100% {
       border-color: var(--hairline);
     }
-    30% {
-      border-color: rgb(255 107 44 / 0.55);
+  }
+
+  @keyframes tick {
+    from {
+      transform: scale(0.4);
+      opacity: 0;
+    }
+    to {
+      transform: none;
+      opacity: 1;
     }
   }
 
