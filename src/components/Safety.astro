@@ -23,7 +23,8 @@ const promises = [
       <p class="lead">It never reads your code or your chats. It only writes the files your tools already read.</p>
     </div>
 
-    <div class="cards" data-reveal>
+    <div class="strip" data-reveal>
+    <div class="cards" data-marquee>
       <article class="tile" style="--tint: 89 212 153">
         <header class="t-head">
           <span class="t-icon" aria-hidden="true">
@@ -135,6 +136,7 @@ const promises = [
         </div>
       </article>
     </div>
+    </div>
 
     <div class="promises" id="privacy" data-reveal>
       <div class="p-side">
@@ -163,6 +165,20 @@ const promises = [
   </div>
 </section>
 
+<script>
+  const track = document.querySelector<HTMLElement>('[data-marquee]');
+  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  if (track && !still) {
+    for (const card of Array.from(track.children)) {
+      const copy = card.cloneNode(true) as HTMLElement;
+      copy.setAttribute('aria-hidden', 'true');
+      copy.setAttribute('inert', '');
+      track.appendChild(copy);
+    }
+    track.classList.add('run');
+  }
+</script>
+
 <style>
   .head {
     max-width: 44rem;
@@ -170,12 +186,56 @@ const promises = [
 
   /* Three tall cards, each with its own tint: a header row with an icon tile, a sentence, a divider,
      then a large moving picture of the real files. */
+  /* The strip runs the full width of the window, and the cards slide through it slowly, fading at both edges.
+     Hover or focus pauses it. Each card is a subgrid, so headings and dividers stay level across the row. */
+  .strip {
+    --card: min(24rem, 84vw);
+    --gap: 1.25rem;
+    margin-top: 3rem;
+    margin-inline: calc(50% - 50vw);
+    padding-inline: max(var(--gutter), calc(50vw - var(--measure) / 2));
+    overflow-x: auto;
+    scrollbar-width: none;
+    scroll-snap-type: x mandatory;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+  }
+
+  .strip::-webkit-scrollbar {
+    display: none;
+  }
+
   .cards {
     display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    grid-auto-rows: auto;
-    gap: 1.25rem;
-    margin-top: 3rem;
+    grid-auto-flow: column;
+    grid-template-rows: auto auto 1fr;
+    grid-auto-columns: var(--card);
+    gap: var(--gap);
+    width: max-content;
+  }
+
+  .cards > .tile {
+    scroll-snap-align: start;
+  }
+
+  /* With the copies in place, the row moves on its own and loops; no hand scrolling needed. */
+  .strip:has(.run) {
+    overflow: hidden;
+  }
+
+  .cards.run {
+    animation: slide 70s linear infinite;
+  }
+
+  .strip:hover .cards.run,
+  .strip:focus-within .cards.run {
+    animation-play-state: paused;
+  }
+
+  @keyframes slide {
+    to {
+      transform: translateX(calc(-50% - var(--gap) / 2));
+    }
   }
 
   .tile {
@@ -261,7 +321,7 @@ const promises = [
   }
 
   /* In a narrow card the label sits above its value, so long keys never get cut off. */
-  @container (max-width: 22rem) {
+  @container (max-width: 20rem) {
     .secrets .s-row {
       grid-template-columns: 1fr;
       gap: 0;
@@ -893,10 +953,6 @@ const promises = [
   }
 
   @media (max-width: 64rem) {
-    .cards {
-      grid-template-columns: repeat(2, 1fr);
-    }
-
     .promises {
       grid-template-columns: 1fr;
       margin-top: 4rem;
@@ -904,10 +960,6 @@ const promises = [
   }
 
   @media (max-width: 40rem) {
-    .cards {
-      grid-template-columns: 1fr;
-    }
-
     .tree li {
       grid-template-columns: 1fr;
       gap: 0.125rem;
