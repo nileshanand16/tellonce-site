@@ -1,10 +1,9 @@
-@import '@fontsource-variable/inter';
-@import '@fontsource-variable/geist-mono';
-
 /* Design system: Tell Once's own. The idea is the product: one file, many tools.
    - One accent, the orange dot from the logo. It marks the source (your one file) and the main action. Nothing else is orange.
    - Warm near-black surfaces, hairline borders, flat cards and buttons. No gloss, no glow, no drop shadows.
-   - Big, single-colour headings in Inter. Small mono labels for file names and section markers.
+   - Type is Apple's San Francisco family, from the visitor's own system (nothing is downloaded):
+     SF Pro Display for headings, SF Pro Text for reading, SF Pro Rounded for keycaps and badges,
+     SF Mono for file names, code and section markers. Big single-colour headings, small mono labels.
    - The branching line from the logo (one point fanning out) is the one recurring shape: hero diagram, safety tree. */
 :root {
   --canvas: #0b0b0a;
@@ -42,9 +41,32 @@
   --yellow: #ffc533;
   --yellow-soft: rgb(255 197 51 / 0.15);
 
-  --font: 'Inter Variable', 'Inter', system-ui, -apple-system, 'Segoe UI', Roboto, Arial, sans-serif;
-  --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
-  --features: 'calt', 'kern', 'liga', 'cv11';
+  /* Fonts: the San Francisco family. Apple's licence does not allow hosting SF fonts on a website, so the site
+     asks for the system font instead. On Mac, iPhone and iPad that is SF Pro, which switches between its Display and
+     Text cuts by size on its own. A named SF font is used first when the visitor has it installed. Windows and
+     Android visitors get their own system font (Segoe UI, Roboto). */
+  --font-display: 'SF Pro Display', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto,
+    'Helvetica Neue', Arial, sans-serif; /* headings, 20px and up */
+  --font-text: 'SF Pro Text', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue',
+    Arial, sans-serif; /* body, labels, buttons: under 20px */
+  --font-rounded: 'SF Pro Rounded', ui-rounded, var(--font-text); /* keycaps and badges */
+  --font-mono: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
+  --font: var(--font-text);
+  --features: 'calt', 'kern', 'liga';
+
+  /* Weights SF Pro is drawn in that this site uses. */
+  --weight-regular: 400;
+  --weight-medium: 500;
+  --weight-semibold: 600;
+  --weight-bold: 700;
+
+  /* Tracking by size, like SF's own tracking table: large type sits tighter, small type opens up. */
+  --track-hero: -0.015em; /* 40 to 68px */
+  --track-title: -0.01em; /* 30 to 44px */
+  --track-heading: -0.008em; /* 20 to 28px */
+  --track-body: 0; /* 15 to 18px */
+  --track-small: 0.006em; /* 12 to 14px */
+  --track-label: 0.02em; /* mono markers and badges */
 
   --r-xs: 4px;
   --r-sm: 6px;
@@ -116,7 +138,8 @@ h2,
 h3,
 h4 {
   color: var(--ink);
-  font-weight: 500;
+  font-family: var(--font-display);
+  font-weight: var(--weight-medium);
   font-optical-sizing: auto;
   text-wrap: balance;
 }
@@ -199,7 +222,7 @@ pre,
   font-family: var(--font-mono);
   font-feature-settings: normal;
   font-size: 0.8125rem;
-  letter-spacing: 0.03em;
+  letter-spacing: var(--track-label);
 }
 
 .eyebrow::before {
@@ -213,16 +236,16 @@ pre,
 /* Tracking and leading follow size: big headings sit tight, body text stays open. */
 .title {
   font-size: clamp(1.875rem, 4vw, 2.75rem);
-  font-weight: 600;
+  font-weight: var(--weight-semibold);
   line-height: 1.08;
-  letter-spacing: -0.03em;
+  letter-spacing: var(--track-title);
 }
 
 .title-sm {
   font-size: 1.5rem;
-  font-weight: 600;
-  line-height: 1.25;
-  letter-spacing: -0.015em;
+  font-weight: var(--weight-semibold);
+  line-height: 1.2;
+  letter-spacing: var(--track-heading);
 }
 
 .lead {
@@ -249,8 +272,8 @@ pre,
   border: 1px solid transparent;
   border-radius: var(--r-md);
   font-size: 0.875rem;
-  font-weight: 500;
-  letter-spacing: 0.2px;
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--track-small);
   line-height: 1.4;
   white-space: nowrap;
   cursor: pointer;
@@ -326,7 +349,7 @@ pre,
   border-radius: var(--r-xs);
   background: var(--surface-3);
   color: var(--body);
-  font-family: var(--font);
+  font-family: var(--font-rounded);
   font-size: 0.75rem;
   line-height: 1;
 }
@@ -340,9 +363,10 @@ pre,
   border-radius: var(--r-xs);
   background: var(--surface-3);
   color: var(--on-dark-mute);
+  font-family: var(--font-rounded);
   font-size: 0.75rem;
-  font-weight: 500;
-  letter-spacing: 0.4px;
+  font-weight: var(--weight-medium);
+  letter-spacing: var(--track-label);
   line-height: 1.5;
   white-space: nowrap;
 }
