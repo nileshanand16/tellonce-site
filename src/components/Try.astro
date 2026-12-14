@@ -91,7 +91,8 @@ const initial = upsertBlock(OWN_NOTES, first);
         </div>
 
         <div class="pane right">
-          <div class="tabs" role="tablist" aria-label="Tool files">
+          <div class="tabs" role="tablist" aria-label="Tool files" data-tabs>
+            <span class="thumb" aria-hidden="true" data-thumb></span>
             {
               tabs.map((t, i) => (
                 <button
@@ -193,7 +194,12 @@ const initial = upsertBlock(OWN_NOTES, first);
     };
 
     // Lines are built as text, never HTML. The managed block is tinted and [redacted] is marked.
+    // Lines that were not there on the last paint of the same tab glow briefly, so an edit on the left
+    // visibly lands on the right.
+    const seen: Partial<Record<Tab, Set<string>>> = {};
     const paint = (text: string) => {
+      const before = seen[current];
+      seen[current] = new Set(text.split('\n'));
       if (!text) {
         const gone = document.createElement('div');
         gone.className = 'ln gone';
@@ -224,6 +230,7 @@ const initial = upsertBlock(OWN_NOTES, first);
           }
         });
         if (!l) div.append(' ');
+        if (before && l.trim() && !before.has(l)) div.classList.add('new');
         if (l === END) inBlock = false;
         frag.append(div);
       }
@@ -270,6 +277,20 @@ const initial = upsertBlock(OWN_NOTES, first);
       emit();
     };
 
+    // Typing that has not reached the undo history yet becomes one step now.
+    let pending: string | null = null;
+    const flush = () => {
+      if (pending === null) return;
+      window.clearTimeout(timer);
+      if (src.value !== pending) {
+        history.push(pending);
+        if (history.length > 50) history.shift();
+        lastText = src.value;
+        undoBtn.disabled = false;
+      }
+      pending = null;
+    };
+
     const commit = (next: string) => {
       if (next === lastText) return;
       history.push(lastText);
@@ -280,11 +301,13 @@ const initial = upsertBlock(OWN_NOTES, first);
     };
 
     const setText = (next: string) => {
+      flush();
       src.value = next;
       commit(next);
     };
 
     const undo = () => {
+      flush();
       const prev = history.pop();
       if (prev === undefined) return;
       src.value = prev;
@@ -333,9 +356,13 @@ const initial = upsertBlock(OWN_NOTES, first);
       b.addEventListener('click', () => actions[b.dataset.act ?? '']?.());
     }
 
+    // Every keystroke shows up in the tool files at once. Only the undo history waits for a pause,
+    // so one undo takes back a burst of typing rather than a single letter.
     src.addEventListener('input', () => {
+      if (pending === null) pending = lastText;
+      sync();
       window.clearTimeout(timer);
-      timer = window.setTimeout(() => commit(src.value), 350);
+      timer = window.setTimeout(flush, 600);
     });
 
     // Same rules as `tellonce add`: headings and comments are not facts, secrets are refused.
@@ -402,8 +429,26 @@ const initial = upsertBlock(OWN_NOTES, first);
       }
     });
 
+    // The selected pill slides from tab to tab. A CSS transition on transform starts from wherever the
+    // pill is on screen, so quick clicks redirect it mid-way instead of making it jump.
+    const thumb = root.querySelector<HTMLElement>('[data-thumb]')!;
+    const tabList = root.querySelector<HTMLElement>('[data-tabs]')!;
+    const place = (t: HTMLElement) => {
+      const box = tabList.getBoundingClientRect();
+      const r = t.getBoundingClientRect();
+      thumb.style.setProperty('--x', `${r.left - box.left}px`);
+      thumb.style.setProperty('--y', `${r.top - box.top}px`);
+      thumb.style.setProperty('--w', `${r.width}px`);
+      thumb.style.setProperty('--h', `${r.height}px`);
+    };
+    const selected = () => tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? tabs[0];
+    place(selected());
+    requestAnimationFrame(() => tabList.classList.add('ready'));
+    new ResizeObserver(() => place(selected())).observe(tabList);
+
     tabs.forEach((t, i) => {
       t.addEventListener('click', () => {
+        place(t);
         current = t.dataset.tab as Tab;
         tabs.forEach((x) => {
           const on = x === t;
@@ -439,7 +484,7 @@ const initial = upsertBlock(OWN_NOTES, first);
 
 <style>
   .demo {
-    padding-top: 0;
+    padding-top: 2.5rem;
   }
 
   .top {
@@ -530,6 +575,20 @@ const initial = upsertBlock(OWN_NOTES, first);
     font-size: 0.8125rem;
     font-weight: 500;
     cursor: pointer;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease,
+      transform 0.3s var(--spring);
+  }
+
+  /* Every control in the demo answers on press, before the click lands. */
+  .mode:active,
+  .tab:active,
+  .chip:active,
+  .undo:active:not(:disabled),
+  .add .key:active {
+    transform: scale(0.96);
+    transition-duration: var(--press);
   }
 
   .mode:hover {
@@ -598,6 +657,24 @@ const initial = upsertBlock(OWN_NOTES, first);
     display: none;
   }
 
+  /* The field and the message ease in where they appear, rather than popping in. */
+  @media (prefers-reduced-motion: no-preference) {
+    .add:not([hidden]) {
+      animation: appear 0.35s var(--spring) both;
+    }
+
+    .msg:not(:empty) {
+      animation: appear 0.3s var(--spring) both;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
   .add input {
     flex: 1;
     min-width: 0;
@@ -610,6 +687,7 @@ const initial = upsertBlock(OWN_NOTES, first);
 
   .add .key {
     cursor: pointer;
+    transition: transform 0.3s var(--spring);
   }
 
   .msg {
@@ -642,6 +720,11 @@ const initial = upsertBlock(OWN_NOTES, first);
     font: inherit;
     font-size: 0.8125rem;
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease,
+      transform 0.3s var(--spring);
   }
 
   .chip:hover {
@@ -661,6 +744,7 @@ const initial = upsertBlock(OWN_NOTES, first);
   }
 
   .tabs {
+    position: relative;
     display: grid;
     grid-template-columns: repeat(4, 1fr);
     gap: 0.25rem;
@@ -670,7 +754,26 @@ const initial = upsertBlock(OWN_NOTES, first);
     background: var(--surface-2);
   }
 
+  /* One pill that travels between tabs, instead of each tab switching its own background on and off. */
+  .thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--w, 0);
+    height: var(--h, 0);
+    border-radius: var(--r-sm);
+    background: var(--surface-3);
+    transform: translate(var(--x, 0), var(--y, 0));
+  }
+
+  .tabs:global(.ready) .thumb {
+    transition:
+      transform 0.4s var(--spring),
+      width 0.4s var(--spring);
+  }
+
   .tab {
+    position: relative;
     padding: 0.5rem 0.5rem;
     border: 0;
     border-radius: var(--r-sm, 6px);
@@ -679,10 +782,17 @@ const initial = upsertBlock(OWN_NOTES, first);
     font-size: 0.8125rem;
     cursor: pointer;
     white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color 0.2s ease,
+      transform 0.3s var(--spring);
+  }
+
+  .tab:hover {
+    color: var(--body);
   }
 
   .tab[aria-selected='true'] {
-    background: var(--surface-3);
     color: var(--ink);
   }
 
@@ -719,6 +829,19 @@ const initial = upsertBlock(OWN_NOTES, first);
   .out :global(.ln.in) {
     background: rgb(255 255 255 / 0.035);
     color: var(--ink);
+  }
+
+  /* A line that just arrived: a soft orange wash that fades out, since it came from your file. */
+  @media (prefers-reduced-motion: no-preference) {
+    .out :global(.ln.new) {
+      animation: arrive 1.4s ease-out both;
+    }
+  }
+
+  @keyframes arrive {
+    from {
+      background-color: rgb(255 107 44 / 0.2);
+    }
   }
 
   .out :global(.tag) {
@@ -783,6 +906,9 @@ const initial = upsertBlock(OWN_NOTES, first);
     color: var(--ink);
     font: inherit;
     cursor: pointer;
+    transition:
+      transform 0.3s var(--spring),
+      opacity 0.2s ease;
   }
 
   .undo:disabled {
