@@ -12,20 +12,24 @@ import { TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
   <div class="wrap copy">
     <h1 id="hero-title">Stop re&#8209;explaining yourself<br />to every AI tool.</h1>
     <p class="sub">
-      Write how you work once. Tell Once copies it into Claude Code, Codex and Gemini CLI, so every session starts
-      already knowing your rules.
+      Write how you work once. Tell Once copies it into Claude Code, Codex and Gemini CLI, and into Cursor on
+      the Solo plan, so every session starts already knowing your rules.
     </p>
     <div class="ctas">
       {
-        WAITLIST_URL && (
+        WAITLIST_URL ? (
           <a class="btn btn-primary" href={WAITLIST_URL}>
             Join the waitlist
+          </a>
+        ) : (
+          <a class="btn btn-primary" href="#try">
+            Try the demo
           </a>
         )
       }
       <a class="btn btn-secondary" href="#why">Compare with free tools</a>
     </div>
-    <p class="fine">Not released yet · {TRIAL_DAYS} days free at launch · No card, no account</p>
+    <p class="fine"><strong>Not released yet</strong> · {TRIAL_DAYS} days free at launch · No card, no account</p>
   </div>
 </section>
 
@@ -107,8 +111,13 @@ import { TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
 
   .fine {
     margin-top: 1rem;
-    color: var(--ash);
-    font-size: 0.8125rem;
+    color: var(--mute);
+    font-size: 0.875rem;
+  }
+
+  .fine strong {
+    color: var(--ink);
+    font-weight: 500;
   }
 
   @media (max-width: 40rem) {

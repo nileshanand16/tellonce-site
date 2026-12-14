@@ -3,11 +3,8 @@
 // Every number comes from site.js. Checkout is not open, so plans that cannot be bought show no button.
 import {
   CONTACT_URL,
-  DEV_PASS_FREE_MONTHS,
-  FOUNDING_SEATS,
   LICENCE,
   PAYMENT_PROVIDER,
-  PRICE_LIFETIME,
   PROOF,
   STATUS_CHECKED,
   REFUND_DAYS,
@@ -75,8 +72,9 @@ const plans: Plan[] = [
     sub: `or $${SOLO.yearly} a year, save ${yearlySaving(SOLO)}%`,
     features: [
       `Everything in ${TERMINAL.name}`,
-      `${list(soloTools)}, plus ${list(TOOLS_PLANNED)} once built`,
-      'Short version for ChatGPT and Claude.ai',
+      `${list(soloTools)} rules per project (built)`,
+      'Short version for ChatGPT and Claude.ai (built)',
+      `${list(TOOLS_PLANNED)} (planned)`,
       `Up to ${SOLO.devices} computers, kept in sync (planned)`,
       'Profiles and a Mac app (planned)',
     ],
@@ -100,7 +98,7 @@ const plans: Plan[] = [
 ];
 
 const built = [
-  `The terminal tool, version ${PROOF.version}: Claude Code, Codex, Gemini CLI, and Cursor per project`,
+  `The terminal tool, version ${PROOF.version}: Claude Code, Codex, Gemini CLI, and Cursor per project on the Solo plan`,
   'Health check, secret refusal and redaction, private sections, private mode',
   'Backups, undo by id, unsync, and the Claude Code plugin',
   `The ${TRIAL_DAYS} day trial and licence key commands`,
@@ -113,6 +111,22 @@ const notYet = [
 ];
 
 const faqs = [
+  {
+    q: 'I already have a CLAUDE.md. What happens to it?',
+    a: 'tellonce init finds your CLAUDE.md, AGENTS.md and GEMINI.md and moves their text into your one context file. The first sync replaces them with the Tell Once block, and the originals are kept. tellonce unsync puts them back exactly as they were.',
+  },
+  {
+    q: 'Does it change files inside my repos?',
+    a: `No. It writes the files in your home folder that each tool reads for every project. The one exception is ${list(soloTools)} on ${SOLO.name}: tellonce sync --project writes a rules file into the project you choose.`,
+  },
+  {
+    q: 'Can I keep it out of some projects?',
+    a: 'Yes. tellonce projects off switches Claude Code off for a folder, or set it to only the projects you switch on. You can also switch it off for one Claude Code session.',
+  },
+  {
+    q: 'How do I remove it?',
+    a: 'Run tellonce unsync. It takes its block out of every file, puts imported files back and deletes the files it created. Then uninstall it like any npm tool.',
+  },
   {
     q: 'What does the free trial cover?',
     a: `${TRIAL_DAYS} days of everything in ${TERMINAL.name}: ${list(terminalTools)}. No card. ${list(soloTools)} and the short version for ChatGPT and Claude.ai need ${SOLO.name}.`,
@@ -195,13 +209,6 @@ const faqs = [
     </div>
 
     <ul class="offers" data-reveal>
-      <li>
-        <strong>Founding offer.</strong> {TERMINAL.name} for life, ${PRICE_LIFETIME} once, for the first {FOUNDING_SEATS} buyers.
-      </li>
-      <li>
-        <strong>Dev Pass.</strong> {DEV_PASS_FREE_MONTHS} months free, then half price for the rest of your first year. We check your
-        public GitHub.
-      </li>
       <li><strong>{STUDENT_DISCOUNT}% off for students</strong> with a school email or the GitHub Student Pack.</li>
       <li>
         <strong>{REFUND_DAYS} day refund.</strong> Sold through {PAYMENT_PROVIDER}, who handle payment, tax and receipts.
@@ -209,7 +216,7 @@ const faqs = [
     </ul>
 
     <div class="faq" id="faq" data-reveal>
-      <h3 class="faq-title">Questions about paying</h3>
+      <h3 class="faq-title">Questions</h3>
       {
         faqs.map((f) => (
           <details>

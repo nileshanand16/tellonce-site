@@ -38,9 +38,9 @@ export const TOOLS_PLANNED = ['VS Code Copilot', 'Antigravity', 'Windsurf'];
 
 // Legal details. Fill these in before the site goes live; empty values show a visible "to fill" marker.
 export const LEGAL = {
-  owner: '', // Your full legal name, or your company name if you register one.
+  owner: 'Nilesh Anand', // Your full legal name, or your company name if you register one.
   email: '', // A support address people can write to.
-  country: '', // Where you live or the company is registered. Sets which laws and courts apply.
+  country: 'India', // Where you live or the company is registered. Sets which laws and courts apply.
   updated: '14 December 2026',
 };
 

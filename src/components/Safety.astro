@@ -27,7 +27,7 @@ const changes = [
 const kept = [
   {
     title: 'Secrets',
-    body: 'Passwords and API keys are refused when you add them. Phone numbers and emails become [redacted] before a tool sees them.',
+    body: 'tellonce add refuses lines that look like a password or key. Anything that slips into your file, plus phone numbers and emails, becomes [redacted] before a tool sees it.',
   },
   { title: 'Private sections', body: 'Add (private) to a heading and that part stays in your file. It is never synced.' },
   { title: 'Off the record', body: 'Saves nothing new for one Claude Code session, or everywhere. Switches back after 12 hours by default.' },
@@ -95,9 +95,9 @@ const kept = [
           <p class="ask-q">Save to your context?</p>
           <p class="ask-fact">"We use Postgres 16 for every new service." <span>→ Decisions</span></p>
           <div class="ask-opts" aria-hidden="true">
-            <span class="opt opt-on">Yes</span>
-            <span class="opt">No</span>
-            <span class="opt">Edit</span>
+            <span class="opt opt-on">❯ 1. Yes</span>
+            <span class="opt">2. No</span>
+            <span class="opt">3. Edit</span>
           </div>
         </div>
         <p class="later">
@@ -167,6 +167,12 @@ const kept = [
     max-width: 34rem;
     color: var(--mute);
     font-size: 0.9375rem;
+  }
+
+  /* On wide screens the panel follows the longer text column instead of leaving a gap under it. */
+  .row > .panel {
+    position: sticky;
+    top: 6rem;
   }
 
   .panel {
@@ -250,24 +256,21 @@ const kept = [
   }
 
   .ask-opts {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 1.25rem;
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 1rem;
+    font-family: var(--font-mono);
+    font-size: 0.8125rem;
   }
 
   .opt {
-    padding: 0.375rem 0.875rem;
-    border: 1px solid var(--hairline-strong);
-    border-radius: var(--r-md);
-    color: var(--body);
-    font-size: 0.875rem;
-    font-weight: 500;
+    padding-left: 1.1rem;
+    color: var(--mute);
   }
 
   .opt-on {
-    border-color: var(--primary);
-    background: var(--primary);
-    color: var(--on-primary);
+    padding-left: 0;
+    color: var(--ink);
   }
 
   .promises {
@@ -327,6 +330,10 @@ const kept = [
   @media (max-width: 64rem) {
     .row {
       grid-template-columns: 1fr;
+    }
+
+    .row > .panel {
+      position: static;
     }
 
     .row + .row,

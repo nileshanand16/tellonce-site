@@ -235,7 +235,7 @@ const chips = [
       const { args, flags } = argv(list);
       const [cmd, ...rest] = args;
       if (flags.version || cmd === 'version') return plain(CLI_VERSION);
-      if (flags.help || !cmd || cmd === 'help') return plain(HELP);
+      if (flags.help || !cmd || cmd === 'help') return plain(HELP, 'pre');
       switch (cmd) {
         case 'status':
           return status();
@@ -363,6 +363,10 @@ const chips = [
     overflow-wrap: anywhere;
   }
 
+  .lines :global(.ln .pre) {
+    white-space: pre;
+  }
+
   .lines :global(.ln .dim),
   .lines :global(.ln .ps) {
     color: var(--ash);
@@ -473,6 +477,11 @@ const chips = [
     .screen {
       height: 20rem;
       font-size: 0.75rem;
+    }
+
+    /* 16px stops iOS Safari zooming in when the input is tapped. */
+    .prompt input {
+      font-size: 1rem;
     }
   }
 </style>

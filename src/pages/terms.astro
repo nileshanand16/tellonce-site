@@ -30,7 +30,7 @@ import {
 
   <h2>1. Agreement</h2>
   <p>
-    These terms are an agreement between you and {LEGAL.owner || <span class="todo">owner name</span>} ("we", "us"),
+    These terms are an agreement between you and {LEGAL.owner} ("we", "us"),
     the maker of Tell Once. By downloading, installing or buying Tell Once, you agree to them. If you do not agree,
     please do not use it.
   </p>
@@ -128,13 +128,18 @@ import {
 
   <h2>12. Law</h2>
   <p>
-    These terms are governed by the laws of {LEGAL.country || <span class="todo">country</span>}. If you live in a
+    These terms are governed by the laws of {LEGAL.country}. If you live in a
     country whose consumer law gives you more protection, that protection still applies.
   </p>
 
   <h2>13. Contact</h2>
   <p>
-    Questions, refunds or anything else:{' '}
-    {LEGAL.email ? <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> : <span class="todo">support email</span>}.
+    {LEGAL.email ? (
+      <>
+        Questions, refunds or anything else: <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>.
+      </>
+    ) : (
+      'A support email address will be listed here before checkout opens.'
+    )}
   </p>
 </Legal>

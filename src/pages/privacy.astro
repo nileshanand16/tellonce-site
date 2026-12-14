@@ -1,6 +1,6 @@
 ---
 import Legal from '../layouts/Legal.astro';
-import { LEGAL, LICENCE, PAYMENT_PROVIDER, PAYMENT_PROVIDER_PRIVACY, PROMISES } from '../data/site.js';
+import { LEGAL, LICENCE, PAYMENT_PROVIDER, PAYMENT_PROVIDER_PRIVACY, PROMISES, WAITLIST_URL } from '../data/site.js';
 ---
 
 <Legal
@@ -20,8 +20,13 @@ import { LEGAL, LICENCE, PAYMENT_PROVIDER, PAYMENT_PROVIDER_PRIVACY, PROMISES } 
 
   <h2>Who we are</h2>
   <p>
-    Tell Once is made by {LEGAL.owner || <span class="todo">owner name</span>} ("we", "us"). For any privacy question,
-    write to {LEGAL.email ? <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a> : <span class="todo">support email</span>}.
+    Tell Once is made by {LEGAL.owner} in {LEGAL.country} ("we", "us"). {LEGAL.email ? (
+      <>
+        For any privacy question, write to <a href={`mailto:${LEGAL.email}`}>{LEGAL.email}</a>.
+      </>
+    ) : (
+      'A support email address will be listed here before checkout opens.'
+    )}
   </p>
 
   <h2>What the app does on your computer</h2>
@@ -43,9 +48,9 @@ import { LEGAL, LICENCE, PAYMENT_PROVIDER, PAYMENT_PROVIDER_PRIVACY, PROMISES } 
     The app connects to the internet for one thing: checking your licence key with {PAYMENT_PROVIDER}. During the free
     trial there is no key, so nothing goes online. When you add, recheck or remove a key, the app sends the key, a label
     for your computer that only names its system type (for example "Tell Once CLI (darwin)"), and an id for this copy of
-    the app. Like any website, {PAYMENT_PROVIDER} also sees your IP address. The app checks the key again about every
-    {LICENCE.recheckDays} days when you are online, and asks you to connect once if it has not been able to check for
-    {LICENCE.offlineGraceDays} days. Your context file is never part of this.
+    the app. Like any website, {PAYMENT_PROVIDER} also sees your IP address. The app checks the key again about every {LICENCE.recheckDays}
+    days when you are online, and asks you to connect once if it has not been able to check for {LICENCE.offlineGraceDays}
+    days. Your context file is never part of this.
   </p>
 
   <h2>What your AI tools do with it</h2>
@@ -67,9 +72,10 @@ import { LEGAL, LICENCE, PAYMENT_PROVIDER, PAYMENT_PROVIDER_PRIVACY, PROMISES } 
 
   <h2>Early access list</h2>
   <p>
-    If you join early access, we keep your email address to send you your download link and a small number of launch
-    updates. The signup form is run by a form provider, which stores your answers for us. Every email has a way to
-    unsubscribe, and you can ask us to delete your address at any time.
+    {WAITLIST_URL ? 'If you join early access, we keep' : 'The early access list is not open yet. When it opens and you join, we will keep'} your
+    email address to send you your download link and a small number of launch updates. The signup form will be run by a
+    form provider, which stores your answers for us. Every email has a way to unsubscribe, and you can ask us to delete
+    your address at any time.
   </p>
 
   <h2>Buying a licence</h2>

@@ -3,7 +3,7 @@
 import { TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
 
 const launch = [
-  { cmd: 'npm install -g tellonce', note: 'Install the terminal tool.' },
+  { cmd: 'npm install -g tellonce', note: 'Install the terminal tool. Not on npm yet.' },
   { cmd: 'tellonce init', note: 'Creates your file and imports what you already have.' },
   { cmd: 'tellonce sync', note: `Writes it into your tools. Your ${TRIAL_DAYS} day trial starts the first time Tell Once checks it, usually here.` },
 ];
@@ -35,7 +35,7 @@ const launch = [
     <div class="term" aria-label="How getting started will work">
       <div class="term-bar">
         <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="term-cap">Getting started will take three commands</span>
+        <span class="term-cap">At launch: three commands</span>
       </div>
       <ol>
         {

@@ -826,7 +826,7 @@ const initial = upsertBlock(OWN_NOTES, first);
     }
 
     .src {
-      min-height: 25rem;
+      min-height: 18rem;
       font-size: 0.8125rem;
     }
   }
@@ -839,6 +839,14 @@ const initial = upsertBlock(OWN_NOTES, first);
     .hint,
     .out :global(.tag) {
       display: none;
+    }
+  }
+
+  /* 16px stops iOS Safari zooming in when a demo field is tapped. */
+  @media (max-width: 40rem) {
+    .src,
+    .add input {
+      font-size: 1rem;
     }
   }
 </style>
