@@ -63,7 +63,7 @@ const initial = upsertBlock(OWN_NOTES, first);
             <button type="button" role="tab" class="mode" id="mode-term" aria-selected="false" aria-controls="panel-term" tabindex="-1" data-mode="term">
               Terminal
             </button>
-            <span class="hint">Headings marked (private) stay here</span>
+            <span class="hint">Click the file and change a rule</span>
           </div>
 
           <div class="panel" id="panel-edit" role="tabpanel" aria-labelledby="mode-edit" data-panel="edit">
@@ -396,7 +396,7 @@ const initial = upsertBlock(OWN_NOTES, first);
         b.tabIndex = on ? 0 : -1;
       });
       panels.forEach((p) => (p.hidden = p.dataset.panel !== mode));
-      if (hint) hint.textContent = mode === 'term' ? 'Same file, changed by commands' : 'Headings marked (private) stay here';
+      if (hint) hint.textContent = mode === 'term' ? 'Same file, changed by commands' : 'Click the file and change a rule';
       if (focus && mode === 'term') root.querySelector<HTMLInputElement>('#term-input')?.focus({ preventScroll: true });
     };
     modes.forEach((b, i) => {
@@ -485,7 +485,7 @@ const initial = upsertBlock(OWN_NOTES, first);
 
 <style>
   .demo {
-    padding-top: clamp(3rem, 6vw, 5rem);
+    padding-top: clamp(1.5rem, 3vw, 2.5rem);
   }
 
   .add-open {
@@ -546,6 +546,7 @@ const initial = upsertBlock(OWN_NOTES, first);
 
   .modes {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.25rem;
   }
@@ -585,10 +586,17 @@ const initial = upsertBlock(OWN_NOTES, first);
     color: var(--ink);
   }
 
+  /* The one prompt a first time visitor needs: where to start. */
   .hint {
     margin-left: auto;
-    color: var(--ash);
+    color: var(--ink);
     font-size: var(--fs-caption);
+    font-weight: var(--weight-medium);
+  }
+
+  .hint::after {
+    content: ' \2193';
+    color: var(--accent-text);
   }
 
   .panel {
@@ -939,9 +947,13 @@ const initial = upsertBlock(OWN_NOTES, first);
       grid-template-columns: repeat(2, 1fr);
     }
 
-    .hint,
     .out :global(.tag) {
       display: none;
+    }
+
+    .hint {
+      flex-basis: 100%;
+      margin: 0.5rem 0 0;
     }
   }
 

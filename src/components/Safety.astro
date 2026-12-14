@@ -1,6 +1,6 @@
 ---
-// Safety: six things a visitor worries about, as a grid of cards. Each card has a sentence and a moving picture of
-// the real files, set in an inset well. Then everything else as a small tree, the same branching shape as the hero.
+// Safety: the three things a visitor worries about most, each with a sentence and a moving picture of the real files.
+// Then everything else as a small tree, the same branching shape as the hero.
 // Every line is true of the CLI today.
 // The six promises (PROMISES in site.js) are spelled out on the privacy page, not here.
 
@@ -10,7 +10,9 @@ const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const promises = [
   { b: 'local', t: 'Your file never leaves your computer.' },
   { b: 'no account', t: 'Nothing to sign up for. No tracking.' },
-  { b: 'backed up', t: 'Every file is copied before Tell Once touches it.' },
+  { b: 'undo', t: 'Every file is backed up before it changes. Go back on any of your last 20 changes.' },
+  { b: 'off the record', t: 'Nothing is saved, for one Claude Code session or everywhere. It turns itself off after 12 hours.' },
+  { b: 'asks first', t: 'With the Claude Code plugin, Claude offers to save what you tell it. Nothing is written without a yes.' },
   { b: 'preview', t: 'See each change first with <code>--dry-run</code>.' },
   { b: 'clean exit', t: '<code>tellonce unsync</code> removes it all.' },
 ];
@@ -71,51 +73,6 @@ const promises = [
           </div>
         </div>
       </article>
-
-      <article class="tile">
-        <header class="t-head">
-          <h3>Off the record</h3>
-        </header>
-        <p class="t-desc">Turn it on and nothing is saved, for one Claude Code session or everywhere. It turns itself off after 12 hours.</p>
-        <div class="t-art record" aria-hidden="true">
-          <div class="switch-row">
-            <span>Off the record</span>
-            <span class="switch"><i></i></span>
-          </div>
-          <p class="said">We are moving to Postgres 17 next week.</p>
-          <p class="r-status"><span class="r-saved">Saved to My rules</span><span class="r-not">Not saved</span></p>
-          <p class="timer">Turns off by itself in 12 hours</p>
-        </div>
-      </article>
-
-      <article class="tile">
-        <header class="t-head">
-          <h3>Undo any change</h3>
-        </header>
-        <p class="t-desc">Every file is backed up before it changes. Go back on any of your last 20 changes, or undo an undo.</p>
-        <div class="t-art undo" aria-hidden="true">
-          <p class="u-row"><span>Synced 4 files</span><span class="u-when">just now</span></p>
-          <p class="u-row u-pick"><span>Added a rule to My rules</span><span class="u-when">2 min ago</span><span class="u-done">Undone</span></p>
-          <p class="u-row"><span>Imported CLAUDE.md</span><span class="u-when">yesterday</span></p>
-          <p class="u-row"><span>First sync</span><span class="u-when">3 days ago</span></p>
-        </div>
-      </article>
-
-      <article class="tile">
-        <header class="t-head">
-          <h3>Asks before saving</h3>
-        </header>
-        <p class="t-desc">With the Claude Code plugin, Claude offers to save what you tell it. Nothing is written without a yes.</p>
-        <div class="t-art ask" aria-hidden="true">
-          <p class="me">We use Postgres 17 for every new service.</p>
-          <div class="q">
-            <p>Save to your context?</p>
-            <p class="fact">"Use Postgres 17 for new services" → My rules</p>
-            <p class="opts"><span class="yes">Yes</span><span>No</span><span>Edit</span></p>
-          </div>
-          <p class="a-done">Saved to My rules</p>
-        </div>
-      </article>
     </div>
 
     <div class="promises" id="privacy" data-reveal>
@@ -161,7 +118,7 @@ const promises = [
 </script>
 
 <style>
-  /* Six points in a grid: three across on wide screens, two on tablets, one on phones.
+  /* Three points side by side on wide screens, one under another on smaller ones.
      Each is a sub heading of the file, a sentence, and a picture of the real files in a bordered panel. */
   .cards {
     display: grid;
@@ -225,15 +182,10 @@ const promises = [
     margin-top: 1.25rem;
   }
 
-  @media (max-width: 64rem) {
-    .cards {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-    }
-  }
-
-  @media (max-width: 40rem) {
+  @media (max-width: 56rem) {
     .cards {
       grid-template-columns: 1fr;
+      max-width: 30rem;
     }
   }
 
@@ -515,256 +467,6 @@ const promises = [
     100% {
       opacity: 0;
     }
-  }
-
-  /* 4. Off the record: the switch flips on, and the same sentence goes from saved to not saved. */
-  .switch-row {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.625rem 0.75rem;
-    border-radius: var(--r-sm);
-    background: var(--surface-2);
-    color: var(--ink);
-    font-family: var(--font);
-    font-size: var(--fs-small);
-  }
-
-  .switch {
-    position: relative;
-    width: 2.25rem;
-    height: 1.25rem;
-    border-radius: 999px;
-    background: var(--surface-4);
-  }
-
-  .switch i {
-    position: absolute;
-    top: 0.125rem;
-    left: 0.125rem;
-    width: 1rem;
-    height: 1rem;
-    border-radius: 50%;
-    background: var(--mute);
-  }
-
-  .said {
-    padding: 0.75rem 0.875rem;
-    border-radius: 14px 14px 14px 4px;
-    background: var(--surface-4);
-    color: var(--ink);
-    font-family: var(--font);
-  }
-
-  .r-status {
-    display: grid;
-    font-family: var(--font);
-    font-size: var(--fs-caption);
-  }
-
-  .r-status span {
-    grid-area: 1 / 1;
-  }
-
-  .r-saved {
-    color: var(--green);
-  }
-
-  .r-not {
-    color: var(--blue);
-    opacity: 0;
-  }
-
-  .timer {
-    color: var(--ash);
-  }
-
-  /* 5. Undo: a highlight moves down the list of changes and one of them is undone. */
-  .u-row {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    gap: 0.75rem;
-    padding: 0.625rem 0.75rem;
-    border: 1px solid transparent;
-    border-radius: var(--r-sm);
-    background: var(--surface-2);
-    color: var(--ink);
-    font-family: var(--font);
-    font-size: var(--fs-small);
-  }
-
-  .u-when {
-    color: var(--ash);
-    font-size: var(--fs-caption);
-  }
-
-  .u-pick {
-    border-color: var(--violet);
-    background: var(--violet-soft);
-  }
-
-  .u-done {
-    position: absolute;
-    right: 0.75rem;
-    top: 50%;
-    padding: 0.0625rem 0.375rem;
-    border-radius: var(--r-xs);
-    background: var(--violet-soft);
-    color: var(--violet);
-    font-size: var(--fs-caption);
-    transform: translateY(-50%);
-    opacity: 0;
-  }
-
-  /* 6. Asks: you say something, Claude asks, Yes is picked, and it is saved. */
-  .me {
-    justify-self: end;
-    max-width: 85%;
-    padding: 0.625rem 0.875rem;
-    border-radius: 14px 14px 4px 14px;
-    background: var(--surface-4);
-    color: var(--ink);
-    font-family: var(--font);
-  }
-
-  .q {
-    padding: 0.75rem 0.875rem;
-    border-radius: var(--r-sm);
-    background: var(--surface-2);
-    font-family: var(--font);
-  }
-
-  .q > p:first-child {
-    color: var(--ink);
-    font-weight: 500;
-  }
-
-  .fact {
-    margin-top: 0.25rem !important;
-    color: var(--mute);
-    font-size: var(--fs-caption);
-  }
-
-  .opts {
-    display: flex;
-    gap: 0.5rem;
-    margin-top: 0.625rem !important;
-  }
-
-  .opts span {
-    padding: 0.1875rem 0.625rem;
-    border: 1px solid var(--hairline);
-    border-radius: var(--r-pill);
-    color: var(--body);
-    font-size: var(--fs-caption);
-  }
-
-  .a-done {
-    color: var(--green);
-    font-family: var(--font);
-    font-size: var(--fs-caption);
-    opacity: 0;
-  }
-
-  @media (prefers-reduced-motion: no-preference) {
-    .switch {
-      animation: sw-bg 8s var(--ease) infinite;
-    }
-
-    .switch i {
-      animation: sw-knob 8s var(--ease) infinite;
-    }
-
-    .r-saved {
-      animation: off-show 8s var(--ease) infinite;
-    }
-
-    .r-not {
-      animation: on-show 8s var(--ease) infinite;
-    }
-
-    .u-pick {
-      animation: pick 7s var(--ease) infinite;
-    }
-
-    .u-pick > span:not(.u-done) {
-      animation: strike 7s var(--ease) infinite;
-    }
-
-    .u-done {
-      animation: on-show 7s var(--ease) infinite;
-    }
-
-    .u-pick .u-when {
-      animation: off-show 7s var(--ease) infinite;
-    }
-
-    .yes {
-      animation: yes 7s var(--ease) infinite;
-    }
-
-    .a-done {
-      animation: on-show 7s var(--ease) infinite;
-    }
-  }
-
-  /* Without motion: the switch is on, the change is undone, Yes is picked. */
-  @media (prefers-reduced-motion: reduce) {
-    .switch {
-      background: var(--blue);
-    }
-
-    .switch i {
-      left: 1.125rem;
-      background: #fff;
-    }
-
-    .r-saved,
-    .u-pick .u-when {
-      opacity: 0;
-    }
-
-    .r-not,
-    .u-done,
-    .a-done {
-      opacity: 1;
-    }
-  }
-
-  @keyframes sw-bg {
-    0%, 30%, 92%, 100% { background: var(--surface-4); }
-    38%, 84% { background: var(--blue); }
-  }
-
-  @keyframes sw-knob {
-    0%, 30%, 92%, 100% { left: 0.125rem; background: var(--mute); }
-    38%, 84% { left: 1.125rem; background: #fff; }
-  }
-
-  @keyframes off-show {
-    0%, 36%, 90%, 100% { opacity: 1; }
-    42%, 84% { opacity: 0; }
-  }
-
-  @keyframes on-show {
-    0%, 40%, 90%, 100% { opacity: 0; }
-    46%, 84% { opacity: 1; }
-  }
-
-  @keyframes pick {
-    0%, 15%, 92%, 100% { border-color: transparent; background: var(--surface-2); }
-    22%, 86% { border-color: var(--violet); background: var(--violet-soft); }
-  }
-
-  @keyframes strike {
-    0%, 40%, 90%, 100% { opacity: 1; }
-    46%, 84% { opacity: 0.35; }
-  }
-
-  @keyframes yes {
-    0%, 25%, 92%, 100% { border-color: var(--hairline); background: transparent; color: var(--body); }
-    32%, 86% { border-color: var(--pink); background: var(--pink-soft); color: var(--pink); }
   }
 
   /* Everything else: a tree with one root and six branches, drawn with borders. */
