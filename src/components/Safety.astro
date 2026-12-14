@@ -19,17 +19,13 @@ const promises = [
 <section class="section" id="safety" aria-labelledby="safety-title">
   <div class="wrap">
     <div class="head" data-reveal>
-      <p class="eyebrow">Safety</p>
-      <h2 class="title" id="safety-title">Safe to point at your real setup.</h2>
+      <h2 class="title" id="safety-title">Safety</h2>
       <p class="lead">It never reads your code or your chats. It only writes the files your tools already read.</p>
     </div>
 
     <div class="cards" data-cards data-reveal>
-      <article class="tile" style="--c: var(--green); --c-soft: var(--green-soft)">
+      <article class="tile">
         <header class="t-head">
-          <span class="t-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20"><rect x="4.5" y="10.5" width="15" height="10" rx="2" /><path d="M8 10.5V7.5a4 4 0 0 1 8 0v3" /></svg>
-          </span>
           <h3>Secrets are hidden</h3>
         </header>
         <p class="t-desc">Keys, tokens, phone numbers and emails it recognises become [redacted] before any tool sees them.</p>
@@ -42,11 +38,8 @@ const promises = [
         </div>
       </article>
 
-      <article class="tile" style="--c: var(--yellow); --c-soft: var(--yellow-soft)">
+      <article class="tile">
         <header class="t-head">
-          <span class="t-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z" /><path d="M4 4l16 16" /></svg>
-          </span>
           <h3>Private sections stay here</h3>
         </header>
         <p class="t-desc">Add (private) to a heading and that part never leaves your computer.</p>
@@ -58,11 +51,8 @@ const promises = [
         </div>
       </article>
 
-      <article class="tile" style="--c: var(--accent-text); --c-soft: var(--accent-soft)">
+      <article class="tile">
         <header class="t-head">
-          <span class="t-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M6 3.5h8l4 4v13H6z" /><path d="M14 3.5v4h4M9 12h6M9 15.5h6" /></svg>
-          </span>
           <h3>Your own notes are left alone</h3>
         </header>
         <p class="t-desc">It writes one marked block. Anything you wrote around it stays as it is.</p>
@@ -82,11 +72,8 @@ const promises = [
         </div>
       </article>
 
-      <article class="tile" style="--c: var(--blue); --c-soft: var(--blue-soft)">
+      <article class="tile">
         <header class="t-head">
-          <span class="t-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20"><circle cx="12" cy="12" r="8.5" /><path d="M6 6l12 12" /></svg>
-          </span>
           <h3>Off the record</h3>
         </header>
         <p class="t-desc">Turn it on and nothing is saved, for one Claude Code session or everywhere. It turns itself off after 12 hours.</p>
@@ -101,11 +88,8 @@ const promises = [
         </div>
       </article>
 
-      <article class="tile" style="--c: var(--violet); --c-soft: var(--violet-soft)">
+      <article class="tile">
         <header class="t-head">
-          <span class="t-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4 4v6h6" /><path d="M4.6 10A8 8 0 1 1 6 16.5" /></svg>
-          </span>
           <h3>Undo any change</h3>
         </header>
         <p class="t-desc">Every file is backed up before it changes. Go back on any of your last 20 changes, or undo an undo.</p>
@@ -117,11 +101,8 @@ const promises = [
         </div>
       </article>
 
-      <article class="tile" style="--c: var(--pink); --c-soft: var(--pink-soft)">
+      <article class="tile">
         <header class="t-head">
-          <span class="t-icon" aria-hidden="true">
-            <svg viewBox="0 0 24 24" width="20" height="20"><path d="M4.5 5.5h15v10h-8l-4 3.5v-3.5h-3z" /><path d="M9 10.5h6" /></svg>
-          </span>
           <h3>Asks before saving</h3>
         </header>
         <p class="t-desc">With the Claude Code plugin, Claude offers to save what you tell it. Nothing is written without a yes.</p>
@@ -180,22 +161,18 @@ const promises = [
 </script>
 
 <style>
-  /* Six cards in a grid: three across on wide screens, two on tablets, one on phones. */
+  /* Six points in a grid: three across on wide screens, two on tablets, one on phones.
+     Each is a sub heading of the file, a sentence, and a picture of the real files in a bordered panel. */
   .cards {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
-    margin-top: 3.5rem;
+    gap: 3rem 2rem;
+    margin-top: 3rem;
   }
 
   .tile {
     display: flex;
     flex-direction: column;
-    padding: 1.75rem;
-    border-radius: var(--r-xl);
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
-    overflow: hidden;
   }
 
   /* Pictures hold still until their card is in view (the script adds .live). */
@@ -208,55 +185,35 @@ const promises = [
     animation-play-state: running !important;
   }
 
-  .t-head {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 1rem;
-  }
-
-  .t-icon {
-    flex: none;
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    border-radius: var(--r-md);
-    background: var(--c-soft);
-    color: var(--c);
-  }
-
-  .t-icon svg {
-    fill: none;
-    stroke: currentColor;
-    stroke-width: 1.8;
-    stroke-linecap: round;
-    stroke-linejoin: round;
-  }
-
   .tile h3 {
-    font-size: var(--fs-heading);
+    font-family: var(--font-mono);
+    font-size: 1.0625rem;
     font-weight: var(--weight-semibold);
-    line-height: 1.2;
-    letter-spacing: var(--track-heading);
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+  }
+
+  .tile h3::before {
+    content: '## ';
+    color: var(--accent-text);
   }
 
   .t-desc {
-    margin-top: 0.625rem;
+    margin-top: 0.5rem;
     color: var(--mute);
     font-size: var(--fs-small);
   }
 
-  /* The picture sits in an inset well at the bottom of the card. */
   .t-art {
     display: grid;
-    min-height: 15rem;
+    min-height: 14rem;
     align-content: center;
     gap: 0.625rem;
     margin-top: auto;
-    padding: 1.25rem;
+    padding: 1.125rem;
+    border: 1px solid var(--hairline);
     border-radius: var(--r-lg);
-    background: var(--surface-2);
+    background: var(--surface);
     color: var(--body);
     font-family: var(--font-mono);
     font-feature-settings: normal;
@@ -265,7 +222,7 @@ const promises = [
   }
 
   .t-desc + .t-art {
-    margin-top: 1.5rem;
+    margin-top: 1.25rem;
   }
 
   @media (max-width: 64rem) {
@@ -344,7 +301,7 @@ const promises = [
     gap: 0.75rem;
     padding: 0.625rem 0.75rem;
     border-radius: var(--r-sm);
-    background: var(--surface);
+    background: var(--surface-2);
   }
 
   .p-row .h {
@@ -567,7 +524,7 @@ const promises = [
     justify-content: space-between;
     padding: 0.625rem 0.75rem;
     border-radius: var(--r-sm);
-    background: var(--surface);
+    background: var(--surface-2);
     color: var(--ink);
     font-family: var(--font);
     font-size: var(--fs-small);
@@ -631,7 +588,7 @@ const promises = [
     padding: 0.625rem 0.75rem;
     border: 1px solid transparent;
     border-radius: var(--r-sm);
-    background: var(--surface);
+    background: var(--surface-2);
     color: var(--ink);
     font-family: var(--font);
     font-size: var(--fs-small);
@@ -674,8 +631,7 @@ const promises = [
   .q {
     padding: 0.75rem 0.875rem;
     border-radius: var(--r-sm);
-    background: var(--surface);
-    box-shadow: inset 0 0 0 1px var(--pink-soft);
+    background: var(--surface-2);
     font-family: var(--font);
   }
 
@@ -797,7 +753,7 @@ const promises = [
   }
 
   @keyframes pick {
-    0%, 15%, 92%, 100% { border-color: transparent; background: var(--surface); }
+    0%, 15%, 92%, 100% { border-color: transparent; background: var(--surface-2); }
     22%, 86% { border-color: var(--violet); background: var(--violet-soft); }
   }
 
@@ -816,17 +772,21 @@ const promises = [
     display: grid;
     grid-template-columns: minmax(0, 1fr) minmax(0, 1.6fr);
     gap: 2rem 4rem;
-    margin-top: 1.25rem;
-    padding: clamp(1.75rem, 4vw, 3rem);
-    border-radius: var(--r-xl);
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
+    margin-top: 4rem;
+    padding-top: 2.5rem;
+    border-top: 1px solid var(--hairline);
   }
 
   .p-side h3 {
-    font-size: var(--fs-heading);
+    font-family: var(--font-mono);
+    font-size: 1.0625rem;
     font-weight: var(--weight-semibold);
     letter-spacing: var(--track-heading);
+  }
+
+  .p-side h3::before {
+    content: '## ';
+    color: var(--accent-text);
   }
 
   .caveat {

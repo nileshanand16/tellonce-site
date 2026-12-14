@@ -168,10 +168,9 @@ const paid = plans.filter((p) => !p.trial);
 <section class="section" id="pricing" aria-labelledby="pricing-title">
   <div class="wrap">
     <div class="head" data-reveal>
-      <p class="eyebrow">Pricing</p>
-      <h2 class="title" id="pricing-title">{`From $${TERMINAL.monthly} a month. Free for ${TRIAL_DAYS} days first.`}</h2>
+      <h2 class="title" id="pricing-title">Pricing</h2>
       <p class="lead">
-        {`Free for ${TRIAL_DAYS} days in your terminal: ${list(terminalTools)}. Using ${list(soloTools)} or ChatGPT? That is ${SOLO.name}.`}
+        {`${TRIAL_DAYS} days free, then from $${TERMINAL.monthly} a month. ${TERMINAL.name} covers ${list(terminalTools)}. Using ${list(soloTools)} or ChatGPT? That is ${SOLO.name}.`}
       </p>
     </div>
 
@@ -229,7 +228,7 @@ const paid = plans.filter((p) => !p.trial);
 
     <div class="buy" id="buy" data-reveal>
       <div class="buy-head">
-        <h3 class="title-sm">How buying works</h3>
+        <h3 class="sub-h">How buying works</h3>
         <p class="buy-note">Not on sale yet. This is how it works from launch day.</p>
       </div>
       <ol class="steps">
@@ -312,19 +311,13 @@ const paid = plans.filter((p) => !p.trial);
     gap: 0.5rem 3rem;
     margin-top: 3.5rem;
     padding: 1.5rem 2rem;
+    border: 1px solid var(--hairline);
     border-radius: var(--r-xl);
     background: var(--surface);
-    box-shadow: var(--shadow-card);
   }
 
   .trial-main {
     grid-area: main;
-  }
-
-  .trial h3 {
-    font-size: var(--fs-small);
-    font-weight: var(--weight-semibold);
-    color: var(--mute);
   }
 
   .trial-price {
@@ -359,27 +352,30 @@ const paid = plans.filter((p) => !p.trial);
     grid-area: cta;
   }
 
+  /* The paid plans: one bordered table, columns divided by hairlines, like a file split into sections. */
   .plans {
     display: grid;
     grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 1.25rem;
-    margin-top: 1.25rem;
+    margin-top: 1rem;
+    overflow: hidden;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-xl);
+    background: var(--surface);
   }
 
   .plan {
     display: flex;
     flex-direction: column;
     padding: 2rem;
-    border-radius: var(--r-xl);
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
   }
 
-  /* The plan to start with: an orange ring, the logo's colour, as the one highlighted choice. */
+  .plan + .plan {
+    border-left: 1px solid var(--hairline);
+  }
+
+  /* The plan to start with: a bar in the logo's orange along its top edge. */
   .plan.featured {
-    box-shadow:
-      0 0 0 2px var(--accent),
-      var(--shadow-card);
+    box-shadow: inset 0 3px 0 var(--accent);
   }
 
   .plan-top {
@@ -389,9 +385,17 @@ const paid = plans.filter((p) => !p.trial);
     gap: 0.5rem 0.75rem;
   }
 
-  .plan h3 {
-    font-size: var(--fs-heading);
-    letter-spacing: var(--track-heading);
+  .plan h3,
+  .trial h3 {
+    font-family: var(--font-mono);
+    font-size: 1.0625rem;
+    letter-spacing: -0.01em;
+  }
+
+  .plan h3::before,
+  .trial h3::before {
+    content: '## ';
+    color: var(--accent-text);
   }
 
   .pick {
@@ -500,6 +504,23 @@ const paid = plans.filter((p) => !p.trial);
     gap: 0.5rem 2rem;
   }
 
+  /* Sub headings inside Pricing: the same "##" lines as the plan names. */
+  .sub-h,
+  .offers-title,
+  .status-q {
+    font-family: var(--font-mono);
+    font-size: 1.0625rem;
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.01em;
+  }
+
+  .sub-h::before,
+  .offers-title::before,
+  .status-q::before {
+    content: '## ';
+    color: var(--accent-text);
+  }
+
   .buy-note {
     color: var(--mute);
     font-size: var(--fs-small);
@@ -580,7 +601,6 @@ const paid = plans.filter((p) => !p.trial);
     flex-wrap: wrap;
     align-items: center;
     gap: 0.625rem;
-    font-size: 1.125rem;
   }
 
   .offers-note {
@@ -622,9 +642,6 @@ const paid = plans.filter((p) => !p.trial);
 
   .status-q {
     color: var(--ink);
-    font-family: var(--font-display);
-    font-size: 1.125rem;
-    font-weight: var(--weight-semibold);
   }
 
   .status-more {
@@ -692,14 +709,17 @@ const paid = plans.filter((p) => !p.trial);
     .plans {
       grid-template-columns: 1fr;
       max-width: 34rem;
-      margin-inline: auto;
+    }
+
+    .plan + .plan {
+      border-left: 0;
+      border-top: 1px solid var(--hairline);
     }
 
     .trial {
       grid-template-columns: 1fr;
       grid-template-areas: 'main' 'who' 'list' 'cta';
       max-width: 34rem;
-      margin-inline: auto;
       gap: 0.75rem;
     }
 

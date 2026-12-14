@@ -112,14 +112,11 @@ const faqs = [
   }
 
   .list {
-    padding: 0.5rem 2rem;
-    border-radius: var(--r-xl);
-    background: var(--surface);
-    box-shadow: var(--shadow-card);
+    border-top: 1px solid var(--hairline);
   }
 
-  details + details {
-    border-top: 1px solid var(--hairline);
+  details {
+    border-bottom: 1px solid var(--hairline);
   }
 
   summary {
@@ -152,13 +149,8 @@ const faqs = [
   summary::after {
     content: '+';
     flex: none;
-    display: grid;
-    place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 50%;
-    background: var(--surface-3);
-    color: var(--ink);
+    color: var(--mute);
+    font-family: var(--font-mono);
     font-size: 1.125rem;
     font-weight: 400;
     line-height: 1;
@@ -198,10 +190,6 @@ const faqs = [
   }
 
   @media (max-width: 40rem) {
-    .list {
-      padding: 0.25rem 1.25rem;
-    }
-
     details p {
       padding-right: 0;
     }

@@ -27,9 +27,11 @@
 - `src/styles/global.css`: colours, type and spacing. Tell Once's own look: "one file, many tools".
   Follows the visitor's system appearance (light and dark), with no switch on the site. Every colour is a token with a
   light and a dark value; components never hard-code colours. One orange accent (the logo dot) for the source file and
-  the main button, nothing else orange. Neutral surfaces, softly rounded cards, pill buttons 44px tall, no gloss or glow.
-  System San Francisco type: big tight headings, 17px reading text, nothing under 13px, mono only for files and
-  commands. All text passes 4.5:1 contrast in both appearances (check with `.claude/skills/apple-hig/scripts/contrast.mjs`
+  the main button and the "#" of headings, nothing else orange. The page reads like the context file: section headings
+  are short markdown lines in mono (`# Safety`, `## Terminal`), text is left aligned, panels are flat with hairline
+  borders, buttons are 44px tall with small corners. No icon tiles, no slogan pairs, no gloss or glow.
+  System San Francisco for reading text: 17px, nothing under 13px. System mono for headings, files and commands.
+  All text passes 4.5:1 contrast in both appearances (check with `.claude/skills/apple-hig/scripts/contrast.mjs`
   when it is installed). The branching line from the logo is the recurring shape (hero diagram, safety tree).
   Do not copy another product's signature visuals.
 - A plan or action that is not open yet shows a `.pending` status line, never a greyed-out button.
