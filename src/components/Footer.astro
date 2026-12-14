@@ -109,11 +109,18 @@ const columns = [
     display: inline-block;
     padding-block: 0.5rem;
     color: var(--mute);
+    -webkit-tap-highlight-color: transparent;
     transition: color 0.15s ease;
   }
 
   ul a:hover {
     color: var(--on-dark);
+  }
+
+  /* Pressed links light up at once, before the page moves. */
+  ul a:active {
+    color: var(--accent-text);
+    transition-duration: 0s;
   }
 
   .bottom {
