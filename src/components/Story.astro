@@ -1,0 +1,430 @@
+---
+// The signature moment, always dark: your one file, and the branching line from the logo carrying it to each tool.
+// While the visitor scrolls through this section the picture stays pinned and the tools light up one at a time,
+// then all together. Paths and plans come from TOOLS (site.js), which match the CLI. Without scripts, on small
+// screens or with reduced motion, every tool is simply shown lit.
+import { TOOLS } from '../data/site.js';
+
+const steps = [
+  ...TOOLS.map((t) => ({
+    eyebrow: t.name,
+    title: t.scope === 'Per project' ? 'Your rules, in every project.' : 'Your rules, in every session.',
+    text: `${t.name} reads ${t.file}. Tell Once writes your rules there, between two marker lines, and leaves the rest of the file alone.${t.plan === 'Solo' ? ' Cursor is part of Solo.' : ''}`,
+  })),
+  {
+    eyebrow: 'Every tool',
+    title: 'Change one line. All of them follow.',
+    text: 'Edit your file, or just tell Claude Code something new. One sync, and every tool reads the same rules.',
+  },
+];
+// Branch curves in a 100 x 100 box: from the source (left, y 50) to each tool's row.
+const ys = TOOLS.map((_, i) => 12 + (i * 76) / (TOOLS.length - 1));
+---
+
+<section class="story dark" id="how" aria-labelledby="story-title" data-story style={`--steps:${steps.length}`}>
+  <div class="stage">
+    <div class="wrap stage-grid">
+      <div class="copy">
+        <h2 class="sr-only" id="story-title">One file, every tool</h2>
+        <ol class="captions">
+          {
+            steps.map((s, i) => (
+              <li class="cap" data-cap={i}>
+                <p class="eyebrow">{s.eyebrow}</p>
+                <p class="cap-title">{s.title}</p>
+                <p class="cap-text">{s.text}</p>
+              </li>
+            ))
+          }
+        </ol>
+        <div class="progress" aria-hidden="true">
+          {steps.map((_, i) => <span data-pip={i} />)}
+        </div>
+      </div>
+
+      <figure class="map" aria-label="Your one context file, connected to the file each AI tool reads.">
+        <div class="source">
+          <span class="src-dot"></span>
+          <span class="src-name">context.md</span>
+          <span class="src-path">~/.tellonce</span>
+        </div>
+        <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          {
+            ys.map((y, i) => (
+              <>
+                <path class="line-base" d={`M0 50 C 45 50, 55 ${y}, 100 ${y}`} vector-effect="non-scaling-stroke" />
+                <path
+                  class="line-lit"
+                  data-line={i}
+                  d={`M0 50 C 45 50, 55 ${y}, 100 ${y}`}
+                  vector-effect="non-scaling-stroke"
+                />
+              </>
+            ))
+          }
+        </svg>
+        <ul class="targets">
+          {
+            TOOLS.map((t, i) => (
+              <li class="target" data-target={i} style={`top:${ys[i]}%`}>
+                <span class="t-name">{t.name}</span>
+                <span class="t-file">{t.file}</span>
+                <span class="t-tick" aria-hidden="true" />
+              </li>
+            ))
+          }
+        </ul>
+      </figure>
+    </div>
+  </div>
+  <div class="track" aria-hidden="true">{steps.map((_, i) => <div class="beat" data-beat={i} />)}</div>
+</section>
+
+<script>
+  const root = document.querySelector<HTMLElement>('[data-story]');
+  const pinned = () =>
+    matchMedia('(min-width: 56rem) and (prefers-reduced-motion: no-preference)').matches;
+
+  if (root) {
+    const total = Number(getComputedStyle(root).getPropertyValue('--steps')) || 5;
+    const last = total - 1;
+    const set = (n: number) => {
+      root.dataset.step = String(n);
+      root.querySelectorAll<HTMLElement>('[data-cap]').forEach((el) => {
+        el.classList.toggle('on', Number(el.dataset.cap) === n);
+      });
+      root.querySelectorAll<HTMLElement>('[data-pip]').forEach((el) => {
+        el.classList.toggle('on', Number(el.dataset.pip) <= n);
+      });
+      root.querySelectorAll<SVGElement | HTMLElement>('[data-line], [data-target]').forEach((el) => {
+        const i = Number(el.dataset.line ?? el.dataset.target);
+        el.classList.toggle('lit', n === last || i <= n);
+        el.classList.toggle('now', n !== last && i === n);
+      });
+    };
+
+    if (pinned()) {
+      root.classList.add('pinned');
+      set(0);
+      const io = new IntersectionObserver(
+        (entries) => {
+          for (const e of entries) if (e.isIntersecting) set(Number((e.target as HTMLElement).dataset.beat));
+        },
+        { rootMargin: '-50% 0px -50% 0px' },
+      );
+      root.querySelectorAll('[data-beat]').forEach((b) => io.observe(b));
+    } else {
+      set(last);
+    }
+  }
+</script>
+
+<style>
+  .story {
+    position: relative;
+  }
+
+  .stage {
+    padding-block: var(--section);
+  }
+
+  .stage-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 0.85fr) minmax(0, 1.15fr);
+    align-items: center;
+    gap: clamp(2rem, 5vw, 5rem);
+  }
+
+  /* Pinned: the stage sticks while the track below it scrolls past, one screen per step. */
+  .pinned .stage {
+    position: sticky;
+    top: 0;
+    display: grid;
+    align-items: center;
+    min-height: 100svh;
+    padding-block: calc(var(--nav) + 2rem) 2rem;
+  }
+
+  .track {
+    display: none;
+  }
+
+  .pinned .track {
+    display: block;
+    margin-top: -100svh;
+  }
+
+  .beat {
+    height: 80svh;
+  }
+
+  .beat:last-child {
+    height: 100svh;
+  }
+
+  /* Captions: all stacked in one cell, the current one shown. Without the pinned mode only the last shows. */
+  .captions {
+    display: grid;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .cap {
+    grid-area: 1 / 1;
+    opacity: 0;
+    visibility: hidden;
+    transform: translateY(12px);
+    transition:
+      opacity 0.5s var(--ease),
+      transform 0.7s var(--ease),
+      visibility 0s 0.5s;
+  }
+
+  .cap.on {
+    opacity: 1;
+    visibility: visible;
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  .cap-title {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: clamp(2.25rem, 4.4vw, 3.5rem);
+    font-weight: var(--weight-bold);
+    line-height: 1.05;
+    letter-spacing: var(--track-title);
+    text-wrap: balance;
+  }
+
+  .cap-text {
+    max-width: 28rem;
+    margin-top: 1.25rem;
+    color: var(--mute);
+    font-size: var(--fs-lead);
+    line-height: 1.42;
+  }
+
+  .progress {
+    display: none;
+    gap: 0.5rem;
+    margin-top: 2.5rem;
+  }
+
+  .pinned .progress {
+    display: flex;
+  }
+
+  .progress span {
+    width: 1.75rem;
+    height: 3px;
+    border-radius: 2px;
+    background: var(--surface-4);
+    transition: background-color 0.4s var(--ease);
+  }
+
+  .progress span.on {
+    background: var(--accent);
+  }
+
+  /* The map: the source on the left, four files on the right, joined by the branch lines. */
+  .map {
+    position: relative;
+    height: clamp(22rem, 34vw, 28rem);
+    margin: 0;
+  }
+
+  .source {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    z-index: 1;
+    display: grid;
+    grid-template-columns: auto 1fr;
+    align-items: center;
+    gap: 0.125rem 0.75rem;
+    width: 10.5rem;
+    padding: 1rem 1.25rem;
+    border-radius: var(--r-lg);
+    background: var(--surface-2);
+    box-shadow:
+      0 0 0 1px var(--accent-line),
+      0 0 60px -10px var(--accent-glow);
+    transform: translateY(-50%);
+  }
+
+  .src-dot {
+    grid-row: span 2;
+    width: 0.75rem;
+    height: 0.75rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 14px var(--accent);
+  }
+
+  .src-name {
+    color: var(--ink);
+    font-family: var(--font-mono);
+    font-size: var(--fs-body);
+  }
+
+  .src-path {
+    color: var(--ash);
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+  }
+
+  .lines {
+    position: absolute;
+    top: 0;
+    left: 10.5rem;
+    width: calc(56% - 10.5rem);
+    height: 100%;
+    overflow: visible;
+  }
+
+  .lines path {
+    fill: none;
+    stroke-width: 1.5;
+  }
+
+  .line-base {
+    stroke: var(--surface-4);
+  }
+
+  .line-lit {
+    stroke: var(--accent);
+    opacity: 0;
+    filter: drop-shadow(0 0 4px var(--accent));
+    transition: opacity 0.6s var(--ease);
+  }
+
+  .line-lit.lit {
+    opacity: 1;
+  }
+
+  .targets {
+    position: absolute;
+    inset: 0 0 0 56%;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  .target {
+    position: absolute;
+    left: 0;
+    right: 0;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 0.125rem 0.75rem;
+    padding: 0.75rem 1rem;
+    border-radius: var(--r-md);
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--hairline);
+    transform: translateY(-50%);
+    transition:
+      box-shadow 0.5s var(--ease),
+      background-color 0.5s var(--ease);
+  }
+
+  .t-name {
+    color: var(--mute);
+    font-size: var(--fs-small);
+    font-weight: var(--weight-semibold);
+    transition: color 0.5s var(--ease);
+  }
+
+  .t-file {
+    grid-column: 1;
+    overflow: hidden;
+    color: var(--ash);
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+    text-overflow: ellipsis;
+    white-space: nowrap;
+  }
+
+  .t-tick {
+    grid-row: span 2;
+    align-self: center;
+    width: 1.375rem;
+    height: 1.375rem;
+    border-radius: 50%;
+    background: var(--surface-3);
+    transition: background-color 0.5s var(--ease);
+  }
+
+  .t-tick::after {
+    content: '';
+    display: block;
+    width: 0.375rem;
+    height: 0.6875rem;
+    margin: 0.25rem auto 0;
+    border-right: 2px solid transparent;
+    border-bottom: 2px solid transparent;
+    transform: rotate(45deg);
+  }
+
+  .target.lit {
+    background: var(--surface-2);
+    box-shadow: 0 0 0 1px var(--accent-line);
+  }
+
+  .target.now {
+    box-shadow:
+      0 0 0 1px var(--accent),
+      0 0 40px -8px var(--accent-glow);
+  }
+
+  .target.lit .t-name {
+    color: var(--ink);
+  }
+
+  .target.lit .t-tick {
+    background: var(--primary);
+  }
+
+  .target.lit .t-tick::after {
+    border-color: #fff;
+  }
+
+  /* Small screens: no pinning. The picture stacks under the last caption, everything lit. */
+  @media (max-width: 56rem) {
+    .stage-grid {
+      grid-template-columns: 1fr;
+    }
+
+    .map {
+      height: auto;
+      display: grid;
+      gap: 0.75rem;
+    }
+
+    .source,
+    .target {
+      position: static;
+      transform: none;
+    }
+
+    .source {
+      width: auto;
+      justify-self: start;
+      margin-bottom: 0.5rem;
+    }
+
+    .lines {
+      display: none;
+    }
+
+    .targets {
+      position: static;
+      display: grid;
+      gap: 0.625rem;
+      padding-left: 1.5rem;
+      border-left: 1.5px solid var(--accent-line);
+      margin-left: 1.625rem;
+    }
+  }
+</style>

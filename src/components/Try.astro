@@ -38,7 +38,8 @@ const initial = upsertBlock(OWN_NOTES, first);
 <section class="section demo" id="try" aria-labelledby="try-title">
   <div class="wrap">
     <div class="head" data-reveal>
-      <h2 class="title" id="try-title">Try it</h2>
+      <p class="eyebrow">Try it</p>
+      <h2 class="title" id="try-title">See it work. Right here.</h2>
       <p class="lead">
         This is a sample context file. Change a rule in it and watch the file each AI tool reads update with it.
         Nothing leaves your browser.
@@ -821,7 +822,7 @@ const initial = upsertBlock(OWN_NOTES, first);
     color: var(--ink);
   }
 
-  /* A line that just arrived: a soft orange wash that fades out, since it came from your file. */
+  /* A line that just arrived: a soft blue wash that fades out, since it came from your file. */
   @media (prefers-reduced-motion: no-preference) {
     .out :global(.ln.new) {
       animation: arrive 1.4s ease-out both;

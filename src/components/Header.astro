@@ -1,6 +1,6 @@
 ---
-// Top navigation: wordmark left, section links centre, one orange button right (the page's main action).
-// On small screens the links fold into a menu button; the orange button stays visible.
+// Top navigation: wordmark left, section links centre, one blue button right (the page's main action).
+// On small screens the links fold into a menu button; the blue button stays visible.
 import Logo from './Logo.astro';
 import { WAITLIST_URL } from '../data/site.js';
 
@@ -15,7 +15,7 @@ const links = [
 const cta = WAITLIST_URL ? { href: WAITLIST_URL, label: 'Get early access' } : { href: `${home}#try`, label: 'Try the demo' };
 ---
 
-<header class="nav" data-header>
+<header class="nav dark" data-header>
   <div class="wrap nav-inner">
     <a class="brand" href={home} aria-label="Tell Once home">
       <Logo size={24} />
@@ -79,8 +79,9 @@ const cta = WAITLIST_URL ? { href: WAITLIST_URL, label: 'Get early access' } : {
     position: sticky;
     top: 0;
     z-index: 50;
+    margin-bottom: calc(-1 * var(--nav));
     border-bottom: 1px solid transparent;
-    background: var(--glass);
+    background: rgb(22 22 23 / 0.9);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
     transition: border-color 0.3s ease;
@@ -104,7 +105,7 @@ const cta = WAITLIST_URL ? { href: WAITLIST_URL, label: 'Get early access' } : {
     gap: 0.5rem;
     color: var(--ink);
     font-size: var(--fs-small);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
     letter-spacing: var(--track-body);
     transition: transform 0.3s var(--spring);
   }
@@ -122,9 +123,9 @@ const cta = WAITLIST_URL ? { href: WAITLIST_URL, label: 'Get early access' } : {
   .links a,
   .mobile a {
     padding: 0.375rem 0.75rem;
-    border-radius: var(--r-md);
-    color: var(--body);
-    font-size: 0.875rem;
+    border-radius: var(--r-pill);
+    color: var(--mute);
+    font-size: 0.8125rem;
     font-weight: 400;
     letter-spacing: var(--track-small);
     -webkit-tap-highlight-color: transparent;

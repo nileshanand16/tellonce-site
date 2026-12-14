@@ -25,14 +25,15 @@
 - `src/pages/privacy.astro`, `src/pages/terms.astro`: legal pages, using `src/layouts/Legal.astro`
 - `src/data/site.js`: every link, price and limit. Change numbers only here; components read them.
 - `src/styles/global.css`: colours, type and spacing. Tell Once's own look: "one file, many tools".
-  Follows the visitor's system appearance (light and dark), with no switch on the site. Every colour is a token with a
-  light and a dark value; components never hard-code colours. One orange accent (the logo dot) for the source file and
-  the main button and the "#" of headings, nothing else orange. The page reads like the context file: section headings
-  are short markdown lines in mono (`# Safety`, `## Terminal`), text is left aligned, panels are flat with hairline
-  borders, buttons are 44px tall with small corners. No icon tiles, no slogan pairs, no gloss or glow.
-  System San Francisco for reading text: 17px, nothing under 13px. System mono for headings, files and commands.
+  Premium and quiet: very large display type, a lot of space, real product pictures, motion that follows the scroll.
+  The hero and the one-file story (`Story.astro`) are always dark (`.dark`); the rest follows the visitor's system
+  appearance, with no switch on the site. Every colour is a `light-dark()` token; components never hard-code colours.
+  One azure accent (the logo dot) for your one file, the lines that carry it, the main button and section labels.
+  Each section opens with a short blue label and one large statement headline that is true of the product.
+  Buttons are pill shaped and 44px tall. No icon tiles, no decorative gradients outside the hero glow.
+  System San Francisco for all text: 17px reading size, nothing under 13px. System mono only for files and commands.
   All text passes 4.5:1 contrast in both appearances (check with `.claude/skills/apple-hig/scripts/contrast.mjs`
-  when it is installed). The branching line from the logo is the recurring shape (hero diagram, safety tree).
+  when it is installed). The branching line from the logo is the signature shape (the pinned story, safety tree).
   Do not copy another product's signature visuals.
 - A plan or action that is not open yet shows a `.pending` status line, never a greyed-out button.
 - Every terminal output on the site must be real output from the CLI (only `~` path shortening and marked cuts).

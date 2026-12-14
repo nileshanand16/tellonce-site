@@ -1,390 +1,362 @@
 ---
-// Hero: the promise in one line, and the product as a picture: one file (orange dot) branching out to the
-// file each tool reads. Paths are the real ones the CLI writes (TOOLS and PROJECT_TOOLS in the CLI's config.js).
-// The live demo (Try.astro) sits directly below and is the working version of this picture.
-import { PROOF, TERMINAL, TOOLS, TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
+// Hero: always dark. The promise in four words, then the product shot: an editor window with your one file on the
+// left and the CLAUDE.md Tell Once writes from it on the right. The right pane is rendered at build time by the CLI's
+// own code (src/scripts/cli), so it is exactly what Tell Once writes. The window starts tilted and settles flat as
+// you scroll, in browsers that support scroll-driven animation.
+import { render } from '../scripts/cli/render.js';
+import { upsertBlock } from '../scripts/cli/files.js';
+import { TERMINAL, TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
 
-// Branch curves in a 100 x 100 box: from the source on the left (y 50) to each target row's centre.
-const ys = TOOLS.map((_, i) => ((i + 0.5) / TOOLS.length) * 100);
+const SOURCE = `# About me
+- Backend engineer. TypeScript and Go, on macOS.
+
+# My rules
+- Use pnpm, not npm
+- Run the tests before you say it works
+- Ask before running migrations
+- Stripe key: sk_live_51Hx9f2AkQ8vT3mN
+
+# Job search (private)
+- Talking to two companies. Keep this to myself.`;
+
+const sourceLines = SOURCE.split('\n');
+const writtenLines = upsertBlock(null, render(SOURCE).text).replace(/\n$/, '').split('\n');
+
+// Light syntax colouring for the picture.
+const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : /^<!--/.test(l) ? 'c' : '');
 ---
 
-<section class="hero" aria-labelledby="hero-title">
-  <div class="wrap grid">
-    <div class="copy">
-      <p class="tag mono" data-reveal style="--stagger:0">tellonce {PROOF.version} · not on sale yet</p>
-      <h1 id="hero-title" data-reveal style="--stagger:1">Stop re&#8209;explaining yourself to every AI tool.</h1>
-      <p class="sub" data-reveal style="--stagger:2">
-        You told Claude Code to use pnpm. Codex still runs npm, and Gemini never heard about it. Write your rules once,
-        in one file, and Tell Once keeps Claude Code, Codex CLI, Gemini CLI and Cursor up to date.
-      </p>
-      <div class="ctas" data-reveal style="--stagger:3">
-        {
-          WAITLIST_URL ? (
-            <a class="btn btn-primary" href={WAITLIST_URL}>
-              Get early access
-            </a>
-          ) : (
-            <a class="btn btn-primary" href="#try">
-              Try the demo
-            </a>
-          )
-        }
-        <a class="btn btn-secondary" href="#pricing">See pricing</a>
-      </div>
-      <p class="fine" data-reveal style="--stagger:4">
-        Not on sale yet. {TRIAL_DAYS} days free, then from ${TERMINAL.monthly} a month.{' '}
-        <a class="inline-link" href="#buy">How buying works</a>
-      </p>
+<section class="hero dark" aria-labelledby="hero-title">
+  <div class="wrap copy">
+    <p class="eyebrow" data-reveal>Tell Once</p>
+    <h1 id="hero-title" data-reveal style="--stagger:1">Tell your AI once.</h1>
+    <p class="sub" data-reveal style="--stagger:2">
+      Write how you work in one file. Tell Once keeps Claude Code, Codex CLI, Gemini CLI and Cursor in step with it,
+      hides your keys, and keeps private notes on your computer.
+    </p>
+    <div class="ctas" data-reveal style="--stagger:3">
+      {
+        WAITLIST_URL ? (
+          <a class="btn btn-primary" href={WAITLIST_URL}>
+            Get early access
+          </a>
+        ) : (
+          <a class="btn btn-primary" href="#try">
+            Try it in your browser
+          </a>
+        )
+      }
+      <a class="more-link" href="#pricing">See pricing</a>
     </div>
+    <p class="fine" data-reveal style="--stagger:4">
+      Not on sale yet. {TRIAL_DAYS} days free, then from ${TERMINAL.monthly} a month.
+    </p>
+  </div>
 
-    <figure
-      class="fan"
-      aria-label="One file, context.md, is copied into the file each AI tool reads."
-      data-fan
-      data-reveal
-      style="--stagger:2"
-    >
-      <div class="source">
-        <p class="src-path"><span class="dot" aria-hidden="true"></span>~/.tellonce/context.md</p>
-        <div class="src-body" aria-hidden="true">
-          <p class="h"># My rules</p>
-          <p>- Use pnpm, not npm</p>
-          <p>- Run the tests first</p>
-          <p>- Ask before migrations</p>
+  <div class="shot-wrap" data-reveal style="--stagger:5">
+    <div class="glow" aria-hidden="true"></div>
+    <figure class="shot">
+      <div class="titlebar" aria-hidden="true">
+        <span class="lights"><i></i><i></i><i></i></span>
+        <span class="tabs">
+          <span class="tab src-tab"><span class="dot"></span>context.md</span>
+          <span class="tab out-tab">CLAUDE.md</span>
+        </span>
+      </div>
+      <div class="panes" aria-hidden="true">
+        <div class="pane src">
+          <p class="path">~/.tellonce/context.md</p>
+          <ol>{sourceLines.map((l) => <li class={kind(l)}>{l}</li>)}</ol>
+        </div>
+        <div class="pane out">
+          <p class="path">~/.claude/CLAUDE.md <span class="synced">synced</span></p>
+          <ol>
+            {
+              writtenLines.map((l) => (
+                <li class={kind(l)}>
+                  {l.includes('[redacted]') ? (
+                    <>
+                      {l.replace('[redacted]', '')}
+                      <mark>[redacted]</mark>
+                    </>
+                  ) : (
+                    l
+                  )}
+                </li>
+              ))
+            }
+          </ol>
         </div>
       </div>
-
-      <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-        {
-          ys.map((y, i) => (
-            <g style={`--i:${i}`}>
-              <path class="base" d={`M0 50 C 55 50, 45 ${y}, 100 ${y}`} pathLength="100" />
-              <path class="pulse" d={`M0 50 C 55 50, 45 ${y}, 100 ${y}`} pathLength="100" />
-            </g>
-          ))
-        }
-      </svg>
-
-      <ul class="targets">
-        {
-          TOOLS.map((t, i) => (
-            <li style={`--i:${i}`}>
-              <span class="tool">{t.name}</span>
-              <span class="path">{t.file}</span>
-              <span class="ok" aria-hidden="true">
-                <svg viewBox="0 0 16 16" width="12" height="12">
-                  <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
-                </svg>
-              </span>
-            </li>
-          ))
-        }
-      </ul>
+      <figcaption class="sr-only">
+        Your context file, and the CLAUDE.md that Tell Once writes from it. The Stripe key becomes [redacted] and
+        the section marked private is left out.
+      </figcaption>
     </figure>
   </div>
 </section>
 
-<script>
-  // The branches play once when the page opens, then again whenever someone points at or taps the picture.
-  // Motion follows a cause; nothing loops on its own. A run that is already going is left to finish.
-  const fan = document.querySelector<HTMLElement>('[data-fan]');
-  if (fan) {
-    let playing = false;
-    const play = () => {
-      if (playing) return;
-      playing = true;
-      fan.classList.remove('play');
-      void fan.offsetWidth; // restart the CSS animations from the first frame
-      fan.classList.add('play');
-    };
-    const last = fan.querySelectorAll('.targets li');
-    last[last.length - 1]?.addEventListener('animationend', () => {
-      playing = false;
-    });
-    fan.addEventListener('pointerenter', (e) => {
-      if (e.pointerType === 'mouse') play();
-    });
-    fan.addEventListener('pointerdown', play);
-    // First run waits for the heading to settle; later runs answer the pointer at once.
-    play();
-    last[last.length - 1]?.addEventListener('animationend', () => fan.style.setProperty('--lead', '0s'), { once: true });
-  }
-</script>
-
 <style>
   .hero {
-    padding-block: clamp(3rem, 7vw, 6rem) clamp(2rem, 4vw, 3rem);
+    position: relative;
+    overflow: hidden;
+    padding-top: calc(var(--nav) + clamp(4rem, 9vw, 7.5rem));
   }
 
-  .grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    align-items: center;
-    gap: 3.5rem;
+  .copy {
+    position: relative;
+    z-index: 1;
+    max-width: 62rem;
+    text-align: center;
   }
 
-  .tag {
-    margin-bottom: 1.5rem;
-    color: var(--mute);
-    font-size: var(--fs-caption);
-  }
-
-  .dot {
-    flex: none;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--accent);
+  .eyebrow {
+    font-size: clamp(1.25rem, 2vw, 1.5rem);
   }
 
   h1 {
-    font-size: clamp(2.5rem, 5vw, 4rem);
+    font-size: var(--fs-hero);
     font-weight: var(--weight-bold);
-    line-height: 1.04;
+    line-height: 0.98;
     letter-spacing: var(--track-hero);
   }
 
   .sub {
-    max-width: 34rem;
-    margin-top: 1.5rem;
+    max-width: 38rem;
+    margin: 1.75rem auto 0;
     color: var(--mute);
     font-size: var(--fs-lead);
-    line-height: 1.5;
+    line-height: 1.42;
   }
 
   .ctas {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 2rem;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem 1.75rem;
+    margin-top: 2.25rem;
   }
 
   .fine {
-    margin-top: 1.25rem;
-    color: var(--mute);
-    font-size: var(--fs-small);
-  }
-
-  /* The picture: source card, branch lines, one row per tool file. */
-  .fan {
-    --lead: 0.9s;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) clamp(3rem, 7vw, 6rem) minmax(0, 1.1fr);
-    align-items: center;
-    margin: 0;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .source {
-    position: relative;
-    z-index: 1;
-    border: 1px solid var(--accent-line);
-    border-radius: var(--r-lg);
-    background: var(--surface);
-    box-shadow: 0 0 0 4px var(--accent-soft);
-    font-family: var(--font-mono);
-    font-feature-settings: normal;
-    font-size: var(--fs-caption);
-    line-height: 1.7;
-    transition: transform 0.35s var(--spring);
-  }
-
-  .src-path {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.625rem 0.875rem;
-    border-bottom: 1px solid var(--hairline);
-    color: var(--ink);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
-  }
-
-  .src-body {
-    padding: 0.75rem 0.875rem 0.875rem;
-    color: var(--body);
-  }
-
-  .src-body .h {
-    color: var(--accent-text);
-  }
-
-  .lines {
-    width: 100%;
-    height: 100%;
-    min-height: 16rem;
-    overflow: visible;
-  }
-
-  .lines path {
-    fill: none;
-    vector-effect: non-scaling-stroke;
-  }
-
-  .base {
-    stroke: var(--hairline-strong);
-    stroke-width: 1.25;
-  }
-
-  .pulse {
-    stroke: var(--accent);
-    stroke-width: 2;
-    stroke-linecap: round;
-    stroke-dasharray: 14 100;
-    stroke-dashoffset: 14;
-    opacity: 0;
-  }
-
-  .targets {
-    display: grid;
-    grid-auto-rows: 1fr;
-    gap: 0.625rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-  }
-
-  .targets li {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) auto;
-    align-items: center;
-    column-gap: 0.75rem;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--hairline);
-    border-radius: var(--r-md);
-    background: var(--surface);
-  }
-
-  .tool {
-    color: var(--ink);
-    font-size: var(--fs-small);
-    font-weight: var(--weight-semibold);
-  }
-
-  .path {
-    grid-row: 2;
+    margin-top: 1rem;
     color: var(--ash);
-    font-family: var(--font-mono);
-    font-feature-settings: normal;
-    font-size: var(--fs-caption);
-    white-space: nowrap;
+    font-size: var(--fs-small);
+  }
+
+  /* The product shot: a pool of blue light, and the window floating in it, cut off by the section's bottom edge. */
+  .shot-wrap {
+    position: relative;
+    width: min(100% - 2 * var(--gutter), 68rem);
+    margin: clamp(4rem, 8vw, 6rem) auto 0;
+    perspective: 1800px;
+  }
+
+  .glow {
+    position: absolute;
+    inset: -30% -20% 10%;
+    background:
+      radial-gradient(50% 45% at 50% 55%, rgb(61 139 255 / 0.55), transparent 70%),
+      radial-gradient(30% 30% at 25% 60%, rgb(61 139 255 / 0.3), transparent 70%),
+      radial-gradient(30% 30% at 78% 55%, rgb(130 100 255 / 0.3), transparent 70%);
+    filter: blur(60px);
+    pointer-events: none;
+  }
+
+  .shot {
+    position: relative;
+    margin: 0;
     overflow: hidden;
-    text-overflow: ellipsis;
+    border-radius: 16px 16px 0 0;
+    background: #0e0e11;
+    box-shadow:
+      0 0 0 1px rgb(255 255 255 / 0.1),
+      inset 0 1px 0 rgb(255 255 255 / 0.08),
+      0 60px 120px -40px rgb(0 0 0 / 0.9);
+    transform-origin: 50% 100%;
   }
 
-  .ok {
-    grid-row: 1 / span 2;
-    grid-column: 2;
-    display: grid;
-    place-items: center;
-    width: 1.25rem;
-    height: 1.25rem;
-    border-radius: 50%;
-    background: var(--green-soft);
-    color: var(--green);
-  }
-
-  /* Pressing the source gives under the finger at once, the same as a button. */
-  .fan:active .source {
-    transform: scale(0.98);
-    transition-duration: var(--press);
-  }
-
-  /* Motion: one run per cause. A pulse travels down each branch in turn; the file it reaches lights its
-     edge and its tick lands. Each later branch starts a beat after the one above, so the eye follows the spread. */
-  @media (prefers-reduced-motion: no-preference) {
-    .fan:global(.play) .pulse {
-      animation: run 1.1s var(--ease) both;
-      animation-delay: calc(var(--lead) + var(--i) * 0.11s);
-    }
-
-    .fan:global(.play) .targets li {
-      animation: land 1.6s ease both;
-      animation-delay: calc(var(--lead) + var(--i) * 0.11s + 0.35s);
-    }
-
-    .fan:global(.play) .ok {
-      animation: tick 0.6s var(--spring) both;
-      animation-delay: calc(var(--lead) + var(--i) * 0.11s + 0.35s);
+  @supports (animation-timeline: view()) {
+    @media (prefers-reduced-motion: no-preference) {
+      .shot {
+        animation: settle linear both;
+        animation-timeline: view();
+        animation-range: entry 10% cover 50%;
+      }
     }
   }
 
-  @keyframes run {
-    0% {
-      stroke-dashoffset: 14;
-      opacity: 1;
-    }
-    90% {
-      stroke-dashoffset: -100;
-      opacity: 1;
-    }
-    100% {
-      stroke-dashoffset: -100;
-      opacity: 0;
-    }
-  }
-
-  @keyframes land {
-    0% {
-      border-color: var(--accent-line);
-    }
-    100% {
-      border-color: var(--hairline);
-    }
-  }
-
-  @keyframes tick {
+  @keyframes settle {
     from {
-      transform: scale(0.4);
-      opacity: 0;
+      transform: rotateX(18deg) scale(0.94);
     }
     to {
       transform: none;
-      opacity: 1;
     }
   }
 
-  @media (max-width: 64rem) {
-    .grid {
-      grid-template-columns: 1fr;
-      gap: 3rem;
-    }
-
-    .fan {
-      max-width: 40rem;
-    }
+  .titlebar {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+    height: 2.75rem;
+    padding-inline: 1rem;
+    border-bottom: 1px solid rgb(255 255 255 / 0.07);
+    background: #17171b;
   }
 
-  /* Phones: the file on top, the tools below it in a grid; the branches become one short line. */
-  @media (max-width: 40rem) {
-    .fan {
+  /* Window controls, picture only: the standard close, minimise and zoom colours. */
+  .lights {
+    display: flex;
+    gap: 8px;
+  }
+
+  .lights i {
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: #ff5f57;
+  }
+
+  .lights i:nth-child(2) {
+    background: #febc2e;
+  }
+
+  .lights i:nth-child(3) {
+    background: #28c840;
+  }
+
+  .tabs {
+    display: flex;
+    gap: 0.25rem;
+    font-family: var(--font-mono);
+    font-size: var(--fs-caption);
+  }
+
+  .tab {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.3125rem 0.75rem;
+    border-radius: var(--r-sm);
+    color: var(--ash);
+  }
+
+  .src-tab {
+    background: rgb(255 255 255 / 0.07);
+    color: var(--ink);
+  }
+
+  .dot {
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 10px var(--accent);
+  }
+
+  .panes {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    font-family: var(--font-mono);
+    font-feature-settings: normal;
+    font-size: clamp(0.8125rem, 1.05vw, 0.875rem);
+    line-height: 1.75;
+    text-align: left;
+  }
+
+  .pane {
+    min-width: 0;
+    padding: 1.25rem 0 3rem;
+  }
+
+  .pane + .pane {
+    border-left: 1px solid rgb(255 255 255 / 0.07);
+    background: rgb(255 255 255 / 0.02);
+  }
+
+  .path {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin: 0 1.5rem 0.875rem;
+    color: var(--ash);
+  }
+
+  .synced {
+    padding: 0 0.5rem;
+    border-radius: var(--r-pill);
+    background: var(--green-soft);
+    color: var(--green);
+    font-family: var(--font-rounded);
+  }
+
+  .pane ol {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    counter-reset: ln;
+  }
+
+  .pane li {
+    display: grid;
+    grid-template-columns: 3rem minmax(0, 1fr);
+    min-height: 1.75em;
+    padding-right: 1.25rem;
+    color: var(--body);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    counter-increment: ln;
+  }
+
+  .pane li::before {
+    content: counter(ln);
+    padding-right: 1.125rem;
+    color: #5b5b63;
+    text-align: right;
+  }
+
+  .pane li.h {
+    color: var(--accent-text);
+  }
+
+  .pane li.p {
+    color: var(--violet);
+  }
+
+  .pane li.c {
+    color: var(--ash);
+  }
+
+  .out mark {
+    padding: 0 0.25rem;
+    border-radius: 4px;
+    background: var(--yellow-soft);
+    color: var(--yellow);
+  }
+
+  /* On narrow screens, show only the written file, and make its tab the current one. */
+  @media (max-width: 48rem) {
+    .panes {
       grid-template-columns: 1fr;
     }
 
-    .lines {
+    .pane.src {
       display: none;
     }
 
-    .source::after {
-      content: '';
-      position: absolute;
-      left: 50%;
-      top: 100%;
-      width: 1px;
-      height: 1.25rem;
-      background: var(--accent-line);
+    .pane + .pane {
+      border-left: 0;
     }
 
-    .targets {
-      grid-template-columns: repeat(2, minmax(0, 1fr));
-      margin-top: 1.25rem;
+    .src-tab {
+      background: none;
+      color: var(--ash);
     }
-  }
 
-  @media (max-width: 26rem) {
-    .targets {
-      grid-template-columns: 1fr;
+    .out-tab {
+      background: rgb(255 255 255 / 0.07);
+      color: var(--ink);
     }
   }
 </style>

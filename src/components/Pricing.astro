@@ -168,9 +168,10 @@ const paid = plans.filter((p) => !p.trial);
 <section class="section" id="pricing" aria-labelledby="pricing-title">
   <div class="wrap">
     <div class="head" data-reveal>
-      <h2 class="title" id="pricing-title">Pricing</h2>
+      <p class="eyebrow">Pricing</p>
+      <h2 class="title" id="pricing-title">{TRIAL_DAYS} days free. Then simple.</h2>
       <p class="lead">
-        {`${TRIAL_DAYS} days free, then from $${TERMINAL.monthly} a month. ${TERMINAL.name} covers ${list(terminalTools)}. Using ${list(soloTools)} or ChatGPT? That is ${SOLO.name}.`}
+        {`From $${TERMINAL.monthly} a month after the trial. ${TERMINAL.name} covers ${list(terminalTools)}. Using ${list(soloTools)} or ChatGPT? That is ${SOLO.name}.`}
       </p>
     </div>
 
@@ -376,7 +377,7 @@ const paid = plans.filter((p) => !p.trial);
     border-left: 1px solid var(--hairline);
   }
 
-  /* The plan to start with: a bar in the logo's orange along its top edge. */
+  /* The plan to start with: a bar in the accent blue along its top edge. */
   .plan.featured {
     box-shadow: inset 0 3px 0 var(--accent);
   }
@@ -390,16 +391,11 @@ const paid = plans.filter((p) => !p.trial);
 
   .plan h3,
   .trial h3 {
-    font-family: var(--font-mono);
-    font-size: 1.0625rem;
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
     letter-spacing: -0.01em;
   }
 
-  .plan h3::before,
-  .trial h3::before {
-    content: '## ';
-    color: var(--accent-text);
-  }
 
   .pick {
     background: var(--accent-soft);
@@ -530,22 +526,16 @@ const paid = plans.filter((p) => !p.trial);
     display: none;
   }
 
-  /* Sub headings inside Pricing: the same "##" lines as the plan names. */
+  /* Sub headings inside Pricing: the same style as the plan names. */
   .sub-h,
   .offers-title,
   .status-q {
-    font-family: var(--font-mono);
-    font-size: 1.0625rem;
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
     font-weight: var(--weight-semibold);
     letter-spacing: -0.01em;
   }
 
-  .sub-h::before,
-  .offers-title::before,
-  .status-q::before {
-    content: '## ';
-    color: var(--accent-text);
-  }
 
   .buy-note {
     margin-top: 1.25rem;
