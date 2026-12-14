@@ -1,7 +1,7 @@
 ---
 // Hero: the problem in one line. The live demo (Try.astro) sits directly below and is the product shot.
 // The red stripe band appears here and nowhere else on the page.
-import { TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
+import { TERMINAL, TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
 ---
 
 <section class="hero" aria-labelledby="hero-title">
@@ -29,7 +29,10 @@ import { TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
       }
       <a class="btn btn-secondary" href="#pricing">See pricing</a>
     </div>
-    <p class="fine"><strong>Not released yet</strong> · {TRIAL_DAYS} days free for terminal tools · No card, no account</p>
+    <p class="fine">
+      <strong>Launching soon, not on sale yet.</strong> {TRIAL_DAYS} days free, then from ${TERMINAL.monthly} a month.{' '}
+      <a class="inline-link" href="#buy">How buying works</a>
+    </p>
   </div>
 </section>
 

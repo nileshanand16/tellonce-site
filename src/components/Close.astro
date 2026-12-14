@@ -1,13 +1,8 @@
 ---
 // Get started: a short note from the maker, what a visitor can do today (nothing to install yet),
 // and what launch looks like. The note is in the maker's own voice. Keep every sentence true.
-import { LEGAL, TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
+import { LEGAL, WAITLIST_URL } from '../data/site.js';
 
-const launch = [
-  { cmd: 'npm install -g tellonce', note: 'Installs Tell Once.' },
-  { cmd: 'tellonce init', note: 'Creates your file and brings in the rules you already have.' },
-  { cmd: 'tellonce sync', note: `Writes your rules into every tool. Your ${TRIAL_DAYS} day free trial usually starts here.` },
-];
 ---
 
 <section class="section close" id="start" aria-labelledby="start-title">
@@ -35,37 +30,16 @@ const launch = [
             </span>
           )
         }
-        <a class="btn btn-secondary" href="#status">See what is built</a>
+        <a class="btn btn-secondary" href="#buy">How buying works</a>
       </div>
     </div>
 
-    <div class="term" aria-label="How getting started will work">
-      <div class="term-bar">
-        <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="term-cap">At launch, three commands</span>
-      </div>
-      <ol>
-        {
-          launch.map((l) => (
-            <li>
-              <code>
-                <span class="p" aria-hidden="true">$</span> {l.cmd}
-              </code>
-              <span class="cmd-note">{l.note}</span>
-            </li>
-          ))
-        }
-      </ol>
-    </div>
   </div>
 </section>
 
 <style>
   .inner {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    align-items: center;
-    gap: 3rem;
+    max-width: 44rem;
   }
 
   .note {
@@ -97,72 +71,5 @@ const launch = [
     flex-wrap: wrap;
     gap: 0.75rem;
     margin-top: 2rem;
-  }
-
-  .term {
-    overflow: hidden;
-    border: 1px solid var(--hairline);
-    border-radius: var(--r-xl);
-    background: var(--surface);
-  }
-
-  .term-cap {
-    color: var(--mute);
-    font-size: 0.8125rem;
-  }
-
-  .term-bar {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    padding: 0.625rem 0.875rem;
-    border-bottom: 1px solid var(--hairline);
-    background: var(--surface-2);
-  }
-
-  .dots {
-    display: flex;
-    gap: 6px;
-  }
-
-  .dots i {
-    width: 10px;
-    height: 10px;
-    border-radius: 50%;
-    background: var(--surface-4);
-    border: 1px solid var(--hairline);
-  }
-
-  ol {
-    display: grid;
-    gap: 1rem;
-    margin: 0;
-    padding: 1.25rem;
-    list-style: none;
-  }
-
-  li {
-    display: grid;
-    gap: 0.25rem;
-  }
-
-  code {
-    color: var(--on-dark);
-    font-size: 0.875rem;
-  }
-
-  .p {
-    color: var(--ash);
-  }
-
-  .cmd-note {
-    color: var(--ash);
-    font-size: 0.8125rem;
-  }
-
-  @media (max-width: 56rem) {
-    .inner {
-      grid-template-columns: 1fr;
-    }
   }
 </style>
