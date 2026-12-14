@@ -1,89 +1,150 @@
-/* Design system: Tell Once's own. The idea is the product: one file, many tools.
+/* Design system: Tell Once. The idea is the product: one file, many tools.
+   - Follows the visitor's system appearance, light or dark. There is no switch on the site.
    - One accent, the orange dot from the logo. It marks the source (your one file) and the main action. Nothing else is orange.
-   - Warm near-black surfaces, hairline borders, flat cards and buttons. No gloss, no glow, no drop shadows.
-   - Type is Apple's San Francisco family, from the visitor's own system (nothing is downloaded):
-     SF Pro Display for headings, SF Pro Text for reading, SF Pro Rounded for keycaps and badges,
-     SF Mono for file names, code and section markers. Big single-colour headings, small mono labels.
-   - The branching line from the logo (one point fanning out) is the one recurring shape: hero diagram, safety tree. */
-:root {
-  --canvas: #0b0b0a;
-  --surface: #11110f;
-  --surface-2: #151513;
-  --surface-3: #1a1a17;
-  --surface-4: #20201d;
-  --hairline: #2a2a26;
-  --hairline-soft: rgb(255 255 255 / 0.08);
-  --hairline-strong: rgb(255 255 255 / 0.16);
-  /* Floating chrome (the top bar): page colour you can see through, blurred. */
-  --glass: rgb(11 11 10 / 0.72);
-  --glass-blur: blur(20px) saturate(160%);
+   - Neutral surfaces, generous rounded cards, quiet hairlines. No gloss, no glow.
+   - Type is the San Francisco family from the visitor's own system (nothing is downloaded). Big, tight headings,
+     17px reading text, nothing under 13px. Mono for file names, code and commands only.
+   - The branching line from the logo (one point fanning out) is the one recurring shape: the hero diagram. */
 
-  --ink: #f4f4f6;
-  --body: #cdcdcd;
-  --mute: #a19f99;
-  --ash: #8a8882; /* lifted so small text passes WCAG AA (4.5:1) on every surface */
-  --on-dark: #ffffff;
-  --on-dark-mute: rgb(255 255 255 / 0.72);
+:root {
+  color-scheme: light dark;
+
+  /* Light appearance */
+  --canvas: #f4f5f6;
+  --surface: #ffffff;
+  --surface-2: #eff0f2;
+  --surface-3: #e7e8eb;
+  --surface-4: #dddee2;
+  --hairline: #dfe0e4;
+  --hairline-soft: rgb(0 0 0 / 0.06);
+  --hairline-strong: rgb(0 0 0 / 0.14);
+  --glass: rgb(244 245 246 / 0.78);
+  --glass-blur: blur(20px) saturate(180%);
+  --shade: rgb(0 0 0 / 0.04); /* inset wells inside a card */
+
+  --ink: #111214;
+  --body: #2c2e33;
+  --mute: #585b63;
+  --ash: #686b73;
+  --on-dark: var(--ink);
+  --on-dark-mute: var(--mute);
 
   --accent: #ff6b2c; /* the logo dot */
-  --accent-text: #ff8c5a; /* the same orange, lighter, for text and lines on dark */
-  --accent-soft: rgb(255 107 44 / 0.14);
+  --accent-text: #b93d0a; /* the same orange, deep enough to read as text on white */
+  --accent-soft: rgb(255 107 44 / 0.12);
+  --accent-line: rgb(255 107 44 / 0.55);
   --primary: var(--accent);
+  --primary-hover: #ff7d45;
   --primary-pressed: #f05a1a;
   --on-primary: #1a0a02;
 
-  --blue: #57c1ff;
-  --blue-soft: rgb(87 193 255 / 0.15);
-  --red: #ff6161;
-  --red-soft: rgb(255 97 97 / 0.15);
-  --green: #59d499;
-  --green-soft: rgb(89 212 153 / 0.15);
-  --yellow: #ffc533;
-  --yellow-soft: rgb(255 197 51 / 0.15);
+  --blue: #0a62b8;
+  --blue-soft: rgb(10 98 184 / 0.1);
+  --red: #b42318;
+  --red-soft: rgb(180 35 24 / 0.09);
+  --green: #18794e;
+  --green-soft: rgb(24 121 78 / 0.1);
+  --yellow: #8a5a00;
+  --yellow-soft: rgb(214 152 0 / 0.14);
+  --violet: #6941c6;
+  --violet-soft: rgb(105 65 198 / 0.1);
+  --pink: #b8306b;
+  --pink-soft: rgb(184 48 107 / 0.1);
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.04), 0 8px 24px -12px rgb(0 0 0 / 0.12);
+  --shadow-float: 0 1px 2px rgb(0 0 0 / 0.05), 0 24px 48px -24px rgb(0 0 0 / 0.22);
 
   /* Fonts: the San Francisco family. Apple's licence does not allow hosting SF fonts on a website, so the site
      asks for the system font instead. On Mac, iPhone and iPad that is SF Pro, which switches between its Display and
-     Text cuts by size on its own. A named SF font is used first when the visitor has it installed. Windows and
-     Android visitors get their own system font (Segoe UI, Roboto). */
+     Text cuts by size on its own. Windows and Android visitors get their own system font (Segoe UI, Roboto). */
   --font-display: 'SF Pro Display', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto,
-    'Helvetica Neue', Arial, sans-serif; /* headings, 20px and up */
+    'Helvetica Neue', Arial, sans-serif;
   --font-text: 'SF Pro Text', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto, 'Helvetica Neue',
-    Arial, sans-serif; /* body, labels, buttons: under 20px */
-  --font-rounded: 'SF Pro Rounded', ui-rounded, var(--font-text); /* keycaps and badges */
+    Arial, sans-serif;
+  --font-rounded: 'SF Pro Rounded', ui-rounded, var(--font-text);
   --font-mono: 'SF Mono', ui-monospace, SFMono-Regular, Menlo, Consolas, 'Liberation Mono', monospace;
   --font: var(--font-text);
   --features: 'calt', 'kern', 'liga';
 
-  /* Weights SF Pro is drawn in that this site uses. */
   --weight-regular: 400;
   --weight-medium: 500;
   --weight-semibold: 600;
   --weight-bold: 700;
 
-  /* Tracking by size, like SF's own tracking table: large type sits tighter, small type opens up. */
-  --track-hero: -0.015em; /* 40 to 68px */
-  --track-title: -0.01em; /* 30 to 44px */
-  --track-heading: -0.008em; /* 20 to 28px */
-  --track-body: 0; /* 15 to 18px */
-  --track-small: 0.006em; /* 12 to 14px */
-  --track-label: 0.02em; /* mono markers and badges */
+  /* Type scale. Reading text is 17px; nothing on the page is smaller than 13px. */
+  --fs-hero: clamp(2.75rem, 6.6vw, 5.25rem);
+  --fs-title: clamp(2.125rem, 4.4vw, 3.375rem);
+  --fs-heading: 1.375rem;
+  --fs-lead: clamp(1.125rem, 1.6vw, 1.3125rem);
+  --fs-body: 1.0625rem;
+  --fs-small: 0.9375rem;
+  --fs-caption: 0.8125rem;
 
-  --r-xs: 4px;
-  --r-sm: 6px;
-  --r-md: 8px;
-  --r-lg: 10px;
-  --r-xl: 16px;
+  /* Tracking by size, like SF's own table: large type sits tighter, small type opens up. */
+  --track-hero: -0.028em;
+  --track-title: -0.022em;
+  --track-heading: -0.012em;
+  --track-body: -0.005em;
+  --track-small: 0;
+  --track-label: 0.01em;
 
-  --measure: 77.5rem;
+  --r-xs: 6px;
+  --r-sm: 8px;
+  --r-md: 12px;
+  --r-lg: 18px;
+  --r-xl: 28px;
+  --r-pill: 999px;
+
+  --measure: 72rem;
   --gutter: 1.5rem;
-  --section: 6rem;
-  --nav: 3.5rem;
+  --section: 6.5rem;
+  --nav: 3.25rem;
   --ease: cubic-bezier(0.16, 1, 0.3, 1);
-  /* Critically damped spring as a CSS curve: settles without overshoot. Used for anything that moves into place. */
+  /* Critically damped spring as a CSS curve: settles without overshoot. */
   --spring: linear(0, 0.157 6.7%, 0.448 14.3%, 0.684 22.4%, 0.84 31%, 0.931 40.4%, 0.976 51%, 0.994 63.7%, 1);
   --press: 100ms;
+}
 
-  color-scheme: dark;
+/* Dark appearance: dimmer surfaces, brighter text, the same roles. */
+@media (prefers-color-scheme: dark) {
+  :root {
+    --canvas: #0c0d0f;
+    --surface: #16171a;
+    --surface-2: #1c1d21;
+    --surface-3: #24252a;
+    --surface-4: #2d2e34;
+    --hairline: #2a2b30;
+    --hairline-soft: rgb(255 255 255 / 0.07);
+    --hairline-strong: rgb(255 255 255 / 0.15);
+    --glass: rgb(12 13 15 / 0.72);
+    --shade: rgb(0 0 0 / 0.28);
+
+    --ink: #f5f5f7;
+    --body: #d4d5da;
+    --mute: #a5a7af;
+    --ash: #92949c;
+    --on-dark: #ffffff;
+    --on-dark-mute: rgb(255 255 255 / 0.72);
+
+    --accent-text: #ff8c5a;
+    --accent-soft: rgb(255 107 44 / 0.14);
+
+    --blue: #6cc4ff;
+    --blue-soft: rgb(108 196 255 / 0.14);
+    --red: #ff7b72;
+    --red-soft: rgb(255 123 114 / 0.14);
+    --green: #5fd59e;
+    --green-soft: rgb(95 213 158 / 0.14);
+    --yellow: #ffc94d;
+    --yellow-soft: rgb(255 201 77 / 0.14);
+    --violet: #b9a4ff;
+    --violet-soft: rgb(185 164 255 / 0.14);
+    --pink: #ff8fb8;
+    --pink-soft: rgb(255 143 184 / 0.14);
+
+    --shadow-card: 0 0 0 1px var(--hairline);
+    --shadow-float: 0 0 0 1px var(--hairline), 0 24px 48px -24px rgb(0 0 0 / 0.7);
+  }
 }
 
 *,
@@ -97,7 +158,7 @@ html {
   -webkit-text-size-adjust: 100%;
   overflow-x: clip;
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--nav) + 2.5rem);
+  scroll-padding-top: calc(var(--nav) + 2rem);
   background: var(--canvas);
 }
 
@@ -107,16 +168,17 @@ body {
   color: var(--body);
   font-family: var(--font);
   font-feature-settings: var(--features);
-  font-size: 1rem;
-  line-height: 1.6;
+  font-size: var(--fs-body);
+  line-height: 1.55;
+  letter-spacing: var(--track-body);
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
   overflow-x: clip;
 }
 
 ::selection {
-  background: rgb(255 107 44 / 0.35);
-  color: var(--on-dark);
+  background: rgb(255 107 44 / 0.3);
+  color: var(--ink);
 }
 
 h1,
@@ -139,7 +201,7 @@ h3,
 h4 {
   color: var(--ink);
   font-family: var(--font-display);
-  font-weight: var(--weight-medium);
+  font-weight: var(--weight-semibold);
   font-optical-sizing: auto;
   text-wrap: balance;
 }
@@ -170,10 +232,11 @@ pre,
 .mono {
   font-family: var(--font-mono);
   font-feature-settings: normal;
+  letter-spacing: 0;
 }
 
 :focus-visible {
-  outline: 2px solid var(--accent-text);
+  outline: 2px solid var(--blue);
   outline-offset: 2px;
   border-radius: var(--r-xs);
 }
@@ -192,11 +255,11 @@ pre,
   left: 1rem;
   top: -4rem;
   z-index: 100;
-  padding: 0.5rem 1rem;
-  border-radius: var(--r-md);
+  padding: 0.625rem 1.125rem;
+  border-radius: var(--r-pill);
   background: var(--primary);
   color: var(--on-primary);
-  font-weight: 500;
+  font-weight: 600;
 }
 
 .skip-link:focus {
@@ -212,69 +275,67 @@ pre,
   white-space: nowrap;
 }
 
-/* Section heading block: a small mono marker with the orange dot, a big white heading, then one plain paragraph. */
+/* Section heading block: a short label, a big heading, then one plain paragraph. Centred. */
+.head {
+  max-width: 46rem;
+  margin-inline: auto;
+  text-align: center;
+}
+
+.head .lead {
+  margin-inline: auto;
+}
+
 .eyebrow {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.5rem;
-  margin-bottom: 1rem;
+  margin-bottom: 0.875rem;
   color: var(--mute);
-  font-family: var(--font-mono);
-  font-feature-settings: normal;
-  font-size: 0.8125rem;
-  letter-spacing: var(--track-label);
-}
-
-.eyebrow::before {
-  content: '';
-  width: 0.4375rem;
-  height: 0.4375rem;
-  border-radius: 50%;
-  background: var(--accent);
-}
-
-/* Tracking and leading follow size: big headings sit tight, body text stays open. */
-.title {
-  font-size: clamp(1.875rem, 4vw, 2.75rem);
+  font-size: var(--fs-small);
   font-weight: var(--weight-semibold);
-  line-height: 1.08;
+  letter-spacing: var(--track-small);
+}
+
+.title {
+  font-size: var(--fs-title);
+  font-weight: var(--weight-bold);
+  line-height: 1.06;
   letter-spacing: var(--track-title);
 }
 
 .title-sm {
-  font-size: 1.5rem;
+  font-size: var(--fs-heading);
   font-weight: var(--weight-semibold);
   line-height: 1.2;
   letter-spacing: var(--track-heading);
 }
 
 .lead {
-  max-width: 38rem;
-  margin-top: 1rem;
+  max-width: 40rem;
+  margin-top: 1.25rem;
   color: var(--mute);
-  font-size: clamp(1rem, 1.5vw, 1.125rem);
-  line-height: 1.55;
+  font-size: var(--fs-lead);
+  line-height: 1.5;
+  letter-spacing: var(--track-body);
 }
 
 .lead code {
-  font-size: 0.9em;
-  color: var(--body);
+  font-size: 0.88em;
+  color: var(--ink);
 }
 
-/* Buttons: white primary, transparent secondary, soft tertiary. 36px tall, 8px radius. */
+/* Buttons: pill shaped, 44px tall. Orange primary for the one main action, quiet secondary for the rest. */
 .btn {
   display: inline-flex;
   align-items: center;
   justify-content: center;
   gap: 0.5rem;
-  min-height: 2.25rem;
-  padding: 0.5rem 1rem;
+  min-height: 2.75rem;
+  padding: 0.625rem 1.375rem;
   border: 1px solid transparent;
-  border-radius: var(--r-md);
-  font-size: 0.875rem;
-  font-weight: var(--weight-medium);
+  border-radius: var(--r-pill);
+  font-size: var(--fs-small);
+  font-weight: var(--weight-semibold);
   letter-spacing: var(--track-small);
-  line-height: 1.4;
+  line-height: 1.3;
   white-space: nowrap;
   cursor: pointer;
   transition:
@@ -286,8 +347,7 @@ pre,
   touch-action: manipulation;
 }
 
-/* Feedback lives on the press, not the release: the button gives under the pointer at once
-   and springs back when let go. */
+/* Feedback lives on the press: the button gives under the pointer at once and springs back when let go. */
 .btn:active:not([aria-disabled='true'], :disabled) {
   transform: scale(0.97);
   transition-duration: var(--press);
@@ -296,11 +356,10 @@ pre,
 .btn-primary {
   background: var(--primary);
   color: var(--on-primary);
-  font-weight: 600;
 }
 
 .btn-primary:hover {
-  background: #ff7d45;
+  background: var(--primary-hover);
 }
 
 .btn-primary:active {
@@ -308,33 +367,47 @@ pre,
 }
 
 .btn-secondary {
-  background: transparent;
-  color: var(--on-dark);
+  background: var(--surface);
+  color: var(--ink);
   border-color: var(--hairline-strong);
 }
 
 .btn-secondary:hover {
   background: var(--surface-2);
-  border-color: rgb(255 255 255 / 0.24);
 }
 
 .btn-tertiary {
   background: var(--surface-3);
-  color: var(--on-dark);
-  border-color: var(--hairline);
+  color: var(--ink);
 }
 
 .btn-tertiary:hover {
   background: var(--surface-4);
 }
 
-.btn[aria-disabled='true'],
-.btn:disabled {
-  transform: none;
-  background: var(--surface-2);
-  border-color: var(--hairline);
-  color: var(--ash);
-  cursor: default;
+.btn-sm {
+  min-height: 2.25rem;
+  padding: 0.4375rem 1rem;
+  font-size: 0.875rem;
+}
+
+/* Not open yet: a plain status line with a dot, not a button that looks broken. */
+.pending {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.75rem;
+  color: var(--mute);
+  font-size: var(--fs-small);
+  font-weight: var(--weight-medium);
+}
+
+.pending::before {
+  content: '';
+  width: 0.4375rem;
+  height: 0.4375rem;
+  border-radius: 50%;
+  background: var(--ash);
 }
 
 /* Keycap: the small physical key used for shortcuts and hints. */
@@ -342,15 +415,15 @@ pre,
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 1.25rem;
-  height: 1.25rem;
+  min-width: 1.375rem;
+  height: 1.375rem;
   padding: 0 0.375rem;
-  border: 1px solid var(--hairline);
+  border: 1px solid var(--hairline-strong);
   border-radius: var(--r-xs);
-  background: var(--surface-3);
+  background: var(--surface-2);
   color: var(--body);
   font-family: var(--font-rounded);
-  font-size: 0.75rem;
+  font-size: var(--fs-caption);
   line-height: 1;
 }
 
@@ -359,12 +432,12 @@ pre,
   display: inline-flex;
   align-items: center;
   gap: 0.375rem;
-  padding: 0.125rem 0.375rem;
-  border-radius: var(--r-xs);
+  padding: 0.125rem 0.5rem;
+  border-radius: var(--r-pill);
   background: var(--surface-3);
-  color: var(--on-dark-mute);
+  color: var(--mute);
   font-family: var(--font-rounded);
-  font-size: 0.75rem;
+  font-size: var(--fs-caption);
   font-weight: var(--weight-medium);
   letter-spacing: var(--track-label);
   line-height: 1.5;
@@ -391,34 +464,35 @@ pre,
   color: var(--red);
 }
 
-/* Card: flat, one notch above the canvas, hairline edge. */
+/* Card: one step above the canvas, softly rounded. A shadow in light, a hairline in dark. */
 .card {
-  border: 1px solid var(--hairline);
   border-radius: var(--r-lg);
   background: var(--surface);
+  box-shadow: var(--shadow-card);
 }
 
 .inline-link {
-  color: var(--on-dark);
-  font-weight: 500;
+  color: var(--ink);
+  font-weight: var(--weight-medium);
   text-decoration: underline;
-  text-decoration-color: rgb(255 140 90 / 0.5);
+  text-decoration-color: var(--accent-line);
+  text-decoration-thickness: 1.5px;
   text-underline-offset: 3px;
 }
 
 .inline-link:hover {
-  text-decoration-color: var(--accent-text);
+  text-decoration-color: var(--accent);
 }
 
 /* Reveal on scroll, only when scripts run and motion is welcome. */
 @media (prefers-reduced-motion: no-preference) {
   .js [data-reveal] {
     opacity: 0;
-    transform: translateY(12px);
+    transform: translateY(16px);
     transition:
       opacity 0.6s var(--ease),
-      transform 0.7s var(--spring);
-    transition-delay: calc(var(--stagger, 0) * 60ms);
+      transform 0.8s var(--spring);
+    transition-delay: calc(var(--stagger, 0) * 70ms);
   }
 
   .js [data-reveal].in {
@@ -449,30 +523,39 @@ pre,
 /* Less transparency: see-through layers turn solid. */
 @media (prefers-reduced-transparency: reduce) {
   :root {
-    --glass: var(--surface);
+    --glass: var(--canvas);
     --glass-blur: none;
   }
 }
 
-/* More contrast: quiet text and hairlines step up. */
+/* More contrast: quiet text and hairlines step up, in both appearances. */
 @media (prefers-contrast: more) {
   :root {
-    --hairline: #4a4a44;
-    --hairline-soft: rgb(255 255 255 / 0.2);
-    --mute: #c4c2bc;
-    --ash: #b0aea8;
+    --hairline: #b9bbc1;
+    --hairline-strong: rgb(0 0 0 / 0.4);
+    --mute: #3d4047;
+    --ash: #474a52;
+  }
+}
+
+@media (prefers-contrast: more) and (prefers-color-scheme: dark) {
+  :root {
+    --hairline: #50525a;
+    --hairline-strong: rgb(255 255 255 / 0.4);
+    --mute: #cfd1d7;
+    --ash: #c0c2c8;
   }
 }
 
 @media (max-width: 64rem) {
   :root {
-    --section: 4rem;
+    --section: 5rem;
   }
 }
 
 @media (max-width: 30rem) {
   :root {
-    --section: 3rem;
-    --gutter: 1rem;
+    --section: 3.75rem;
+    --gutter: 1.125rem;
   }
 }

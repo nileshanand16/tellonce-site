@@ -33,7 +33,7 @@ const { title, heading, summary } = Astro.props;
 
 <style>
   .legal-page {
-    padding-top: clamp(3rem, 8vw, 5rem);
+    padding-block: clamp(3rem, 8vw, 5rem) var(--section);
   }
 
   .doc {
@@ -48,19 +48,20 @@ const { title, heading, summary } = Astro.props;
   }
 
   h1 {
-    font-size: clamp(2.25rem, 5vw, 3.5rem);
-    line-height: 1.1;
+    font-size: var(--fs-title);
+    font-weight: var(--weight-bold);
+    line-height: 1.06;
     letter-spacing: var(--track-title);
   }
 
   .summary {
     color: var(--mute);
-    font-size: 1.125rem;
+    font-size: var(--fs-lead);
   }
 
   .updated {
     color: var(--ash);
-    font-size: 0.8125rem;
+    font-size: var(--fs-caption);
   }
 
   .prose {
@@ -97,15 +98,14 @@ const { title, heading, summary } = Astro.props;
   }
 
   .prose :global(a) {
-    color: var(--on-dark);
+    color: var(--ink);
     text-decoration: underline;
-    text-decoration-color: var(--hairline-strong);
+    text-decoration-color: var(--accent-line);
     text-underline-offset: 3px;
   }
 
   .prose :global(code) {
     padding: 0.1em 0.35em;
-    border: 1px solid var(--hairline);
     border-radius: var(--r-xs);
     background: var(--surface-3);
     font-size: 0.875em;
@@ -113,10 +113,10 @@ const { title, heading, summary } = Astro.props;
 
   .prose :global(.callout) {
     margin-top: 1.5rem;
-    padding: 1.25rem 1.5rem;
-    border: 1px solid var(--hairline);
+    padding: 1.5rem 1.75rem;
     border-radius: var(--r-lg);
     background: var(--surface);
+    box-shadow: var(--shadow-card);
   }
 
   .prose :global(.todo) {

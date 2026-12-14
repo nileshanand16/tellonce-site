@@ -1,33 +1,29 @@
 ---
-// Hero: the problem in one line, and the product as a picture: one file (orange dot) branching out to the
+// Hero: the promise in one line, and the product as a picture: one file (orange dot) branching out to the
 // file each tool reads. Paths are the real ones the CLI writes (TOOLS and PROJECT_TOOLS in the CLI's config.js).
 // The live demo (Try.astro) sits directly below and is the working version of this picture.
-import { TERMINAL, TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
+import { TERMINAL, TOOLS, TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
 
-const targets = [
-  { tool: 'Claude Code', path: '~/.claude/CLAUDE.md' },
-  { tool: 'Codex CLI', path: '~/.codex/AGENTS.md' },
-  { tool: 'Gemini CLI', path: '~/.gemini/GEMINI.md' },
-  { tool: 'Cursor', path: '.cursor/rules/tellonce.mdc' },
-];
 // Branch curves in a 100 x 100 box: from the source on the left (y 50) to each target row's centre.
-const ys = [12.5, 37.5, 62.5, 87.5];
+const ys = TOOLS.map((_, i) => ((i + 0.5) / TOOLS.length) * 100);
 ---
 
 <section class="hero" aria-labelledby="hero-title">
-  <div class="wrap grid">
+  <div class="wrap">
     <div class="copy">
-      <p class="eyebrow" data-reveal style="--stagger:0">Launching soon</p>
-      <h1 id="hero-title" data-reveal style="--stagger:1">Stop re&#8209;explaining yourself to every AI tool.</h1>
+      <p class="tag" data-reveal style="--stagger:0"><span class="dot" aria-hidden="true"></span>Launching soon</p>
+      <h1 id="hero-title" data-reveal style="--stagger:1">
+        Tell your AI once.<span class="second">Every tool remembers.</span>
+      </h1>
       <p class="sub" data-reveal style="--stagger:2">
         You told Claude Code to use pnpm. Codex still runs npm, and Gemini never heard about it. Write your rules once,
-        in one file. Tell Once keeps Claude Code, Codex CLI, Gemini CLI and Cursor up to date.
+        in one file, and Tell Once keeps Claude Code, Codex CLI, Gemini CLI and Cursor up to date.
       </p>
       <div class="ctas" data-reveal style="--stagger:3">
         {
           WAITLIST_URL ? (
             <a class="btn btn-primary" href={WAITLIST_URL}>
-              Join the waitlist
+              Get early access
             </a>
           ) : (
             <a class="btn btn-primary" href="#try">
@@ -43,7 +39,13 @@ const ys = [12.5, 37.5, 62.5, 87.5];
       </p>
     </div>
 
-    <figure class="fan" aria-label="One file, context.md, is copied into the file each AI tool reads." data-fan>
+    <figure
+      class="fan"
+      aria-label="One file, context.md, is copied into the file each AI tool reads."
+      data-fan
+      data-reveal
+      style="--stagger:5"
+    >
       <div class="source">
         <p class="src-path"><span class="dot" aria-hidden="true"></span>~/.tellonce/context.md</p>
         <div class="src-body" aria-hidden="true">
@@ -67,10 +69,10 @@ const ys = [12.5, 37.5, 62.5, 87.5];
 
       <ul class="targets">
         {
-          targets.map((t, i) => (
+          TOOLS.map((t, i) => (
             <li style={`--i:${i}`}>
-              <span class="tool">{t.tool}</span>
-              <span class="path">{t.path}</span>
+              <span class="tool">{t.name}</span>
+              <span class="path">{t.file}</span>
               <span class="ok" aria-hidden="true">
                 <svg viewBox="0 0 16 16" width="12" height="12">
                   <path d="M3.5 8.5l3 3 6-7" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
@@ -113,103 +115,27 @@ const ys = [12.5, 37.5, 62.5, 87.5];
 
 <style>
   .hero {
-    padding-block: 6rem 4rem;
-    position: relative;
-    isolation: isolate;
-    border-bottom: 1px solid var(--hairline);
+    padding-block: clamp(3rem, 7vw, 5.5rem) clamp(2rem, 4vw, 3rem);
   }
 
-  /* A faint dot grid, like graph paper, fading out towards the bottom. */
-  .hero::before {
-    content: '';
-    position: absolute;
-    inset: 0;
-    z-index: -1;
-    background-image: radial-gradient(rgb(255 255 255 / 0.07) 1px, transparent 1px);
-    background-size: 22px 22px;
-    mask-image: radial-gradient(ellipse 80% 90% at 70% 40%, #000 30%, transparent 85%);
-    -webkit-mask-image: radial-gradient(ellipse 80% 90% at 70% 40%, #000 30%, transparent 85%);
+  .copy {
+    max-width: 52rem;
+    margin-inline: auto;
+    text-align: center;
   }
 
-  .grid {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 1.05fr);
-    align-items: center;
-    gap: 4rem;
-  }
-
-  h1 {
-    font-size: clamp(2.5rem, 5.2vw, 4.25rem);
-    font-weight: 600;
-    line-height: 1.05;
-    letter-spacing: var(--track-hero);
-    color: var(--on-dark);
-  }
-
-  .sub {
-    margin-top: 1.5rem;
-    max-width: 34rem;
-    color: var(--body);
-    font-size: clamp(1rem, 1.5vw, 1.125rem);
-  }
-
-  .ctas {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 2rem;
-  }
-
-  .ctas .btn {
-    min-height: 2.75rem;
-    padding-inline: 1.25rem;
-    font-size: 0.9375rem;
-  }
-
-  .fine {
-    margin-top: 1.25rem;
-    color: var(--mute);
-    font-size: 0.875rem;
-  }
-
-  /* The picture: source card, branch lines, four target files. */
-  .fan {
-    display: grid;
-    grid-template-columns: minmax(0, 1fr) 6rem minmax(0, 1.1fr);
-    align-items: center;
-    margin: 0;
-  }
-
-  .fan {
-    --lead: 0.7s;
-    -webkit-tap-highlight-color: transparent;
-  }
-
-  .source {
-    position: relative;
-    z-index: 1;
-    transition: transform 0.35s var(--spring);
-    border: 1px solid rgb(255 107 44 / 0.45);
-    border-radius: var(--r-lg);
-    background: var(--surface);
-    font-family: var(--font-mono);
-    font-feature-settings: normal;
-    font-size: 0.8125rem;
-    line-height: 1.6;
-    box-shadow: 0 0 0 4px var(--accent-soft);
-  }
-
-  .src-path {
-    display: flex;
+  .tag {
+    display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.625rem 0.875rem;
-    border-bottom: 1px solid var(--hairline);
-    color: var(--ink);
-    font-size: 0.75rem;
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+    margin-bottom: 1.5rem;
+    padding: 0.3125rem 0.875rem 0.3125rem 0.75rem;
+    border-radius: var(--r-pill);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    color: var(--body);
+    font-size: var(--fs-caption);
+    font-weight: var(--weight-medium);
   }
 
   .dot {
@@ -220,8 +146,92 @@ const ys = [12.5, 37.5, 62.5, 87.5];
     background: var(--accent);
   }
 
+  h1 {
+    font-size: var(--fs-hero);
+    font-weight: var(--weight-bold);
+    line-height: 1.02;
+    letter-spacing: var(--track-hero);
+  }
+
+  /* The promise in two beats: what you do (ink), what you get (quieter). */
+  .second {
+    display: block;
+    color: var(--ash);
+  }
+
+  .sub {
+    max-width: 38rem;
+    margin: 1.75rem auto 0;
+    color: var(--mute);
+    font-size: var(--fs-lead);
+    line-height: 1.5;
+  }
+
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.75rem;
+    margin-top: 2.25rem;
+  }
+
+  .ctas .btn {
+    min-height: 3rem;
+    padding-inline: 1.625rem;
+    font-size: 1rem;
+  }
+
+  .fine {
+    margin-top: 1.25rem;
+    color: var(--mute);
+    font-size: var(--fs-small);
+  }
+
+  /* The picture: source card, branch lines, one row per tool file. */
+  .fan {
+    --lead: 0.9s;
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) clamp(4rem, 12vw, 10rem) minmax(0, 1.05fr);
+    align-items: center;
+    max-width: 60rem;
+    margin: clamp(2.75rem, 5vw, 4rem) auto 0;
+    padding: clamp(1.25rem, 3vw, 2.5rem);
+    border-radius: var(--r-xl);
+    background: var(--surface-2);
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .source {
+    position: relative;
+    z-index: 1;
+    border: 1px solid var(--accent-line);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow:
+      0 0 0 5px var(--accent-soft),
+      var(--shadow-float);
+    font-family: var(--font-mono);
+    font-feature-settings: normal;
+    font-size: 0.875rem;
+    line-height: 1.7;
+    transition: transform 0.35s var(--spring);
+  }
+
+  .src-path {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem 1.125rem;
+    border-bottom: 1px solid var(--hairline);
+    color: var(--ink);
+    font-size: var(--fs-caption);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
   .src-body {
-    padding: 0.75rem 0.875rem 0.875rem;
+    padding: 0.875rem 1.125rem 1.125rem;
     color: var(--body);
   }
 
@@ -232,7 +242,7 @@ const ys = [12.5, 37.5, 62.5, 87.5];
   .lines {
     width: 100%;
     height: 100%;
-    min-height: 15rem;
+    min-height: 18rem;
     overflow: visible;
   }
 
@@ -243,12 +253,12 @@ const ys = [12.5, 37.5, 62.5, 87.5];
 
   .base {
     stroke: var(--hairline-strong);
-    stroke-width: 1.25;
+    stroke-width: 1.5;
   }
 
   .pulse {
     stroke: var(--accent);
-    stroke-width: 2;
+    stroke-width: 2.25;
     stroke-linecap: round;
     stroke-dasharray: 14 100;
     stroke-dashoffset: 14;
@@ -257,8 +267,8 @@ const ys = [12.5, 37.5, 62.5, 87.5];
 
   .targets {
     display: grid;
-    grid-template-rows: repeat(4, 1fr);
-    gap: 0.625rem;
+    grid-auto-rows: 1fr;
+    gap: 0.75rem;
     margin: 0;
     padding: 0;
     list-style: none;
@@ -269,16 +279,17 @@ const ys = [12.5, 37.5, 62.5, 87.5];
     grid-template-columns: minmax(0, 1fr) auto;
     align-items: center;
     column-gap: 0.75rem;
-    padding: 0.5rem 0.75rem;
-    border: 1px solid var(--hairline);
+    padding: 0.75rem 1rem;
+    border: 1px solid transparent;
     border-radius: var(--r-md);
     background: var(--surface);
+    box-shadow: var(--shadow-card);
   }
 
   .tool {
     color: var(--ink);
-    font-size: 0.875rem;
-    font-weight: 500;
+    font-size: var(--fs-small);
+    font-weight: var(--weight-semibold);
   }
 
   .path {
@@ -286,7 +297,7 @@ const ys = [12.5, 37.5, 62.5, 87.5];
     color: var(--ash);
     font-family: var(--font-mono);
     font-feature-settings: normal;
-    font-size: 0.6875rem;
+    font-size: var(--fs-caption);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -297,8 +308,8 @@ const ys = [12.5, 37.5, 62.5, 87.5];
     grid-column: 2;
     display: grid;
     place-items: center;
-    width: 1.25rem;
-    height: 1.25rem;
+    width: 1.5rem;
+    height: 1.5rem;
     border-radius: 50%;
     background: var(--green-soft);
     color: var(--green);
@@ -346,10 +357,10 @@ const ys = [12.5, 37.5, 62.5, 87.5];
 
   @keyframes land {
     0% {
-      border-color: rgb(255 107 44 / 0.6);
+      border-color: var(--accent-line);
     }
     100% {
-      border-color: var(--hairline);
+      border-color: transparent;
     }
   }
 
@@ -364,23 +375,8 @@ const ys = [12.5, 37.5, 62.5, 87.5];
     }
   }
 
-  @media (max-width: 64rem) {
-    .grid {
-      grid-template-columns: 1fr;
-      gap: 3.5rem;
-    }
-
-    .fan {
-      max-width: 40rem;
-    }
-  }
-
-  /* Phones: the file on top, the four tools below it in a grid; the branches become one short line. */
-  @media (max-width: 40rem) {
-    .hero {
-      padding-block: 3.5rem 3rem;
-    }
-
+  /* Phones: the file on top, the tools below it in a grid; the branches become one short line. */
+  @media (max-width: 44rem) {
     .fan {
       grid-template-columns: 1fr;
     }
@@ -394,15 +390,20 @@ const ys = [12.5, 37.5, 62.5, 87.5];
       position: absolute;
       left: 50%;
       top: 100%;
-      width: 1px;
-      height: 1.25rem;
-      background: var(--hairline-strong);
+      width: 1.5px;
+      height: 1.5rem;
+      background: var(--accent-line);
     }
 
     .targets {
       grid-template-columns: repeat(2, minmax(0, 1fr));
-      grid-template-rows: none;
-      margin-top: 1.25rem;
+      margin-top: 1.5rem;
+    }
+  }
+
+  @media (max-width: 26rem) {
+    .targets {
+      grid-template-columns: 1fr;
     }
   }
 </style>

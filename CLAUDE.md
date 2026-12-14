@@ -24,10 +24,15 @@
 - `src/pages/index.astro`: the home page, made of one component per section in `src/components/`
 - `src/pages/privacy.astro`, `src/pages/terms.astro`: legal pages, using `src/layouts/Legal.astro`
 - `src/data/site.js`: every link, price and limit. Change numbers only here; components read them.
-- `src/styles/global.css`: colours, type and spacing. Dark only, Tell Once's own look: "one file, many tools".
-  One orange accent (the logo dot) for the source file and the main button, warm near-black surfaces, hairline borders,
-  flat cards, no gloss or glow, big single-colour headings, mono labels. The branching line from the logo is the recurring
-  shape (hero diagram, safety tree). Do not copy another product's signature visuals.
+- `src/styles/global.css`: colours, type and spacing. Tell Once's own look: "one file, many tools".
+  Follows the visitor's system appearance (light and dark), with no switch on the site. Every colour is a token with a
+  light and a dark value; components never hard-code colours. One orange accent (the logo dot) for the source file and
+  the main button, nothing else orange. Neutral surfaces, softly rounded cards, pill buttons 44px tall, no gloss or glow.
+  System San Francisco type: big tight headings, 17px reading text, nothing under 13px, mono only for files and
+  commands. All text passes 4.5:1 contrast in both appearances (check with `.claude/skills/apple-hig/scripts/contrast.mjs`
+  when it is installed). The branching line from the logo is the recurring shape (hero diagram, safety tree).
+  Do not copy another product's signature visuals.
+- A plan or action that is not open yet shows a `.pending` status line, never a greyed-out button.
 - Every terminal output on the site must be real output from the CLI (only `~` path shortening and marked cuts).
 - `src/scripts/`: small client scripts for motion
 

@@ -1,8 +1,9 @@
 ---
-// Pricing: the four plans from the licensing plan (Free trial, Terminal, Solo, Teams & Enterprise), then a folded
-// status box (the one place that lists what is built), launch offers and the FAQ.
-// Every number comes from site.js. Anything not built yet carries a "Soon" tag. A button links only once its URL is
-// set in site.js; until then it is a disabled label that says when it opens.
+// Pricing: the four plans from the licensing plan. The free trial is a wide banner (every plan starts with it), then
+// Terminal, Solo and Teams & Enterprise as cards. After them: how buying works, a folded status box (the one place
+// that lists what is built) and the launch offers. The questions live in Faq.astro.
+// Every number comes from site.js. Anything not built yet carries a "Soon" tag. A plan shows a button only once its
+// URL is set in site.js; until then it shows a plain status line that says when it opens.
 import {
   BUY_SOLO_URL,
   BUY_TERMINAL_URL,
@@ -11,12 +12,10 @@ import {
   DEV_PASS_FREE_MONTHS,
   FOUNDING_SEATS,
   PRICE_LIFETIME,
-  LICENCE,
   PAYMENT_PROVIDER,
   PROOF,
   STATUS_CHECKED,
   REFUND_DAYS,
-  REMINDER_DAYS_LEFT,
   SOLO,
   STUDENT_DISCOUNT,
   TERMINAL,
@@ -27,7 +26,6 @@ import {
   yearlySaving,
 } from '../data/site.js';
 
-const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const terminalTools = TOOLS.filter((t) => t.plan === 'Terminal').map((t) => t.name);
 const soloTools = TOOLS.filter((t) => t.plan === 'Solo').map((t) => t.name);
 const list = (items: string[]) =>
@@ -44,6 +42,7 @@ type Plan = {
   features: Feature[];
   cta: { label: string; href?: string; primary?: boolean };
   featured?: boolean;
+  trial?: boolean;
 };
 
 const plans: Plan[] = [
@@ -59,6 +58,7 @@ const plans: Plan[] = [
       { text: '1 computer' },
     ],
     cta: { label: 'Free at launch' },
+    trial: true,
   },
   {
     name: TERMINAL.name,
@@ -161,52 +161,8 @@ const notYet = [
   'Teams & Enterprise',
 ];
 
-const faqs = [
-  {
-    q: 'How is this different from Ruler or rulesync?',
-    a: 'They are free and copy your rules into each tool as they are. Tell Once also hides keys and private sections from the AI, checks your rules for clashes and old dates, and lets you undo any change.',
-  },
-  {
-    q: 'I already have a CLAUDE.md. What happens to it?',
-    a: 'tellonce init finds your CLAUDE.md, AGENTS.md and GEMINI.md and moves their text into your one context file. The first sync replaces them with the Tell Once block, and the originals are kept. tellonce unsync puts them back exactly as they were.',
-  },
-  {
-    q: 'Does it change files inside my repos?',
-    a: `No. It writes the files in your home folder that each tool reads for every project. The one exception is ${list(soloTools)} on ${SOLO.name}: tellonce sync --project writes a rules file into the project you choose.`,
-  },
-  {
-    q: 'Can I keep it out of some projects?',
-    a: 'Yes. Run tellonce projects off in a folder and Claude Code stops using your context there. Or turn it on only in the projects you choose. You can also turn it off for a single Claude Code session.',
-  },
-  {
-    q: 'How do I remove it?',
-    a: 'Run tellonce unsync. It takes its block out of every file, puts imported files back and deletes the files it created. Then uninstall it like any npm tool.',
-  },
-  {
-    q: 'What does the free trial cover?',
-    a: `${TRIAL_DAYS} days of everything in ${TERMINAL.name}: ${list(terminalTools)}. No card. ${list(soloTools)} and the short copy for ChatGPT and Claude.ai need ${SOLO.name}.`,
-  },
-  {
-    q: 'What happens when the trial ends?',
-    a: `Nothing breaks and nothing is deleted. Your tools keep what was already synced. Only new syncing pauses until you add a key. From ${REMINDER_DAYS_LEFT} days before the end you see a one line reminder. tellonce unsync is never blocked.`,
-  },
-  {
-    q: 'Does the licence need the internet?',
-    a: `Once, to activate your key with ${PAYMENT_PROVIDER}. After that it works offline and checks again about every ${LICENCE.recheckDays} days when you are online. If it cannot check for ${LICENCE.offlineGraceDays} days, syncing pauses until you connect once. Only the key, a label naming your system type and an id for this copy of Tell Once are sent, never your file. Like any website, ${PAYMENT_PROVIDER} also sees your IP address.`,
-  },
-  {
-    q: `${TERMINAL.name} or ${SOLO.name}?`,
-    a: `${TERMINAL.name} covers ${list(terminalTools)} on one computer. ${SOLO.name} adds ${list(soloTools)} and a short copy for ChatGPT and Claude.ai. More editors, sync between computers and a Mac app come to ${SOLO.name} later.`,
-  },
-  {
-    q: 'Is there a plan for teams?',
-    a: 'Teams & Enterprise is coming soon: shared rules for every member, admin controls, SSO and an audit log, priced per team. Until then each person uses their own plan.',
-  },
-  {
-    q: 'Is tax included?',
-    a: `${PAYMENT_PROVIDER} adds sales tax or VAT where the law requires it. You see the final amount before you pay.`,
-  },
-];
+const trial = plans.find((p) => p.trial)!;
+const paid = plans.filter((p) => !p.trial);
 ---
 
 <section class="section" id="pricing" aria-labelledby="pricing-title">
@@ -219,12 +175,25 @@ const faqs = [
       </p>
     </div>
 
+    <article class="trial" data-reveal>
+      <div class="trial-main">
+        <h3>{trial.name}</h3>
+        <p class="trial-price"><span class="amount">{trial.price}</span> <span class="per">{trial.per}</span></p>
+      </div>
+      <p class="trial-who">{trial.who} {trial.sub}</p>
+      <ul class="trial-list">
+        {trial.features.map((f) => <li>{f.text}</li>)}
+      </ul>
+      <span class="pending">{trial.cta.label}</span>
+    </article>
+
     <div class="plans" data-reveal>
       {
-        plans.map((p) => (
-          <article class:list={['plan', 'card', p.featured && 'featured']}>
+        paid.map((p) => (
+          <article class:list={['plan', p.featured && 'featured']}>
             <div class="plan-top">
               <h3>{p.name}</h3>
+              {p.featured && <span class="badge pick">Start here</span>}
               {p.soon && <span class="badge">Coming soon</span>}
             </div>
             <p class="who">{p.who}</p>
@@ -233,23 +202,26 @@ const faqs = [
               {p.per && <span class="per">{p.per}</span>}
             </p>
             <p class="sub">{p.sub}</p>
-            <ul>
-              {p.features.map((f) => (
-                <li class:list={[f.soon && 'is-soon']}>
-                  <span>{f.text}</span>
-                  {f.soon && <span class="badge soon">Soon</span>}
-                </li>
-              ))}
-            </ul>
             {p.cta.href ? (
-              <a class:list={['btn', p.cta.primary ? 'btn-primary' : 'btn-tertiary']} href={p.cta.href}>
+              <a class:list={['btn', p.cta.primary ? 'btn-primary' : 'btn-secondary']} href={p.cta.href}>
                 {p.cta.label}
               </a>
             ) : (
-              <span class="btn" aria-disabled="true">
-                {p.cta.label}
-              </span>
+              <span class="pending">{p.cta.label}</span>
             )}
+            <ul>
+              {p.features.map((f) => (
+                <li class:list={[f.soon && 'is-soon']}>
+                  <svg class="tick" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
+                    <path d="M3.5 8.5l3 3 6-7" />
+                  </svg>
+                  <span>
+                    {f.text}
+                    {f.soon && <span class="badge soon">Soon</span>}
+                  </span>
+                </li>
+              ))}
+            </ul>
           </article>
         ))
       }
@@ -257,7 +229,7 @@ const faqs = [
 
     <div class="buy" id="buy" data-reveal>
       <div class="buy-head">
-        <h3 class="buy-title">How buying works</h3>
+        <h3 class="title-sm">How buying works</h3>
         <p class="buy-note">Not on sale yet. This is how it works from launch day.</p>
       </div>
       <ol class="steps">
@@ -277,62 +249,48 @@ const faqs = [
       </ol>
     </div>
 
-    <details class="status" id="status" data-reveal>
-      <summary class="status-line">
-        <span><strong>What is built today</strong> and what is still coming</span>
-        <span class="status-more"><span class="when-closed">Show the list</span><span class="when-open">Hide the list</span></span>
-      </summary>
-      <p class="status-date">Checked on {STATUS_CHECKED}.</p>
-      <div class="status-cols">
-        <div>
-          <h3 class="status-h">Built</h3>
-          <ul>{built.map((b) => <li>{b}</li>)}</ul>
-        </div>
-        <div>
-          <h3 class="status-h">Not yet</h3>
-          <ul>{notYet.map((b) => <li>{b}</li>)}</ul>
-        </div>
+    <div class="extras" data-reveal>
+      <div class="offers-wrap">
+        <h3 class="offers-title">Launch offers <span class="badge">Coming soon</span></h3>
+        <p class="offers-note">Given as codes at checkout, once checkout opens.</p>
+        <ul class="offers">
+          {
+            offers.map((o) => (
+              <li>
+                <strong>{o.title}</strong> {o.text}
+              </li>
+            ))
+          }
+        </ul>
       </div>
-      <p class="proof">
-        {PROOF.tests} automated tests passing on {PROOF.platforms} · {PROOF.dependencies} runtime dependencies · no
-        servers, accounts or analytics
-      </p>
-    </details>
 
-    <div class="offers-wrap" data-reveal>
-      <h3 class="offers-title">Launch offers <span class="badge">Coming soon</span></h3>
-      <p class="offers-note">Given as codes at checkout, once checkout opens.</p>
-      <ul class="offers">
-        {
-          offers.map((o) => (
-            <li>
-              <strong>{o.title}</strong> {o.text}
-            </li>
-          ))
-        }
-      </ul>
-    </div>
-
-    <div class="faq" id="faq" data-reveal>
-      <h3 class="faq-title">Questions</h3>
-      {
-        faqs.map((f) => (
-          <details>
-            <summary>{f.q}</summary>
-            <p>{f.a}</p>
-          </details>
-        ))
-      }
-      <p class="legal">
-        The full details are in the <a class="inline-link" href={`${base}/terms/`}>terms</a> and the{' '}
-        <a class="inline-link" href={`${base}/privacy/`}>privacy policy</a>.
-      </p>
+      <details class="status" id="status">
+        <summary class="status-line">
+          <span class="status-q">What is built today, and what is still coming</span>
+          <span class="status-more"><span class="when-closed">Show the list</span><span class="when-open">Hide the list</span></span>
+        </summary>
+        <p class="status-date">Checked on {STATUS_CHECKED}.</p>
+        <div class="status-cols">
+          <div>
+            <h4 class="status-h">Built</h4>
+            <ul>{built.map((b) => <li>{b}</li>)}</ul>
+          </div>
+          <div>
+            <h4 class="status-h">Not yet</h4>
+            <ul>{notYet.map((b) => <li>{b}</li>)}</ul>
+          </div>
+        </div>
+        <p class="proof">
+          {PROOF.tests} automated tests passing on {PROOF.platforms} · {PROOF.dependencies} runtime dependencies · no
+          servers, accounts or analytics
+        </p>
+      </details>
     </div>
   </div>
 </section>
 
 <script>
-  // Links to #status (the closing section and the footer) open the folded status box.
+  // Links to #status (the footer) open the folded status box.
   const openStatus = () => {
     if (location.hash !== '#status') return;
     const box = document.getElementById('status');
@@ -343,33 +301,195 @@ const faqs = [
 </script>
 
 <style>
-  .head {
-    max-width: 48rem;
+  /* The trial: one wide band above the plans, because every plan starts with it. */
+  .trial {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'main who cta'
+      'main list cta';
+    align-items: center;
+    gap: 0.5rem 3rem;
+    margin-top: 3.5rem;
+    padding: 1.5rem 2rem;
+    border-radius: var(--r-xl);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .trial-main {
+    grid-area: main;
+  }
+
+  .trial h3 {
+    font-size: var(--fs-small);
+    font-weight: var(--weight-semibold);
+    color: var(--mute);
+  }
+
+  .trial-price {
+    margin-top: 0.125rem;
+    color: var(--ink);
+  }
+
+  .trial-who {
+    grid-area: who;
+    color: var(--body);
+    font-size: var(--fs-small);
+  }
+
+  .trial-list {
+    grid-area: list;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.25rem 1.25rem;
+    padding: 0;
+    list-style: none;
+    color: var(--mute);
+    font-size: var(--fs-caption);
+  }
+
+  .trial-list li::before {
+    content: '✓';
+    margin-right: 0.375rem;
+    color: var(--green);
+  }
+
+  .trial .pending {
+    grid-area: cta;
   }
 
   .plans {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1rem;
-    margin-top: 2.5rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: 1.25rem;
   }
 
-  /* Subgrid: name, who, price, sub, features and button line up across all four cards. */
   .plan {
-    display: grid;
-    grid-row: span 6;
-    grid-template-rows: subgrid;
-    align-content: start;
-    gap: 0.75rem;
-    padding: 1.5rem;
-  }
-
-  .buy {
-    margin-top: 1rem;
-    padding: 1.5rem;
-    border: 1px solid var(--hairline);
+    display: flex;
+    flex-direction: column;
+    padding: 2rem;
     border-radius: var(--r-xl);
     background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  /* The plan to start with: an orange ring, the logo's colour, as the one highlighted choice. */
+  .plan.featured {
+    box-shadow:
+      0 0 0 2px var(--accent),
+      var(--shadow-card);
+  }
+
+  .plan-top {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 0.75rem;
+  }
+
+  .plan h3 {
+    font-size: var(--fs-heading);
+    letter-spacing: var(--track-heading);
+  }
+
+  .pick {
+    background: var(--accent-soft);
+    color: var(--accent-text);
+  }
+
+  .who {
+    margin-top: 0.5rem;
+    min-height: 3em;
+    color: var(--mute);
+    font-size: var(--fs-small);
+  }
+
+  .price {
+    display: flex;
+    align-items: baseline;
+    gap: 0.375rem;
+    margin-top: 1.25rem;
+    color: var(--ink);
+  }
+
+  .amount {
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: var(--weight-bold);
+    line-height: 1;
+    letter-spacing: var(--track-title);
+  }
+
+  .trial .amount {
+    font-size: 2.25rem;
+  }
+
+  .amount-word {
+    font-size: 2.5rem;
+  }
+
+  .per {
+    color: var(--mute);
+    font-size: var(--fs-small);
+  }
+
+  .sub {
+    margin-top: 0.5rem;
+    min-height: 1.5em;
+    color: var(--ash);
+    font-size: var(--fs-caption);
+  }
+
+  .plan .btn,
+  .plan .pending {
+    align-self: flex-start;
+    margin-top: 1.5rem;
+  }
+
+  .plan ul {
+    display: grid;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+    padding: 1.75rem 0 0;
+    border-top: 1px solid var(--hairline);
+    list-style: none;
+    font-size: var(--fs-small);
+  }
+
+  .plan li {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr);
+    gap: 0.625rem;
+    color: var(--body);
+  }
+
+  .tick {
+    margin-top: 0.3em;
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+  }
+
+  .is-soon {
+    color: var(--mute);
+  }
+
+  .is-soon .tick {
+    stroke: var(--ash);
+  }
+
+  .soon {
+    margin-left: 0.375rem;
+    vertical-align: 0.1em;
+  }
+
+  /* How buying works: four steps in a row, numbered because they are a sequence. */
+  .buy {
+    margin-top: 5rem;
   }
 
   .buy-head {
@@ -377,213 +497,140 @@ const faqs = [
     flex-wrap: wrap;
     align-items: baseline;
     justify-content: space-between;
-    gap: 0.25rem 1rem;
-  }
-
-  .buy-title {
-    font-size: 1.125rem;
+    gap: 0.5rem 2rem;
   }
 
   .buy-note {
-    color: var(--ash);
-    font-size: 0.875rem;
+    color: var(--mute);
+    font-size: var(--fs-small);
   }
 
   .steps {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
-    gap: 1.5rem;
-    margin: 1.25rem 0 0;
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+    gap: 1.25rem;
+    margin-top: 1.5rem;
     padding: 0;
     list-style: none;
-    counter-reset: none;
   }
 
   .step {
-    display: grid;
-    align-content: start;
-    gap: 0.375rem;
-    padding-top: 1rem;
-    border-top: 1px solid var(--hairline);
+    padding: 1.5rem;
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
   }
 
   .step-n {
-    display: inline-grid;
+    display: grid;
     place-items: center;
-    width: 1.5rem;
-    height: 1.5rem;
-    margin-bottom: 0.25rem;
-    border: 1px solid var(--hairline-strong);
+    width: 1.75rem;
+    height: 1.75rem;
     border-radius: 50%;
-    color: var(--on-dark);
-    font-size: 0.75rem;
-    font-weight: 500;
+    background: var(--surface-3);
+    color: var(--ink);
+    font-family: var(--font-rounded);
+    font-size: var(--fs-caption);
+    font-weight: var(--weight-semibold);
   }
 
   .step-title {
+    margin-top: 1rem;
     color: var(--ink);
-    font-size: 0.9375rem;
-    font-weight: 500;
+    font-weight: var(--weight-semibold);
+  }
+
+  .step-title .badge {
+    margin-left: 0.375rem;
   }
 
   .step-text {
+    margin-top: 0.375rem;
     color: var(--mute);
-    font-size: 0.875rem;
+    font-size: var(--fs-small);
   }
 
   .step-code {
-    justify-self: start;
-    margin-top: 0.25rem;
-    padding: 0.25rem 0.5rem;
-    border: 1px solid var(--hairline);
+    display: inline-block;
+    margin-top: 0.875rem;
+    padding: 0.3125rem 0.625rem;
     border-radius: var(--r-sm);
-    background: var(--surface-3);
-    color: var(--on-dark);
-    font-size: 0.75rem;
-    white-space: nowrap;
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: var(--fs-caption);
   }
 
-  .amount-word {
-    font-size: 2rem;
-    line-height: 1.5;
+  /* The small print: launch offers, then the folded status box, full width. */
+  .extras {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.25rem;
   }
 
-  .plan li.is-soon {
-    color: var(--mute);
-  }
-
-  .plan li.is-soon::before {
-    border-color: var(--hairline-strong);
-  }
-
-  .soon {
-    margin-left: 0.375rem;
-    padding-block: 0;
-    vertical-align: 0.0625rem;
-    font-size: 0.6875rem;
-  }
-
-  .offers-wrap {
-    margin-top: 3rem;
+  .offers-wrap,
+  .status {
+    padding: 1.75rem;
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
   }
 
   .offers-title {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
     gap: 0.625rem;
-    font-size: 1.25rem;
+    font-size: 1.125rem;
   }
 
   .offers-note {
-    margin-top: 0.375rem;
-    color: var(--ash);
-    font-size: 0.875rem;
-  }
-
-  .featured {
-    background: var(--surface-2);
-    border-color: rgb(255 107 44 / 0.5);
-  }
-
-  .plan-top {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 0.375rem;
-  }
-
-  h3 {
-    font-size: 1.25rem;
-    line-height: 1.3;
-    letter-spacing: var(--track-heading);
-  }
-
-  .who {
-    color: var(--mute);
-    font-size: 0.875rem;
-  }
-
-  .price {
-    display: flex;
-    align-items: baseline;
-    gap: 0.5rem;
     margin-top: 0.25rem;
-  }
-
-  .amount {
-    color: var(--ink);
-    font-size: 2.75rem;
-    font-weight: 500;
-    line-height: 1.1;
-  }
-
-  .per {
-    color: var(--mute);
-    font-size: 0.875rem;
-  }
-
-  .sub {
     color: var(--ash);
-    font-size: 0.8125rem;
+    font-size: var(--fs-caption);
   }
 
-  .plan .btn {
-    width: 100%;
-  }
-
-  .plan ul {
+  .offers {
     display: grid;
-    align-content: start;
-    gap: 0.625rem;
-    margin-top: 0.75rem;
-    padding: 1rem 0 0;
-    border-top: 1px solid var(--hairline);
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 2.5rem;
+    margin-top: 1.25rem;
+    padding: 0;
     list-style: none;
+    color: var(--mute);
+    font-size: var(--fs-small);
   }
 
-  .plan li {
-    position: relative;
-    padding-left: 1.5rem;
-    color: var(--body);
-    font-size: 0.875rem;
-  }
-
-  .plan li::before {
-    content: '';
-    position: absolute;
-    left: 0.125rem;
-    top: 0.35em;
-    width: 0.375rem;
-    height: 0.7rem;
-    border: solid var(--mute);
-    border-width: 0 1.5px 1.5px 0;
-    transform: rotate(45deg);
-  }
-
-  .status {
-    margin-top: 1rem;
-    padding: 1.5rem;
-    border: 1px solid var(--hairline);
-    border-radius: var(--r-xl);
+  .offers strong {
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
   }
 
   .status-line {
     display: flex;
     flex-wrap: wrap;
     align-items: center;
+    justify-content: space-between;
     gap: 0.5rem 1rem;
-    color: var(--body);
     cursor: pointer;
     list-style: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
   .status-line::-webkit-details-marker {
     display: none;
   }
 
+  .status-q {
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: 1.125rem;
+    font-weight: var(--weight-semibold);
+  }
+
   .status-more {
-    color: var(--mute);
-    font-size: 0.875rem;
+    color: var(--blue);
+    font-size: var(--fs-small);
+    font-weight: var(--weight-medium);
   }
 
   .status[open] .when-closed,
@@ -608,25 +655,20 @@ const faqs = [
   .status-date {
     margin-top: 1rem;
     color: var(--ash);
-    font-size: 0.8125rem;
-  }
-
-  .status-line strong {
-    color: var(--ink);
-    font-weight: 500;
+    font-size: var(--fs-caption);
   }
 
   .status-cols {
     display: grid;
     grid-template-columns: 1fr 1fr;
-    gap: 1.5rem 3rem;
-    margin-top: 1.25rem;
+    gap: 1.25rem 2rem;
+    margin-top: 1rem;
   }
 
   .status-h {
     color: var(--mute);
-    font-size: 0.8125rem;
-    font-weight: 500;
+    font-size: var(--fs-caption);
+    font-weight: var(--weight-semibold);
   }
 
   .status ul {
@@ -635,7 +677,7 @@ const faqs = [
     margin-top: 0.5rem;
     padding-left: 1.1rem;
     color: var(--body);
-    font-size: 0.875rem;
+    font-size: var(--fs-small);
   }
 
   .proof {
@@ -643,109 +685,45 @@ const faqs = [
     padding-top: 1rem;
     border-top: 1px solid var(--hairline);
     color: var(--ash);
-    font-size: 0.8125rem;
-  }
-
-  .offers {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 0.75rem 3rem;
-    margin-top: 1.25rem;
-    padding: 0;
-    list-style: none;
-    color: var(--mute);
-    font-size: 0.9375rem;
-  }
-
-  .offers strong {
-    color: var(--ink);
-    font-weight: 500;
-  }
-
-  .faq {
-    max-width: 48rem;
-    margin-top: 4rem;
-  }
-
-  .faq-title {
-    margin-bottom: 1rem;
-    font-size: 1.25rem;
-  }
-
-  details {
-    border-bottom: 1px solid var(--hairline);
-  }
-
-  details:first-of-type {
-    border-top: 1px solid var(--hairline);
-  }
-
-  summary {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    margin-inline: -0.75rem;
-    padding: 1rem 0.75rem;
-    border-radius: var(--r-md);
-    color: var(--ink);
-    font-weight: 500;
-    cursor: pointer;
-    list-style: none;
-    -webkit-tap-highlight-color: transparent;
-    transition: background-color 0.2s ease;
-  }
-
-  /* The row darkens the moment it is pressed, before it opens. */
-  summary:active {
-    background: var(--surface-2);
-    transition-duration: 0s;
-  }
-
-  summary::-webkit-details-marker {
-    display: none;
-  }
-
-  /* One plus sign that turns a quarter into a cross: the same mark opens and closes. */
-  summary::after {
-    content: '+';
-    flex: none;
-    color: var(--mute);
-    font-size: 1.25rem;
-    font-weight: 400;
-    line-height: 1;
-    transition: transform 0.4s var(--spring);
-  }
-
-  details[open] summary::after {
-    transform: rotate(45deg);
-  }
-
-  details p {
-    padding-bottom: 1.25rem;
-    color: var(--mute);
-    font-size: 0.9375rem;
-  }
-
-  .legal {
-    margin-top: 1.5rem;
-    color: var(--mute);
-    font-size: 0.875rem;
+    font-size: var(--fs-caption);
   }
 
   @media (max-width: 64rem) {
-    .plans,
-    .steps {
-      grid-template-columns: repeat(2, 1fr);
+    .plans {
+      grid-template-columns: 1fr;
+      max-width: 34rem;
+      margin-inline: auto;
     }
+
+    .trial {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'main' 'who' 'list' 'cta';
+      max-width: 34rem;
+      margin-inline: auto;
+      gap: 0.75rem;
+    }
+
+    .who,
+    .sub {
+      min-height: 0;
+    }
+
+    .steps {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
   }
 
   @media (max-width: 40rem) {
-    .plans,
     .steps,
     .offers,
     .status-cols {
       grid-template-columns: 1fr;
+    }
+
+    .plan,
+    .trial {
+      padding: 1.5rem;
     }
   }
 </style>

@@ -6,10 +6,11 @@ import { LEGAL, WAITLIST_URL } from '../data/site.js';
 ---
 
 <section class="section close" id="start" aria-labelledby="start-title">
-  <div class="wrap inner">
-    <div class="copy">
-      <h2 class="title" id="start-title" data-reveal>Tell your AI once.</h2>
-      <blockquote class="note" data-reveal style="--stagger:1">
+  <div class="wrap">
+    <div class="panel" data-reveal>
+      <span class="mark" aria-hidden="true"></span>
+      <h2 class="title" id="start-title">Stop re&#8209;explaining yourself.</h2>
+      <blockquote class="note">
         <p>
           I use Claude Code, Codex and Gemini CLI, and I kept telling each of them the same things. So I built one
           file that every tool reads, with my keys and private notes kept out. It is just me building it, and it is
@@ -17,60 +18,78 @@ import { LEGAL, WAITLIST_URL } from '../data/site.js';
         </p>
         <footer class="sign">{LEGAL.owner}, maker of Tell Once</footer>
       </blockquote>
-      <p class="nondev" data-reveal style="--stagger:2">Not a developer? Tell Once needs a terminal today. A Mac app is coming soon with Solo.</p>
-      <div class="ctas" data-reveal style="--stagger:3">
+      <div class="ctas">
         {
           WAITLIST_URL ? (
             <a class="btn btn-primary" href={WAITLIST_URL}>
               Join early access
             </a>
           ) : (
-            <span class="btn" aria-disabled="true">
-              Early access opens soon
-            </span>
+            <span class="pending">Early access opens soon</span>
           )
         }
         <a class="btn btn-secondary" href="#buy">How buying works</a>
       </div>
+      <p class="nondev">Not a developer? Tell Once needs a terminal today. A Mac app is coming soon with Solo.</p>
     </div>
-
   </div>
 </section>
 
 <style>
-  .inner {
-    max-width: 44rem;
+  .close {
+    padding-top: 0;
+  }
+
+  /* The closing note: one wide card, centred, with the logo's orange dot as its only colour. */
+  .panel {
+    max-width: 56rem;
+    margin-inline: auto;
+    padding: clamp(2.5rem, 7vw, 5rem) clamp(1.5rem, 6vw, 5rem);
+    border-radius: var(--r-xl);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+    text-align: center;
+  }
+
+  .mark {
+    display: block;
+    width: 0.75rem;
+    height: 0.75rem;
+    margin: 0 auto 1.75rem;
+    border-radius: 50%;
+    background: var(--accent);
+    box-shadow: 0 0 0 6px var(--accent-soft);
   }
 
   .note {
-    margin: 1.5rem 0 0;
-    padding-left: 1.25rem;
-    border-left: 2px solid var(--hairline-strong);
+    max-width: 38rem;
+    margin: 1.75rem auto 0;
   }
 
   .note p {
     color: var(--body);
-    font-size: 1.0625rem;
-    line-height: 1.6;
-    letter-spacing: -0.005em;
+    font-size: var(--fs-lead);
+    line-height: 1.55;
   }
 
   .sign {
-    margin-top: 0.75rem;
+    margin-top: 1rem;
     color: var(--mute);
-    font-size: 0.875rem;
-  }
-
-  .nondev {
-    margin-top: 0.75rem;
-    color: var(--ash);
-    font-size: 0.875rem;
+    font-size: var(--fs-small);
   }
 
   .ctas {
     display: flex;
     flex-wrap: wrap;
-    gap: 0.75rem;
-    margin-top: 2rem;
+    justify-content: center;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-top: 2.25rem;
+  }
+
+  .nondev {
+    margin-top: 1.5rem;
+    color: var(--ash);
+    font-size: var(--fs-caption);
   }
 </style>

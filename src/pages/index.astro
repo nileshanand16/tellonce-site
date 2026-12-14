@@ -6,12 +6,13 @@ import Try from '../components/Try.astro';
 import Check from '../components/Check.astro';
 import Safety from '../components/Safety.astro';
 import Pricing from '../components/Pricing.astro';
+import Faq from '../components/Faq.astro';
 import Close from '../components/Close.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../data/site.js';
 ---
 
-<!-- Order: the problem, the live demo (editor and terminal), health check, safety, price and FAQ, a note and the ask. -->
+<!-- Order: the promise and the picture, the live demo (editor and terminal), health check, safety, price, questions, a note and the ask. -->
 <Base title={SITE_TITLE} description={SITE_DESCRIPTION}>
   <Header />
   <main id="main">
@@ -20,6 +21,7 @@ import { SITE_DESCRIPTION, SITE_TITLE } from '../data/site.js';
     <Check />
     <Safety />
     <Pricing />
+    <Faq />
     <Close />
   </main>
   <Footer />
