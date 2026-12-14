@@ -1,15 +1,15 @@
 # tellonce-site
 
 The website for [Tell Once](https://github.com/nileshanand16/tellonce). One static page built with
-[Astro](https://astro.build), published to GitHub Pages.
+[Astro](https://astro.build), published on Cloudflare Pages.
 
-Live: https://nileshanand16.github.io/tellonce-site/
+Live: https://tellonce.pages.dev/
 
 ## Run it locally
 
 ```sh
 npm install
-npm run dev       # http://localhost:4321/tellonce-site/
+npm run dev       # http://localhost:4321/
 npm run build     # writes the site to dist/
 ```
 
@@ -26,16 +26,17 @@ Needs Node.js 22.23.4 or newer.
 
 ## Publishing
 
-Every push to `main` builds and publishes the site through `.github/workflows/deploy.yml`.
-Pull requests only build, so a broken change shows up before it is merged.
+Cloudflare Pages builds and publishes the site on every push to `main`
+(project `tellonce`, build command `npm run build`, output folder `dist`, Node version from `.node-version`).
+Every pull request also runs a build through `.github/workflows/build.yml`, so a broken change shows up before it is merged.
 
 ## Custom domain
 
 When a domain such as `tellonce.dev` is bought:
 
-1. Add `public/CNAME` containing just the domain.
-2. In `astro.config.mjs`, set `site` to `https://tellonce.dev` and remove `base`.
-3. Point the domain's DNS at GitHub Pages and enable HTTPS in the repo's Pages settings.
+1. Add it to the `tellonce` project under Custom domains in the Cloudflare dashboard.
+2. In `astro.config.mjs`, set `site` to `https://tellonce.dev`.
+3. Update `BUY_URL` in the CLI to the new address.
 
 ## Privacy
 
