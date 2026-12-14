@@ -280,7 +280,7 @@ const faqs = [
     <details class="status" id="status" data-reveal>
       <summary class="status-line">
         <span><strong>What is built today</strong> and what is still coming</span>
-        <span class="status-more">Show the list</span>
+        <span class="status-more"><span class="when-closed">Show the list</span><span class="when-open">Hide the list</span></span>
       </summary>
       <p class="status-date">Checked on {STATUS_CHECKED}.</p>
       <div class="status-cols">
@@ -586,6 +586,25 @@ const faqs = [
     font-size: 0.875rem;
   }
 
+  .status[open] .when-closed,
+  .status:not([open]) .when-open {
+    display: none;
+  }
+
+  /* Folded boxes unfold downwards and fold back up the same way, in browsers that can animate to auto height.
+     Elsewhere they simply open. */
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.45s var(--spring),
+      content-visibility 0.45s allow-discrete;
+  }
+
+  details[open]::details-content {
+    block-size: auto;
+  }
+
   .status-date {
     margin-top: 1rem;
     color: var(--ash);
@@ -666,27 +685,40 @@ const faqs = [
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    padding: 1rem 0;
+    margin-inline: -0.75rem;
+    padding: 1rem 0.75rem;
+    border-radius: var(--r-md);
     color: var(--ink);
     font-weight: 500;
     cursor: pointer;
     list-style: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.2s ease;
+  }
+
+  /* The row darkens the moment it is pressed, before it opens. */
+  summary:active {
+    background: var(--surface-2);
+    transition-duration: 0s;
   }
 
   summary::-webkit-details-marker {
     display: none;
   }
 
+  /* One plus sign that turns a quarter into a cross: the same mark opens and closes. */
   summary::after {
     content: '+';
+    flex: none;
     color: var(--mute);
     font-size: 1.25rem;
     font-weight: 400;
     line-height: 1;
+    transition: transform 0.4s var(--spring);
   }
 
   details[open] summary::after {
-    content: '−';
+    transform: rotate(45deg);
   }
 
   details p {
