@@ -63,17 +63,12 @@ const links = [
 </script>
 
 <style>
+  /* Floating bar, as on raycast.com: a rounded panel with a hairline edge that sits over the page. */
   .nav {
     position: sticky;
-    top: 0;
+    top: 0.75rem;
     z-index: 50;
-    border-bottom: 1px solid transparent;
-    background: var(--canvas);
-    transition: border-color 0.2s ease;
-  }
-
-  .nav:global(.scrolled) {
-    border-bottom-color: var(--hairline);
+    margin-top: 0.75rem;
   }
 
   .nav-inner {
@@ -82,6 +77,13 @@ const links = [
     justify-content: space-between;
     gap: 1.5rem;
     height: var(--nav);
+    padding-inline: 1rem 0.625rem;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-xl);
+    background: rgb(13 13 13 / 0.78);
+    box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
+    -webkit-backdrop-filter: blur(16px) saturate(140%);
+    backdrop-filter: blur(16px) saturate(140%);
   }
 
   .brand {
@@ -132,14 +134,13 @@ const links = [
     cursor: pointer;
   }
 
-  .mobile {
-    border-top: 1px solid var(--hairline);
-    background: var(--canvas);
-  }
-
   .mobile .wrap {
     display: grid;
-    padding-block: 0.75rem 1rem;
+    margin-top: 0.5rem;
+    padding: 0.5rem;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-xl);
+    background: var(--surface);
   }
 
   .mobile a {

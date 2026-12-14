@@ -1,9 +1,11 @@
 @import '@fontsource-variable/inter';
 @import '@fontsource-variable/geist-mono';
 
-/* Design system: Raycast's marketing language (one dark mode, a surface ladder instead of shadows,
-   hairline borders, Inter with ss03, one white primary button). Colour accents live only inside
-   product illustrations; the red stripe gradient appears once, at the top of the hero. */
+/* Design system: Raycast's marketing language as the live raycast.com renders it (checked 14 December 2026):
+   one dark mode, a surface ladder, hairline borders, Inter with ss03, one glossy white primary button.
+   Depth comes from a 1px top highlight inside cards and buttons, never from drop shadows under them.
+   Section headings are small and two-tone: a white sentence, then a grey one.
+   Colour accents live only inside product illustrations; the red stripes appear once, in the hero. */
 :root {
   --canvas: #07080a;
   --surface: #0d0d0d;
@@ -65,7 +67,7 @@ html {
   -webkit-text-size-adjust: 100%;
   overflow-x: clip;
   scroll-behavior: smooth;
-  scroll-padding-top: calc(var(--nav) + 1.5rem);
+  scroll-padding-top: calc(var(--nav) + 2.5rem);
   background: var(--canvas);
 }
 
@@ -178,11 +180,12 @@ pre,
   white-space: nowrap;
 }
 
-/* Section heading block: small label, large title, one lead line. */
+/* Section heading block, Raycast style: a short white sentence (.title) followed straight away by a grey one
+   (.lead) at the same size and weight, so the two read as one statement. */
 .title {
-  margin-top: 0.75rem;
-  font-size: clamp(1.875rem, 3.4vw, 2.75rem);
-  line-height: 1.15;
+  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.35;
   letter-spacing: 0.2px;
 }
 
@@ -195,11 +198,17 @@ pre,
 }
 
 .lead {
-  margin-top: 1rem;
   max-width: 40rem;
   color: var(--mute);
-  font-size: 1.125rem;
-  line-height: 1.6;
+  font-size: clamp(1.25rem, 2.2vw, 1.5rem);
+  font-weight: 500;
+  line-height: 1.35;
+  letter-spacing: 0.2px;
+}
+
+.lead code {
+  font-size: 0.85em;
+  color: var(--body);
 }
 
 /* Buttons: white primary, transparent secondary, soft tertiary. 36px tall, 8px radius. */
@@ -225,12 +234,16 @@ pre,
 }
 
 .btn-primary {
-  background: var(--primary);
+  background: linear-gradient(180deg, #ffffff, #e4e4e6);
   color: var(--on-primary);
+  box-shadow:
+    inset 0 1px 0 #ffffff,
+    0 0 0 1px rgb(255 255 255 / 0.12),
+    0 4px 16px rgb(255 255 255 / 0.08);
 }
 
 .btn-primary:hover {
-  background: var(--primary-pressed);
+  background: linear-gradient(180deg, #f4f4f6, #d9d9db);
 }
 
 .btn-primary:active {
@@ -238,9 +251,10 @@ pre,
 }
 
 .btn-secondary {
-  background: transparent;
+  background: rgb(255 255 255 / 0.03);
   color: var(--on-dark);
   border-color: var(--hairline-strong);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
 }
 
 .btn-secondary:hover {
@@ -251,6 +265,7 @@ pre,
   background: var(--surface-3);
   color: var(--on-dark);
   border-color: var(--hairline);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.06);
 }
 
 .btn-tertiary:hover {
@@ -262,6 +277,7 @@ pre,
   background: var(--surface-2);
   border-color: var(--hairline);
   color: var(--ash);
+  box-shadow: none;
   cursor: default;
 }
 
@@ -322,7 +338,10 @@ pre,
 .card {
   border: 1px solid var(--hairline);
   border-radius: var(--r-lg);
-  background: var(--surface);
+  background:
+    linear-gradient(180deg, rgb(255 255 255 / 0.025), rgb(255 255 255 / 0) 45%),
+    var(--surface);
+  box-shadow: inset 0 1px 0 rgb(255 255 255 / 0.05);
 }
 
 .inline-link {

@@ -6,7 +6,7 @@ import { TERMINAL, TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
 
 <section class="hero" aria-labelledby="hero-title">
   <div class="stripes" aria-hidden="true">
-    <span></span><span></span><span></span>
+    <span class="rim"></span><span></span><span></span><span></span><span class="rim"></span>
   </div>
 
   <div class="wrap copy">
@@ -39,47 +39,93 @@ import { TERMINAL, TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
 <style>
   .hero {
     position: relative;
-    padding-block: 4.5rem 2.5rem;
+    margin-top: -4.25rem; /* run the stripes up behind the floating nav */
+    padding-block: 11rem 4rem;
     overflow: hidden;
     isolation: isolate;
   }
 
-  /* The one red moment on the page: three crisp diagonal bands, faded out by a mask. */
+  /* The one red moment on the page: soft diagonal bands with a cool blue rim and film grain, drifting slowly.
+     Pure CSS and an inline SVG noise, so nothing is fetched. */
   .stripes {
     position: absolute;
-    top: -6rem;
-    left: 50%;
-    width: min(90rem, 140vw);
-    height: 26rem;
+    inset: 0 auto auto 50%;
+    width: min(100rem, 160vw);
+    height: 100%;
     transform: translateX(-50%);
     z-index: -1;
     pointer-events: none;
-    mask-image: linear-gradient(180deg, #000 10%, transparent 85%);
-    -webkit-mask-image: linear-gradient(180deg, #000 10%, transparent 85%);
+    mask-image: radial-gradient(ellipse 60% 70% at 50% 40%, #000 35%, transparent 75%);
+    -webkit-mask-image: radial-gradient(ellipse 60% 70% at 50% 40%, #000 35%, transparent 75%);
+  }
+
+  .stripes::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+    mix-blend-mode: soft-light;
+    opacity: 0.5;
   }
 
   .stripes span {
     position: absolute;
-    top: 0;
+    top: -20%;
     width: 7%;
-    height: 100%;
-    background: linear-gradient(180deg, var(--stripe-start), var(--stripe-end));
-    transform: skewX(-32deg);
+    height: 140%;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #ff9a9a 0%, var(--stripe-start) 40%, var(--stripe-end) 100%);
+    box-shadow:
+      -14px 0 40px rgb(87 120 255 / 0.35),
+      inset 6px 0 18px rgb(255 255 255 / 0.25);
+    filter: blur(3px);
+    transform: rotate(38deg);
+    animation: drift 14s var(--ease) infinite alternate;
   }
 
   .stripes span:nth-child(1) {
-    left: 38%;
-    opacity: 0.55;
+    left: 30%;
+    opacity: 0.35;
   }
 
   .stripes span:nth-child(2) {
-    left: 48%;
-    opacity: 0.4;
+    left: 40%;
+    opacity: 1;
+    animation-delay: -3s;
   }
 
   .stripes span:nth-child(3) {
+    left: 49%;
+    opacity: 0.85;
+    animation-delay: -6s;
+  }
+
+  .stripes span:nth-child(4) {
     left: 58%;
+    opacity: 0.6;
+    animation-delay: -9s;
+  }
+
+  .stripes span:nth-child(5) {
+    left: 68%;
     opacity: 0.25;
+  }
+
+  /* Thin cool rims on the outside, like light catching an edge. */
+  .stripes .rim {
+    width: 0.6%;
+    background: linear-gradient(180deg, rgb(140 160 255 / 0.9), rgb(87 120 255 / 0.1));
+    box-shadow: 0 0 24px rgb(87 120 255 / 0.5);
+    filter: blur(1px);
+  }
+
+  @keyframes drift {
+    from {
+      translate: -1.5rem 0;
+    }
+    to {
+      translate: 1.5rem 0;
+    }
   }
 
   .copy {
@@ -92,14 +138,17 @@ import { TERMINAL, TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
     font-size: clamp(2.4rem, 6vw, 4rem);
     font-weight: 600;
     line-height: 1.1;
-    letter-spacing: 0;
+    letter-spacing: -0.02em;
+    color: var(--on-dark);
+    text-shadow: 0 2px 30px rgb(0 0 0 / 0.45);
     font-feature-settings: 'calt', 'kern', 'liga', 'ss03';
   }
 
   .sub {
     margin-top: 1.25rem;
     max-width: 38rem;
-    color: var(--mute);
+    color: var(--body);
+    text-shadow: 0 1px 16px rgb(0 0 0 / 0.6);
     font-size: clamp(1rem, 1.6vw, 1.125rem);
     text-wrap: pretty;
   }
@@ -125,11 +174,15 @@ import { TERMINAL, TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
 
   @media (max-width: 40rem) {
     .hero {
-      padding-block: 3rem 1.5rem;
+      padding-block: 8rem 2.5rem;
     }
 
     .stripes span {
       width: 12%;
+    }
+
+    .stripes .rim {
+      width: 1%;
     }
   }
 </style>
