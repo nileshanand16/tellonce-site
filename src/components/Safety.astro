@@ -192,6 +192,16 @@ const promises = [
     strip.addEventListener('scroll', update, { passive: true });
     window.addEventListener('resize', update);
     update();
+
+    // A card's picture only moves while most of the card is on screen. Cards off to the side of the row,
+    // or above and below the window, hold still, so there is never a wall of motion in the corner of the eye.
+    const watch = new IntersectionObserver(
+      (entries) => {
+        for (const e of entries) e.target.classList.toggle('live', e.intersectionRatio >= 0.6);
+      },
+      { threshold: [0, 0.6, 1] },
+    );
+    strip.querySelectorAll('.tile').forEach((t) => watch.observe(t));
   }
 </script>
 
@@ -258,9 +268,11 @@ const promises = [
     background: var(--surface);
     color: var(--ink);
     cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
     transition:
       background-color 0.15s ease,
-      opacity 0.15s ease;
+      opacity 0.15s ease,
+      transform 0.3s var(--spring);
   }
 
   .arrow-btn svg {
@@ -273,6 +285,11 @@ const promises = [
 
   .arrow-btn:hover:not(:disabled) {
     background: var(--surface-3);
+  }
+
+  .arrow-btn:active:not(:disabled) {
+    transform: scale(0.92);
+    transition-duration: var(--press);
   }
 
   .arrow-btn:disabled {
@@ -299,6 +316,16 @@ const promises = [
 
   .tile:hover {
     border-color: rgb(var(--tint) / 0.4);
+  }
+
+  /* Pictures hold still until their card is in view (the script adds .live). */
+  /* !important because each picture's animation shorthand would otherwise reset the play state. */
+  .tile :global(*) {
+    animation-play-state: paused !important;
+  }
+
+  .tile:global(.live) :global(*) {
+    animation-play-state: running !important;
   }
 
   .t-head {
