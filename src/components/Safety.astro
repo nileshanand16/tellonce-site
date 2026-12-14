@@ -1,5 +1,5 @@
 ---
-// Safety: six things a visitor worries about, each a tall tinted card with a moving picture of the real files,
+// Safety: six things a visitor worries about, in a row the visitor scrolls sideways; each a tall tinted card with a moving picture of the real files,
 // then everything else as a small tree, the same branching shape as the hero. Every line is true of the CLI today.
 // The six promises (PROMISES in site.js) are spelled out on the privacy page, not here.
 
@@ -23,8 +23,8 @@ const promises = [
       <p class="lead">It never reads your code or your chats. It only writes the files your tools already read.</p>
     </div>
 
-    <div class="strip" data-reveal>
-    <div class="cards" data-marquee>
+    <div class="strip" data-strip tabindex="0" role="region" aria-label="Safety features, scroll sideways" data-reveal>
+    <div class="cards">
       <article class="tile" style="--tint: 89 212 153">
         <header class="t-head">
           <span class="t-icon" aria-hidden="true">
@@ -138,6 +138,15 @@ const promises = [
     </div>
     </div>
 
+    <div class="arrows">
+      <button class="arrow-btn" type="button" aria-label="Previous cards" data-prev disabled>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M10 3.5 5.5 8l4.5 4.5" /></svg>
+      </button>
+      <button class="arrow-btn" type="button" aria-label="Next cards" data-next>
+        <svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path d="M6 3.5 10.5 8 6 12.5" /></svg>
+      </button>
+    </div>
+
     <div class="promises" id="privacy" data-reveal>
       <div class="p-side">
         <h3>Also built in</h3>
@@ -166,16 +175,23 @@ const promises = [
 </section>
 
 <script>
-  const track = document.querySelector<HTMLElement>('[data-marquee]');
-  const still = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-  if (track && !still) {
-    for (const card of Array.from(track.children)) {
-      const copy = card.cloneNode(true) as HTMLElement;
-      copy.setAttribute('aria-hidden', 'true');
-      copy.setAttribute('inert', '');
-      track.appendChild(copy);
-    }
-    track.classList.add('run');
+  const strip = document.querySelector<HTMLElement>('[data-strip]');
+  const prev = document.querySelector<HTMLButtonElement>('[data-prev]');
+  const next = document.querySelector<HTMLButtonElement>('[data-next]');
+  if (strip && prev && next) {
+    const step = () => {
+      const card = strip.querySelector<HTMLElement>('.tile');
+      return card ? card.offsetWidth + 20 : strip.clientWidth * 0.8;
+    };
+    const update = () => {
+      prev.disabled = strip.scrollLeft < 4;
+      next.disabled = strip.scrollLeft + strip.clientWidth > strip.scrollWidth - 4;
+    };
+    prev.addEventListener('click', () => strip.scrollBy({ left: -step(), behavior: 'smooth' }));
+    next.addEventListener('click', () => strip.scrollBy({ left: step(), behavior: 'smooth' }));
+    strip.addEventListener('scroll', update, { passive: true });
+    window.addEventListener('resize', update);
+    update();
   }
 </script>
 
@@ -186,8 +202,8 @@ const promises = [
 
   /* Three tall cards, each with its own tint: a header row with an icon tile, a sentence, a divider,
      then a large moving picture of the real files. */
-  /* The strip runs the full width of the window, and the cards slide through it slowly, fading at both edges.
-     Hover or focus pauses it. Each card is a subgrid, so headings and dividers stay level across the row. */
+  /* The strip runs the full width of the window; visitors scroll it sideways (swipe, trackpad or the arrows).
+     Cards snap into place and fade at the edges. Each card is a subgrid, so headings and dividers stay level. */
   .strip {
     --card: min(24rem, 84vw);
     --gap: 1.25rem;
@@ -197,8 +213,14 @@ const promises = [
     overflow-x: auto;
     scrollbar-width: none;
     scroll-snap-type: x mandatory;
-    -webkit-mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
-    mask-image: linear-gradient(to right, transparent, #000 5%, #000 95%, transparent);
+    scroll-padding-inline: max(var(--gutter), calc(50vw - var(--measure) / 2));
+    overscroll-behavior-x: contain;
+    -webkit-mask-image: linear-gradient(to right, transparent, #000 4%, #000 92%, transparent);
+    mask-image: linear-gradient(to right, transparent, #000 4%, #000 92%, transparent);
+  }
+
+  .strip:focus-visible {
+    outline-offset: 4px;
   }
 
   .strip::-webkit-scrollbar {
@@ -218,24 +240,44 @@ const promises = [
     scroll-snap-align: start;
   }
 
-  /* With the copies in place, the row moves on its own and loops; no hand scrolling needed. */
-  .strip:has(.run) {
-    overflow: hidden;
+  /* Arrows under the row, on the right: round, hairline, and dimmed at either end. */
+  .arrows {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
   }
 
-  .cards.run {
-    animation: slide 70s linear infinite;
+  .arrow-btn {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink);
+    cursor: pointer;
+    transition:
+      background-color 0.15s ease,
+      opacity 0.15s ease;
   }
 
-  .strip:hover .cards.run,
-  .strip:focus-within .cards.run {
-    animation-play-state: paused;
+  .arrow-btn svg {
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.8;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
-  @keyframes slide {
-    to {
-      transform: translateX(calc(-50% - var(--gap) / 2));
-    }
+  .arrow-btn:hover:not(:disabled) {
+    background: var(--surface-3);
+  }
+
+  .arrow-btn:disabled {
+    opacity: 0.35;
+    cursor: default;
   }
 
   .tile {
