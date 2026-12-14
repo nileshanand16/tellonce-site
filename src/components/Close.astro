@@ -22,7 +22,7 @@ const launch = [
         </p>
         <footer class="sign">{LEGAL.owner}, maker of Tell Once</footer>
       </blockquote>
-      <p class="nondev">Not a developer? Tell Once needs a terminal today. A Mac app is planned.</p>
+      <p class="nondev">Not a developer? Tell Once needs a terminal today. A Mac app is coming soon with Solo.</p>
       <div class="ctas">
         {
           WAITLIST_URL ? (
@@ -51,7 +51,7 @@ const launch = [
               <code>
                 <span class="p" aria-hidden="true">$</span> {l.cmd}
               </code>
-              <span class="note">{l.note}</span>
+              <span class="cmd-note">{l.note}</span>
             </li>
           ))
         }
@@ -155,7 +155,7 @@ const launch = [
     color: var(--ash);
   }
 
-  .note {
+  .cmd-note {
     color: var(--ash);
     font-size: 0.8125rem;
   }

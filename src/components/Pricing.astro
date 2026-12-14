@@ -1,9 +1,16 @@
 ---
-// Pricing: two plans, the trial in one line, then a folded status box (the one place that lists what is built).
-// Every number comes from site.js. A plan shows a buy button only once its checkout link is set in site.js.
+// Pricing: the four plans from the licensing plan (Free trial, Terminal, Solo, Teams & Enterprise), then a folded
+// status box (the one place that lists what is built), launch offers and the FAQ.
+// Every number comes from site.js. Anything not built yet carries a "Soon" tag. A button links only once its URL is
+// set in site.js; until then it is a disabled label that says when it opens.
 import {
   BUY_SOLO_URL,
   BUY_TERMINAL_URL,
+  CONTACT_URL,
+  DEV_PASS_DISCOUNT,
+  DEV_PASS_FREE_MONTHS,
+  FOUNDING_SEATS,
+  PRICE_LIFETIME,
   LICENCE,
   PAYMENT_PROVIDER,
   PROOF,
@@ -26,20 +33,33 @@ const soloTools = TOOLS.filter((t) => t.plan === 'Solo').map((t) => t.name);
 const list = (items: string[]) =>
   items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 
+type Feature = { text: string; soon?: boolean };
 type Plan = {
   name: string;
-  badge?: string;
+  soon?: boolean;
   who: string;
   price: string;
-  per: string;
+  per?: string;
   sub: string;
-  features: string[];
-  later?: string;
-  cta?: { label: string; href: string };
+  features: Feature[];
+  cta: { label: string; href?: string; primary?: boolean };
   featured?: boolean;
 };
 
 const plans: Plan[] = [
+  {
+    name: 'Free trial',
+    who: 'Try everything in Terminal. No card, no account.',
+    price: '$0',
+    per: `for ${TRIAL_DAYS} days`,
+    sub: 'Then syncing pauses. Nothing is deleted.',
+    features: [
+      { text: list(terminalTools) },
+      { text: `Every ${TERMINAL.name} feature` },
+      { text: '1 computer' },
+    ],
+    cta: { label: 'Free at launch' },
+  },
   {
     name: TERMINAL.name,
     who: 'Your terminal AI tools on one computer.',
@@ -47,32 +67,70 @@ const plans: Plan[] = [
     per: 'a month',
     sub: `or $${TERMINAL.yearly} a year, save ${yearlySaving(TERMINAL)}%`,
     features: [
-      list(terminalTools),
-      'Secret redaction and private sections',
-      'Health check, history and undo',
-      'Claude Code plugin',
-      `${TERMINAL.devices} computer`,
+      { text: list(terminalTools) },
+      { text: 'Secret redaction and private sections' },
+      { text: 'Health check, history and undo' },
+      { text: 'Claude Code plugin' },
+      { text: `${TERMINAL.devices} computer` },
     ],
-    cta: BUY_TERMINAL_URL ? { label: `Buy ${TERMINAL.name}`, href: BUY_TERMINAL_URL } : undefined,
+    cta: BUY_TERMINAL_URL
+      ? { label: `Buy ${TERMINAL.name}`, href: BUY_TERMINAL_URL, primary: true }
+      : { label: 'Checkout opens at launch' },
     featured: true,
   },
   {
     name: SOLO.name,
-    who: 'Adds Cursor and ChatGPT.',
+    who: 'Adds your editors and ChatGPT.',
     price: `$${SOLO.monthly}`,
     per: 'a month',
     sub: `or $${SOLO.yearly} a year, save ${yearlySaving(SOLO)}%`,
     features: [
-      `Everything in ${TERMINAL.name}`,
-      `${list(soloTools)} rules per project`,
-      'A short copy to paste into ChatGPT and Claude.ai',
+      { text: `Everything in ${TERMINAL.name}` },
+      { text: `${list(soloTools)} rules per project` },
+      { text: 'A short copy for ChatGPT and Claude.ai' },
+      { text: list(TOOLS_PLANNED), soon: true },
+      { text: `Sync across ${SOLO.devices} computers`, soon: true },
+      { text: 'Profiles for work, personal and clients', soon: true },
+      { text: 'Mac app, no terminal needed', soon: true },
     ],
-    later: `Coming later: ${list(TOOLS_PLANNED)}, sync across ${SOLO.devices} computers, profiles and a Mac app.`,
     cta: BUY_SOLO_URL
       ? { label: `Buy ${SOLO.name}`, href: BUY_SOLO_URL }
       : WAITLIST_URL
-        ? { label: 'Join the Solo waitlist', href: WAITLIST_URL }
-        : undefined,
+        ? { label: `Join the ${SOLO.name} waitlist`, href: WAITLIST_URL }
+        : { label: 'Waitlist opens soon' },
+  },
+  {
+    name: 'Teams & Enterprise',
+    soon: true,
+    who: 'For companies, 3 people or more.',
+    price: 'Custom',
+    sub: 'Priced for your team.',
+    features: [
+      { text: `Everything in ${SOLO.name}, for every person` },
+      { text: 'Shared rules that reach every member' },
+      { text: 'Locked rules, admin controls and change history' },
+      { text: 'SSO, audit log and self hosted sync' },
+    ],
+    cta: CONTACT_URL ? { label: 'Contact us', href: CONTACT_URL } : { label: 'Contact opens soon' },
+  },
+];
+
+const offers = [
+  {
+    title: `Founding price: $${PRICE_LIFETIME} once.`,
+    text: `${TERMINAL.name} for life, for the first ${FOUNDING_SEATS} buyers.`,
+  },
+  {
+    title: `Dev Pass: ${DEV_PASS_FREE_MONTHS} months free.`,
+    text: `Then ${DEV_PASS_DISCOUNT}% off the rest of your first year, for active GitHub developers.`,
+  },
+  {
+    title: `${STUDENT_DISCOUNT}% off for students`,
+    text: 'with a school email or the GitHub Student Pack.',
+  },
+  {
+    title: `${REFUND_DAYS} day refund.`,
+    text: `Sold through ${PAYMENT_PROVIDER}, who handle payment, tax and receipts.`,
   },
 ];
 
@@ -88,7 +146,7 @@ const notYet = [
   'Checkout. You cannot buy a plan yet.',
   `${list(TOOLS_PLANNED)} for ${SOLO.name}`,
   'Sync between computers, profiles and a Mac app',
-  'Anything for teams',
+  'Teams & Enterprise',
 ];
 
 const faqs = [
@@ -130,7 +188,7 @@ const faqs = [
   },
   {
     q: 'Is there a plan for teams?',
-    a: 'Not yet. Shared team rules are planned. For now each person uses their own plan.',
+    a: 'Teams & Enterprise is coming soon: shared rules for every member, admin controls, SSO and an audit log, priced per team. Until then each person uses their own plan.',
   },
   {
     q: 'Is tax included?',
@@ -144,10 +202,9 @@ const faqs = [
     <div class="head" data-reveal>
       <h2 class="title" id="pricing-title">{`From $${TERMINAL.monthly} a month. Free for ${TRIAL_DAYS} days first.`}</h2>
       <p class="lead">
-        {`Try ${TERMINAL.name} free for ${TRIAL_DAYS} days. No card, no account, and nothing breaks when the trial ends.`}
+        {`Free for ${TRIAL_DAYS} days in your terminal: ${list(terminalTools)}. Using ${list(soloTools)} or ChatGPT? That is ${SOLO.name}.`}
       </p>
     </div>
-
 
     <div class="plans" data-reveal>
       {
@@ -155,24 +212,30 @@ const faqs = [
           <article class:list={['plan', 'card', p.featured && 'featured']}>
             <div class="plan-top">
               <h3>{p.name}</h3>
-              {p.badge && <span class="badge">{p.badge}</span>}
+              {p.soon && <span class="badge">Coming soon</span>}
             </div>
             <p class="who">{p.who}</p>
             <p class="price">
-              <span class="amount">{p.price}</span>
+              <span class:list={['amount', !p.per && 'amount-word']}>{p.price}</span>
               {p.per && <span class="per">{p.per}</span>}
             </p>
             <p class="sub">{p.sub}</p>
             <ul>
               {p.features.map((f) => (
-                <li>{f}</li>
+                <li class:list={[f.soon && 'is-soon']}>
+                  <span>{f.text}</span>
+                  {f.soon && <span class="badge soon">Soon</span>}
+                </li>
               ))}
             </ul>
-            {p.later && <p class="later">{p.later}</p>}
-            {p.cta && (
-              <a class="btn btn-tertiary" href={p.cta.href}>
+            {p.cta.href ? (
+              <a class:list={['btn', p.cta.primary ? 'btn-primary' : 'btn-tertiary']} href={p.cta.href}>
                 {p.cta.label}
               </a>
+            ) : (
+              <span class="btn" aria-disabled="true">
+                {p.cta.label}
+              </span>
             )}
           </article>
         ))
@@ -201,12 +264,19 @@ const faqs = [
       </p>
     </details>
 
-    <ul class="offers" data-reveal>
-      <li><strong>{STUDENT_DISCOUNT}% off for students</strong> with a school email or the GitHub Student Pack.</li>
-      <li>
-        <strong>{REFUND_DAYS} day refund.</strong> Sold through {PAYMENT_PROVIDER}, who handle payment, tax and receipts.
-      </li>
-    </ul>
+    <div class="offers-wrap" data-reveal>
+      <h3 class="offers-title">Launch offers <span class="badge">Coming soon</span></h3>
+      <p class="offers-note">Given as codes at checkout, once checkout opens.</p>
+      <ul class="offers">
+        {
+          offers.map((o) => (
+            <li>
+              <strong>{o.title}</strong> {o.text}
+            </li>
+          ))
+        }
+      </ul>
+    </div>
 
     <div class="faq" id="faq" data-reveal>
       <h3 class="faq-title">Questions</h3>
@@ -244,23 +314,56 @@ const faqs = [
 
   .plans {
     display: grid;
-    grid-template-columns: repeat(2, 1fr);
+    grid-template-columns: repeat(4, 1fr);
     gap: 1rem;
-    max-width: 52rem;
-    margin-top: 1rem;
+    margin-top: 2.5rem;
   }
 
+  /* Subgrid: name, who, price, sub, features and button line up across all four cards. */
   .plan {
-    display: flex;
-    flex-direction: column;
+    display: grid;
+    grid-row: span 6;
+    grid-template-rows: subgrid;
+    align-content: start;
     gap: 0.75rem;
     padding: 1.5rem;
   }
 
-  .later {
-    color: var(--mute);
-    font-size: 0.8125rem;
+  .amount-word {
+    font-size: 2rem;
     line-height: 1.5;
+  }
+
+  .plan li.is-soon {
+    color: var(--mute);
+  }
+
+  .plan li.is-soon::before {
+    border-color: var(--hairline-strong);
+  }
+
+  .soon {
+    margin-left: 0.375rem;
+    padding-block: 0;
+    vertical-align: 0.0625rem;
+    font-size: 0.6875rem;
+  }
+
+  .offers-wrap {
+    margin-top: 3rem;
+  }
+
+  .offers-title {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    font-size: 1.25rem;
+  }
+
+  .offers-note {
+    margin-top: 0.375rem;
+    color: var(--ash);
+    font-size: 0.875rem;
   }
 
   .featured {
@@ -283,7 +386,6 @@ const faqs = [
   }
 
   .who {
-    min-height: 3em;
     color: var(--mute);
     font-size: 0.875rem;
   }
@@ -317,7 +419,6 @@ const faqs = [
   }
 
   .plan ul {
-    flex: 1;
     display: grid;
     align-content: start;
     gap: 0.625rem;
@@ -347,7 +448,6 @@ const faqs = [
   }
 
   .status {
-    max-width: 52rem;
     margin-top: 1rem;
     padding: 1.5rem;
     border: 1px solid var(--hairline);
@@ -418,7 +518,7 @@ const faqs = [
     display: grid;
     grid-template-columns: repeat(2, 1fr);
     gap: 0.75rem 3rem;
-    margin-top: 2.5rem;
+    margin-top: 1.25rem;
     padding: 0;
     list-style: none;
     color: var(--mute);
@@ -488,15 +588,17 @@ const faqs = [
     font-size: 0.875rem;
   }
 
+  @media (max-width: 64rem) {
+    .plans {
+      grid-template-columns: repeat(2, 1fr);
+    }
+  }
+
   @media (max-width: 40rem) {
     .plans,
     .offers,
     .status-cols {
       grid-template-columns: 1fr;
-    }
-
-    .who {
-      min-height: 0;
     }
   }
 </style>

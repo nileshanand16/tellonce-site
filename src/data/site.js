@@ -26,6 +26,7 @@ export const SOLO = { name: 'Solo', monthly: 10, yearly: 79, devices: 3 };
 export const PRICE_LIFETIME = 59; // founding offer on Terminal, not a fifth plan
 export const FOUNDING_SEATS = 200;
 export const DEV_PASS_FREE_MONTHS = 3;
+export const DEV_PASS_DISCOUNT = 50; // percent off the rest of the first year, after the free months
 export const STUDENT_DISCOUNT = 50;
 
 /** Percent saved by paying yearly instead of twelve months, rounded down so it is never overstated. */
