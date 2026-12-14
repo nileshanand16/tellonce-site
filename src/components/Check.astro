@@ -1,0 +1,169 @@
+---
+// Health check: the paid feature free sync scripts do not have, shown as a context file and the real
+// output of `tellonce check` on it. The output below was printed by the CLI (0.1.0) on 14 December 2026
+// with exactly this file. If you change the file, run the CLI again and paste its output. Never edit it by hand.
+const FILE = `# About me
+- Backend engineer. TypeScript and Go, on macOS.
+
+# My rules
+- Use pnpm, not npm
+- Use semicolons in TypeScript
+- Run the tests before you say it works
+- No semicolons in TypeScript
+- Ask before running migrations
+- Run the tests before you say it works
+- Code freeze until the launch on 2 December 2026`;
+
+// Lines the check flags, and how: warn (yellow) or note (blue).
+const flagged: Record<number, 'warn' | 'note'> = { 6: 'warn', 8: 'warn', 10: 'note', 11: 'warn' };
+
+const OUTPUT = `~/.tellonce/context.md: 13 lines, about 80 tokens reach your AI tools
+
+! line 6: These may contradict each other:
+      line 6: "Use semicolons in TypeScript"
+      line 8: "No semicolons in TypeScript"
+! line 11: Date has passed (2 December 2026): "Code freeze until the launch on 2 December 2026". Update or remove it.
+i line 10: Duplicate of line 7: "Run the tests before you say it works"
+
+0 to fix, 2 warnings, 1 notes`;
+
+const fileLines = FILE.split('\n');
+---
+
+<section class="section" id="check" aria-labelledby="check-title">
+  <div class="wrap">
+    <div class="head" data-reveal>
+      <h2 class="title" id="check-title">Catch rules that fight each other.</h2>
+      <p class="lead">
+        Bring your rules in from three tools and some of them will disagree. <code>tellonce check</code> finds rules
+        that clash, dates that have passed and lines you wrote twice, before they confuse your AI.
+      </p>
+    </div>
+
+    <div class="pair" data-reveal>
+      <figure class="panel">
+        <figcaption class="bar mono">~/.tellonce/context.md</figcaption>
+        <ol class="file mono">
+          {
+            fileLines.map((l, i) => (
+              <li class={flagged[i + 1] ?? ''}>
+                <span class="n" aria-hidden="true">{i + 1}</span>
+                <span class="t">{l || ' '}</span>
+              </li>
+            ))
+          }
+        </ol>
+      </figure>
+
+      <figure class="panel">
+        <figcaption class="bar">
+          <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
+          <span class="mono">$ tellonce check</span>
+        </figcaption>
+        <pre class="out mono">{OUTPUT}</pre>
+      </figure>
+    </div>
+
+    <p class="foot" data-reveal>Real output from the terminal tool, run on the file on the left.</p>
+  </div>
+</section>
+
+<style>
+  .pair {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    gap: 1rem;
+    margin-top: 2.5rem;
+  }
+
+  .panel {
+    margin: 0;
+    overflow: hidden;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-xl);
+    background: var(--surface);
+  }
+
+  .bar {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.625rem 0.875rem;
+    border-bottom: 1px solid var(--hairline);
+    background: var(--surface-2);
+    color: var(--mute);
+    font-size: 0.8125rem;
+  }
+
+  .dots {
+    display: flex;
+    gap: 6px;
+  }
+
+  .dots i {
+    width: 10px;
+    height: 10px;
+    border-radius: 50%;
+    background: var(--surface-4);
+    border: 1px solid var(--hairline);
+  }
+
+  .file {
+    margin: 0;
+    padding: 0.75rem 0;
+    list-style: none;
+    font-size: 0.8125rem;
+    line-height: 1.7;
+  }
+
+  .file li {
+    display: grid;
+    grid-template-columns: 2.5rem 1fr;
+    padding-right: 0.875rem;
+    color: var(--body);
+    border-left: 2px solid transparent;
+  }
+
+  .file .n {
+    padding-right: 0.75rem;
+    color: var(--ash);
+    text-align: right;
+  }
+
+  .file .t {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .file li.warn {
+    border-left-color: var(--yellow);
+    background: var(--yellow-soft);
+  }
+
+  .file li.note {
+    border-left-color: var(--blue);
+    background: var(--blue-soft);
+  }
+
+  .out {
+    margin: 0;
+    padding: 1rem 1.125rem;
+    color: var(--body);
+    font-size: 0.8125rem;
+    line-height: 1.7;
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .foot {
+    margin-top: 1rem;
+    color: var(--ash);
+    font-size: 0.8125rem;
+  }
+
+  @media (max-width: 56rem) {
+    .pair {
+      grid-template-columns: 1fr;
+    }
+  }
+</style>

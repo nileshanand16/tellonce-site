@@ -9,6 +9,11 @@ export const SITE_DESCRIPTION =
 // read "Early access opens soon" and do nothing, so nobody is sent to a form that does not exist.
 export const WAITLIST_URL = '';
 
+// Lemon Squeezy checkout links for each plan. While empty, that plan shows no buy button,
+// so nobody is sent to a checkout that does not exist. Prices still come from TERMINAL and SOLO below.
+export const BUY_TERMINAL_URL = '';
+export const BUY_SOLO_URL = '';
+
 // Teams & Enterprise contact (email link or form). While empty, the button reads "Contact opens soon".
 export const CONTACT_URL = '';
 

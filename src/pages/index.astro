@@ -3,7 +3,7 @@ import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
 import Try from '../components/Try.astro';
-import Why from '../components/Why.astro';
+import Check from '../components/Check.astro';
 import Safety from '../components/Safety.astro';
 import Pricing from '../components/Pricing.astro';
 import Close from '../components/Close.astro';
@@ -11,13 +11,13 @@ import Footer from '../components/Footer.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../data/site.js';
 ---
 
-<!-- Order: the problem, the live demo (editor and terminal), compare, safety, status and price, ask. -->
+<!-- Order: the problem, the live demo (editor and terminal), health check, safety, price and FAQ, a note and the ask. -->
 <Base title={SITE_TITLE} description={SITE_DESCRIPTION}>
   <Header />
   <main id="main">
     <Hero />
     <Try />
-    <Why />
+    <Check />
     <Safety />
     <Pricing />
     <Close />

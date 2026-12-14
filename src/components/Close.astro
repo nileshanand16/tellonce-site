@@ -1,21 +1,28 @@
 ---
-// Get started: what a visitor can actually do today (nothing to install yet), and what launch looks like.
-import { TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
+// Get started: a short note from the maker, what a visitor can do today (nothing to install yet),
+// and what launch looks like. The note is in the maker's own voice. Keep every sentence true.
+import { LEGAL, TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
 
 const launch = [
-  { cmd: 'npm install -g tellonce', note: 'Install the terminal tool. Not on npm yet.' },
-  { cmd: 'tellonce init', note: 'Creates your file and imports what you already have.' },
-  { cmd: 'tellonce sync', note: `Writes it into your tools. Your ${TRIAL_DAYS} day trial starts the first time Tell Once checks it, usually here.` },
+  { cmd: 'npm install -g tellonce', note: 'Installs Tell Once.' },
+  { cmd: 'tellonce init', note: 'Creates your file and brings in the rules you already have.' },
+  { cmd: 'tellonce sync', note: `Writes your rules into every tool. Your ${TRIAL_DAYS} day free trial usually starts here.` },
 ];
 ---
 
 <section class="section close" id="start" aria-labelledby="start-title">
   <div class="wrap inner" data-reveal>
     <div class="copy">
-      <h2 class="title" id="start-title">Stop repeating yourself.</h2>
-      <p class="lead">
-        Join the early access list and get your download link when the terminal tool ships, plus a few launch updates.
-      </p>
+      <h2 class="title" id="start-title">Tell your AI once.</h2>
+      <blockquote class="note">
+        <p>
+          I use Claude Code, Codex and Gemini CLI, and I kept telling each of them the same things. So I built one
+          file that every tool reads, with my keys and private notes kept out. It is just me building it, and it is
+          not out yet. Join early access and you get the download link on launch day.
+        </p>
+        <footer class="sign">{LEGAL.owner}, maker of Tell Once</footer>
+      </blockquote>
+      <p class="nondev">Not a developer? Tell Once needs a terminal today. A Mac app is planned.</p>
       <div class="ctas">
         {
           WAITLIST_URL ? (
@@ -35,7 +42,7 @@ const launch = [
     <div class="term" aria-label="How getting started will work">
       <div class="term-bar">
         <span class="dots" aria-hidden="true"><i></i><i></i><i></i></span>
-        <span class="term-cap">At launch: three commands</span>
+        <span class="term-cap">At launch, three commands</span>
       </div>
       <ol>
         {
@@ -59,6 +66,30 @@ const launch = [
     grid-template-columns: 1fr 1fr;
     align-items: center;
     gap: 3rem;
+  }
+
+  .note {
+    margin: 1.5rem 0 0;
+    padding-left: 1.25rem;
+    border-left: 2px solid var(--hairline-strong);
+  }
+
+  .note p {
+    color: var(--body);
+    font-size: 1.0625rem;
+    line-height: 1.6;
+  }
+
+  .sign {
+    margin-top: 0.75rem;
+    color: var(--mute);
+    font-size: 0.875rem;
+  }
+
+  .nondev {
+    margin-top: 0.75rem;
+    color: var(--ash);
+    font-size: 0.875rem;
   }
 
   .ctas {

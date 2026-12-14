@@ -1,8 +1,9 @@
 ---
-// Pricing: the dated status (the one place that says what is built and what is not), then four plans.
-// Every number comes from site.js. Checkout is not open, so plans that cannot be bought show no button.
+// Pricing: two plans, the trial in one line, then a folded status box (the one place that lists what is built).
+// Every number comes from site.js. A plan shows a buy button only once its checkout link is set in site.js.
 import {
-  CONTACT_URL,
+  BUY_SOLO_URL,
+  BUY_TERMINAL_URL,
   LICENCE,
   PAYMENT_PROVIDER,
   PROOF,
@@ -33,84 +34,68 @@ type Plan = {
   per: string;
   sub: string;
   features: string[];
+  later?: string;
   cta?: { label: string; href: string };
   featured?: boolean;
 };
 
 const plans: Plan[] = [
   {
-    name: 'Free trial',
-    badge: `${TRIAL_DAYS} days`,
-    who: 'Everyone, to try it.',
-    price: '$0',
-    per: `for ${TRIAL_DAYS} days`,
-    sub: 'No card, no account.',
-    features: [`Everything in Terminal`, `${list(terminalTools)}`, 'Starts the first time Tell Once checks it, usually your first sync'],
-    cta: { label: 'How to start', href: '#start' },
-  },
-  {
     name: TERMINAL.name,
-    who: 'Anyone who works in the terminal.',
+    who: 'Your terminal AI tools on one computer.',
     price: `$${TERMINAL.monthly}`,
     per: 'a month',
     sub: `or $${TERMINAL.yearly} a year, save ${yearlySaving(TERMINAL)}%`,
     features: [
       list(terminalTools),
-      'Secret redaction, private sections',
+      'Secret redaction and private sections',
       'Health check, history and undo',
       'Claude Code plugin',
       `${TERMINAL.devices} computer`,
     ],
+    cta: BUY_TERMINAL_URL ? { label: `Buy ${TERMINAL.name}`, href: BUY_TERMINAL_URL } : undefined,
     featured: true,
   },
   {
     name: SOLO.name,
-    badge: 'Partly built',
-    who: 'One person on several computers, in apps and editors.',
+    who: 'Adds Cursor and ChatGPT.',
     price: `$${SOLO.monthly}`,
     per: 'a month',
     sub: `or $${SOLO.yearly} a year, save ${yearlySaving(SOLO)}%`,
     features: [
       `Everything in ${TERMINAL.name}`,
-      `${list(soloTools)} rules per project (built)`,
-      'Short version for ChatGPT and Claude.ai (built)',
-      `${list(TOOLS_PLANNED)} (planned)`,
-      `Up to ${SOLO.devices} computers, kept in sync (planned)`,
-      'Profiles and a Mac app (planned)',
+      `${list(soloTools)} rules per project`,
+      'A short copy to paste into ChatGPT and Claude.ai',
     ],
-    cta: WAITLIST_URL ? { label: 'Join the Solo waitlist', href: WAITLIST_URL } : undefined,
-  },
-  {
-    name: 'Teams & Enterprise',
-    badge: 'On request',
-    who: 'Companies.',
-    price: 'Custom',
-    per: '',
-    sub: 'Priced per company.',
-    features: [
-      `Everything in ${SOLO.name}, for every person`,
-      'Shared team rules in every tool',
-      'Rules members cannot edit, change history',
-      'Company login (SSO), audit log, invoices',
-    ],
-    cta: CONTACT_URL ? { label: 'Contact us', href: CONTACT_URL } : undefined,
+    later: `Coming later: ${list(TOOLS_PLANNED)}, sync across ${SOLO.devices} computers, profiles and a Mac app.`,
+    cta: BUY_SOLO_URL
+      ? { label: `Buy ${SOLO.name}`, href: BUY_SOLO_URL }
+      : WAITLIST_URL
+        ? { label: 'Join the Solo waitlist', href: WAITLIST_URL }
+        : undefined,
   },
 ];
 
 const built = [
-  `The terminal tool, version ${PROOF.version}: Claude Code, Codex, Gemini CLI, and Cursor per project on the Solo plan`,
-  'Health check, secret refusal and redaction, private sections, private mode',
-  'Backups, undo by id, unsync, and the Claude Code plugin',
-  `The ${TRIAL_DAYS} day trial and licence key commands`,
+  `The terminal tool (version ${PROOF.version}) for ${list(terminalTools)}`,
+  `${list(soloTools)} rules per project and the short copy for ChatGPT, for ${SOLO.name}`,
+  'Health check, secret redaction, private sections and off the record mode',
+  'Backups, undo, unsync and the Claude Code plugin',
+  `The ${TRIAL_DAYS} day trial and licence keys`,
 ];
 const notYet = [
-  'A public release: not on npm, source not public',
-  'Checkout: you cannot buy a plan yet',
-  `Solo extras: ${TOOLS_PLANNED.join(', ')}, sync between computers, profiles, a Mac app`,
+  'A public release. It is not on npm yet, and the source is not public.',
+  'Checkout. You cannot buy a plan yet.',
+  `${list(TOOLS_PLANNED)} for ${SOLO.name}`,
+  'Sync between computers, profiles and a Mac app',
   'Anything for teams',
 ];
 
 const faqs = [
+  {
+    q: 'How is this different from Ruler or rulesync?',
+    a: 'They are free and copy your rules into each tool as they are. Tell Once also hides keys and private sections from the AI, checks your rules for clashes and old dates, and lets you undo any change.',
+  },
   {
     q: 'I already have a CLAUDE.md. What happens to it?',
     a: 'tellonce init finds your CLAUDE.md, AGENTS.md and GEMINI.md and moves their text into your one context file. The first sync replaces them with the Tell Once block, and the originals are kept. tellonce unsync puts them back exactly as they were.',
@@ -121,7 +106,7 @@ const faqs = [
   },
   {
     q: 'Can I keep it out of some projects?',
-    a: 'Yes. tellonce projects off switches Claude Code off for a folder, or set it to only the projects you switch on. You can also switch it off for one Claude Code session.',
+    a: 'Yes. Run tellonce projects off in a folder and Claude Code stops using your context there. Or turn it on only in the projects you choose. You can also turn it off for a single Claude Code session.',
   },
   {
     q: 'How do I remove it?',
@@ -129,7 +114,7 @@ const faqs = [
   },
   {
     q: 'What does the free trial cover?',
-    a: `${TRIAL_DAYS} days of everything in ${TERMINAL.name}: ${list(terminalTools)}. No card. ${list(soloTools)} and the short version for ChatGPT and Claude.ai need ${SOLO.name}.`,
+    a: `${TRIAL_DAYS} days of everything in ${TERMINAL.name}: ${list(terminalTools)}. No card. ${list(soloTools)} and the short copy for ChatGPT and Claude.ai need ${SOLO.name}.`,
   },
   {
     q: 'What happens when the trial ends?',
@@ -141,7 +126,11 @@ const faqs = [
   },
   {
     q: `${TERMINAL.name} or ${SOLO.name}?`,
-    a: `${TERMINAL.name} is the terminal tools on one computer. ${SOLO.name} adds ${list(soloTools)} and the ChatGPT version, and later more editors, several computers and a Mac app.`,
+    a: `${TERMINAL.name} covers ${list(terminalTools)} on one computer. ${SOLO.name} adds ${list(soloTools)} and a short copy for ChatGPT and Claude.ai. More editors, sync between computers and a Mac app come to ${SOLO.name} later.`,
+  },
+  {
+    q: 'Is there a plan for teams?',
+    a: 'Not yet. Shared team rules are planned. For now each person uses their own plan.',
   },
   {
     q: 'Is tax included?',
@@ -155,29 +144,10 @@ const faqs = [
     <div class="head" data-reveal>
       <h2 class="title" id="pricing-title">{`From $${TERMINAL.monthly} a month. Free for ${TRIAL_DAYS} days first.`}</h2>
       <p class="lead">
-        {`Free for ${TRIAL_DAYS} days in your terminal with ${list(terminalTools)}. Using ${list(soloTools)} or ChatGPT? That is ${SOLO.name}.`}
+        {`Try ${TERMINAL.name} free for ${TRIAL_DAYS} days. No card, no account, and nothing breaks when the trial ends.`}
       </p>
     </div>
 
-    <div class="status" id="status" data-reveal>
-      <p class="status-line">
-        <strong>Status on {STATUS_CHECKED}:</strong> built and tested, not released. These are the launch prices.
-      </p>
-      <div class="status-cols">
-        <div>
-          <h3 class="status-h">Built</h3>
-          <ul>{built.map((b) => <li>{b}</li>)}</ul>
-        </div>
-        <div>
-          <h3 class="status-h">Not yet</h3>
-          <ul>{notYet.map((b) => <li>{b}</li>)}</ul>
-        </div>
-      </div>
-      <p class="proof">
-        {PROOF.tests} automated tests passing on {PROOF.platforms} · {PROOF.dependencies} runtime dependencies · no
-        servers, accounts or analytics
-      </p>
-    </div>
 
     <div class="plans" data-reveal>
       {
@@ -198,6 +168,7 @@ const faqs = [
                 <li>{f}</li>
               ))}
             </ul>
+            {p.later && <p class="later">{p.later}</p>}
             {p.cta && (
               <a class="btn btn-tertiary" href={p.cta.href}>
                 {p.cta.label}
@@ -207,6 +178,28 @@ const faqs = [
         ))
       }
     </div>
+
+    <details class="status" id="status" data-reveal>
+      <summary class="status-line">
+        <span><strong>Not released yet.</strong> These are the prices at launch.</span>
+        <span class="status-more">What is built today</span>
+      </summary>
+      <p class="status-date">Checked on {STATUS_CHECKED}.</p>
+      <div class="status-cols">
+        <div>
+          <h3 class="status-h">Built</h3>
+          <ul>{built.map((b) => <li>{b}</li>)}</ul>
+        </div>
+        <div>
+          <h3 class="status-h">Not yet</h3>
+          <ul>{notYet.map((b) => <li>{b}</li>)}</ul>
+        </div>
+      </div>
+      <p class="proof">
+        {PROOF.tests} automated tests passing on {PROOF.platforms} · {PROOF.dependencies} runtime dependencies · no
+        servers, accounts or analytics
+      </p>
+    </details>
 
     <ul class="offers" data-reveal>
       <li><strong>{STUDENT_DISCOUNT}% off for students</strong> with a school email or the GitHub Student Pack.</li>
@@ -233,6 +226,17 @@ const faqs = [
   </div>
 </section>
 
+<script>
+  // Links to #status (the closing section and the footer) open the folded status box.
+  const openStatus = () => {
+    if (location.hash !== '#status') return;
+    const box = document.getElementById('status');
+    if (box instanceof HTMLDetailsElement) box.open = true;
+  };
+  openStatus();
+  window.addEventListener('hashchange', openStatus);
+</script>
+
 <style>
   .head {
     max-width: 48rem;
@@ -240,8 +244,9 @@ const faqs = [
 
   .plans {
     display: grid;
-    grid-template-columns: repeat(4, 1fr);
+    grid-template-columns: repeat(2, 1fr);
     gap: 1rem;
+    max-width: 52rem;
     margin-top: 1rem;
   }
 
@@ -250,6 +255,12 @@ const faqs = [
     flex-direction: column;
     gap: 0.75rem;
     padding: 1.5rem;
+  }
+
+  .later {
+    color: var(--mute);
+    font-size: 0.8125rem;
+    line-height: 1.5;
   }
 
   .featured {
@@ -336,14 +347,36 @@ const faqs = [
   }
 
   .status {
-    margin-top: 2.5rem;
+    max-width: 52rem;
+    margin-top: 1rem;
     padding: 1.5rem;
     border: 1px solid var(--hairline);
     border-radius: var(--r-xl);
   }
 
   .status-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1rem;
     color: var(--body);
+    cursor: pointer;
+    list-style: none;
+  }
+
+  .status-line::-webkit-details-marker {
+    display: none;
+  }
+
+  .status-more {
+    color: var(--mute);
+    font-size: 0.875rem;
+  }
+
+  .status-date {
+    margin-top: 1rem;
+    color: var(--ash);
+    font-size: 0.8125rem;
   }
 
   .status-line strong {
@@ -453,12 +486,6 @@ const faqs = [
     margin-top: 1.5rem;
     color: var(--mute);
     font-size: 0.875rem;
-  }
-
-  @media (max-width: 72rem) {
-    .plans {
-      grid-template-columns: repeat(2, 1fr);
-    }
   }
 
   @media (max-width: 40rem) {
