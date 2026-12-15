@@ -2,6 +2,7 @@
 // Footer: wordmark, link columns, and the site's own privacy promise.
 import Logo from './Logo.astro';
 import { LEGAL } from '../data/site.js';
+import { BANNER } from '../data/banner.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const home = `${base}/`;
@@ -53,6 +54,11 @@ const columns = [
       ))
     }
   </div>
+  <p class="wrap bye mono" aria-hidden="true"><span class="g">❯</span> exit<br />logout<br /><span class="dim">[Process completed]</span></p>
+  <div class="wrap sign" aria-hidden="true">
+    <pre>{BANNER.tell}</pre>
+    <pre>{BANNER.once}</pre>
+  </div>
   <div class="wrap bottom">
     <span>© {year} Tell Once</span>
     <span>This site has no analytics, no cookies and no tracking.</span>
@@ -60,10 +66,44 @@ const columns = [
 </footer>
 
 <style>
-  /* A soft paper band instead of a rule. */
+  /* The end of the session: a darker band under a hairline, and the shell signing off. */
   .footer {
-    background: var(--grad-paper);
+    border-top: 1px solid var(--hairline);
+    background: var(--window-bar);
     font-size: var(--fs-small);
+  }
+
+  .bye {
+    padding-bottom: 1.5rem;
+    color: var(--body);
+    font-size: var(--fs-caption);
+    line-height: 1.7;
+  }
+
+  .g {
+    color: var(--green);
+  }
+
+  /* The sign-off: the name in the block font, in quiet green, the full width of the page. */
+  .sign {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0 2ch;
+    padding-bottom: 2rem;
+    color: var(--green);
+    opacity: 0.85;
+    text-shadow: 0 0 22px rgb(107 217 122 / 0.3);
+  }
+
+  .sign pre {
+    margin: 0;
+    font-family: Menlo, 'DejaVu Sans Mono', Consolas, var(--font-mono);
+    font-size: clamp(0.4375rem, 1.32vw, 1.1875rem);
+    line-height: 1;
+  }
+
+  .dim {
+    color: var(--ash);
   }
 
   .top {
@@ -95,7 +135,7 @@ const columns = [
   }
 
   .col-title {
-    color: var(--ink);
+    color: var(--accent-text);
     font-weight: var(--weight-semibold);
   }
 
@@ -131,6 +171,7 @@ const columns = [
     justify-content: space-between;
     gap: 0.5rem 2rem;
     padding-block: 1.5rem 2.5rem;
+    border-top: 1px solid var(--hairline);
     color: var(--mute);
     font-size: var(--fs-caption);
   }

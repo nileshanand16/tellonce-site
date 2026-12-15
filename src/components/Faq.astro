@@ -133,15 +133,15 @@ const faqs: { q: string; a: string; id?: string; status?: boolean }[] = [
     font-size: var(--fs-small);
   }
 
-  /* Questions as soft rows with space between them, no rules. The open one turns to paper. */
+  /* Questions as a tree you can open, one per line, with hairlines between them. */
   .list {
     display: grid;
-    gap: 0.5rem;
+    border-top: 1px solid var(--hairline);
   }
 
   details {
-    border-radius: var(--r-lg);
-    transition: background-color 0.3s ease;
+    border-bottom: 1px solid var(--hairline);
+    transition: background-color 0.2s ease;
   }
 
   details:hover,
@@ -151,13 +151,12 @@ const faqs: { q: string; a: string; id?: string; status?: boolean }[] = [
 
   summary {
     display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 1rem;
-    padding: 1rem 1.25rem;
-    border-radius: var(--r-lg);
+    align-items: baseline;
+    gap: 1ch;
+    padding: 1rem 1rem;
     color: var(--ink);
-    font-weight: var(--weight-medium);
+    font-size: var(--fs-body);
+    font-weight: var(--weight-regular);
     cursor: pointer;
     list-style: none;
     -webkit-tap-highlight-color: transparent;
@@ -167,30 +166,20 @@ const faqs: { q: string; a: string; id?: string; status?: boolean }[] = [
     display: none;
   }
 
-  /* One plus in a soft ink circle that turns into a cross: the same mark opens and closes. */
-  summary::after {
-    content: '+';
-    display: grid;
+  /* One marker that turns: closed ▸, open ▾. */
+  summary::before {
+    content: '▸';
     flex: none;
-    place-items: center;
-    width: 1.75rem;
-    height: 1.75rem;
-    border-radius: 50%;
-    background: var(--accent-wash);
     color: var(--accent-text);
-    font-family: var(--font-mono);
-    font-size: 1.0625rem;
-    line-height: 1;
-    transition:
-      transform 0.4s var(--spring),
-      background-color 0.2s ease,
-      color 0.2s ease;
+    transition: transform 0.25s var(--spring);
   }
 
-  details[open] summary::after {
-    transform: rotate(45deg);
-    background: var(--primary);
-    color: var(--on-primary);
+  details[open] summary::before {
+    transform: rotate(90deg);
+  }
+
+  details[open] summary {
+    color: var(--accent-text);
   }
 
   details::details-content {
@@ -206,7 +195,7 @@ const faqs: { q: string; a: string; id?: string; status?: boolean }[] = [
   }
 
   .answer {
-    padding: 0 4rem 1.25rem 1.25rem;
+    padding: 0 3rem 1.25rem calc(1rem + 2ch);
     color: var(--mute);
     font-size: var(--fs-small);
   }
@@ -236,20 +225,17 @@ const faqs: { q: string; a: string; id?: string; status?: boolean }[] = [
   }
 
   .answer li::before {
-    content: '';
     flex: none;
-    width: 0.4375rem;
-    height: 0.4375rem;
-    border-radius: 50%;
-    transform: translateY(-0.0625rem);
   }
 
   .answer .yes::before {
-    background: var(--green);
+    content: '[x]';
+    color: var(--green);
   }
 
   .answer .no::before {
-    background: var(--ash);
+    content: '[ ]';
+    color: var(--ash);
   }
 
   .st-proof {
@@ -268,7 +254,7 @@ const faqs: { q: string; a: string; id?: string; status?: boolean }[] = [
 
   @media (max-width: 40rem) {
     .answer {
-      padding-right: 1.25rem;
+      padding-right: 1rem;
     }
   }
 </style>

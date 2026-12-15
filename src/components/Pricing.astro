@@ -35,8 +35,8 @@ const { min, max, step, start } = PRICE_RANGE;
     </div>
 
     <div class="plan" data-reveal>
-      <article class="now">
-        <p class="tag">Today</p>
+      <article class="now tui">
+        <p class="tui-title">today</p>
         <h3 class="name">{TERMINAL.name}</h3>
         <p class="price"><span class="amount zero">$0</span> <span class="per">for early users</span></p>
         <ul class="list">
@@ -45,8 +45,8 @@ const { min, max, step, start } = PRICE_RANGE;
         <span class="pending">Free from the first release</span>
       </article>
 
-      <div class="later" data-setter>
-        <p class="tag">When paid plans open</p>
+      <div class="later tui" data-setter>
+        <p class="tui-title">when paid plans open</p>
         <h3 class="name">You set the price.</h3>
         <p class="note">
           {`Anywhere from $${min} to $${max} a month. You get the same thing at every price, and it stays your price for as long as you subscribe.`}
@@ -109,39 +109,31 @@ const { min, max, step, start } = PRICE_RANGE;
 </script>
 
 <style>
-  /* One panel, two halves: today in ink on a soft ink field, later on paper. No borders. */
+  /* Two framed panes side by side, each titled in its border: today, and later. */
   .plan {
     display: grid;
     grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.5rem;
     max-width: 60rem;
     margin: clamp(3rem, 5vw, 4rem) auto 0;
-    overflow: hidden;
-    border-radius: var(--r-xl);
-    background: var(--surface);
-    box-shadow: 0 30px 70px -40px rgb(var(--shadow-ink) / 0.35);
   }
 
   .now,
   .later {
     display: flex;
     flex-direction: column;
-    padding: clamp(1.75rem, 3.5vw, 2.75rem);
+    padding: clamp(1.75rem, 3.5vw, 2.5rem);
   }
 
+  /* Today is the one that is open: the violet input frame. */
   .now {
-    background:
-      radial-gradient(80% 60% at 0% 0%, color-mix(in srgb, var(--pen-4) 45%, transparent), transparent 70%),
-      var(--grad-wash);
+    border: 2px solid var(--accent);
+    background: linear-gradient(160deg, var(--accent-wash) 0%, var(--surface) 65%);
   }
 
-  .later {
-    background: linear-gradient(200deg, var(--surface) 0%, var(--canvas) 100%);
-  }
-
-  .tag {
-    color: var(--accent-text);
-    font-size: var(--fs-small);
-    font-weight: var(--weight-semibold);
+  .now .tui-title {
+    background: var(--surface);
+    color: var(--green);
   }
 
   .name {
@@ -165,9 +157,10 @@ const { min, max, step, start } = PRICE_RANGE;
     font-variant-numeric: tabular-nums;
   }
 
-  /* Free today: the one price in vermilion. */
+  /* Free today: the one price in deep cobalt. */
   .zero {
-    color: var(--vermilion-text);
+    color: var(--green);
+    text-shadow: 0 0 24px rgb(107 217 122 / 0.35);
   }
 
   .per {
@@ -192,14 +185,9 @@ const { min, max, step, start } = PRICE_RANGE;
   }
 
   .list li::before {
-    content: '';
+    content: '✓';
     flex: none;
-    width: 0.3125rem;
-    height: 0.625rem;
-    margin: 0 0.125rem;
-    border-right: 2px solid var(--accent);
-    border-bottom: 2px solid var(--accent);
-    transform: translateY(-0.125rem) rotate(45deg);
+    color: var(--green);
   }
 
   .now .pending,
@@ -230,43 +218,44 @@ const { min, max, step, start } = PRICE_RANGE;
     appearance: none;
   }
 
+  /* The track is a progress bar made of cells, as a terminal draws one: ████░░░░. */
   .range::-webkit-slider-runnable-track {
-    height: 6px;
-    border-radius: var(--r-pill);
-    background: linear-gradient(to right, var(--accent) var(--fill), var(--surface-3) var(--fill));
+    height: 14px;
+    border-radius: 0;
+    background:
+      repeating-linear-gradient(to right, transparent 0 7px, var(--surface) 7px 9px),
+      linear-gradient(to right, var(--accent) var(--fill), var(--surface-4) var(--fill));
   }
 
   .range::-moz-range-track {
-    height: 6px;
-    border-radius: var(--r-pill);
-    background: var(--surface-3);
+    height: 14px;
+    background: var(--surface-4);
   }
 
   .range::-moz-range-progress {
-    height: 6px;
-    border-radius: var(--r-pill);
+    height: 14px;
     background: var(--accent);
   }
 
   .range::-webkit-slider-thumb {
-    width: 28px;
+    width: 14px;
     height: 28px;
-    margin-top: -11px;
+    margin-top: -7px;
     border: 0;
-    border-radius: 50%;
-    background: var(--surface);
-    box-shadow: var(--shadow-knob);
+    border-radius: 2px;
+    background: var(--ink);
+    box-shadow: 0 0 0 3px var(--surface), 0 0 16px var(--accent-glow);
     appearance: none;
     transition: transform 0.3s var(--spring);
   }
 
   .range::-moz-range-thumb {
-    width: 28px;
+    width: 14px;
     height: 28px;
     border: 0;
-    border-radius: 50%;
-    background: var(--surface);
-    box-shadow: var(--shadow-knob);
+    border-radius: 2px;
+    background: var(--ink);
+    box-shadow: 0 0 0 3px var(--surface);
   }
 
   .range:hover::-webkit-slider-thumb {

@@ -1,5 +1,6 @@
 ---
-// Top navigation: wordmark left, section links centre, one blue button right (the page's main action).
+// Top navigation, drawn as a terminal window's title bar: the three lights and the wordmark left, section links as
+// short commands in the centre, one violet button right (the page's main action), and the spectrum line under it.
 // On small screens the links fold into a menu button; the blue button stays visible.
 import Logo from './Logo.astro';
 import { WAITLIST_URL } from '../data/site.js';
@@ -7,21 +8,25 @@ import { WAITLIST_URL } from '../data/site.js';
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const home = `${base}/`;
 const links = [
-  { href: `${home}#how`, label: 'How it works' },
-  { href: `${home}#try`, label: 'Demo' },
-  { href: `${home}#safety`, label: 'Privacy' },
-  { href: `${home}#pricing`, label: 'Pricing' },
-  { href: `${home}#faq`, label: 'FAQ' },
+  { href: `${home}#how`, label: 'how' },
+  { href: `${home}#try`, label: 'demo' },
+  { href: `${home}#safety`, label: 'privacy' },
+  { href: `${home}#pricing`, label: 'pricing' },
+  { href: `${home}#faq`, label: 'faq' },
 ];
 const cta = WAITLIST_URL ? { href: WAITLIST_URL, label: 'Get early access' } : { href: `${home}#try`, label: 'Try the demo' };
 ---
 
 <header class="nav" data-header>
   <div class="wrap nav-inner">
-    <a class="brand" href={home} aria-label="Tell Once home">
-      <Logo size={24} />
-      <span>Tell Once</span>
-    </a>
+    <div class="left">
+      <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+      <a class="brand" href={home} aria-label="Tell Once home">
+        <Logo size={22} />
+        <span>tellonce</span>
+        <span class="shell" aria-hidden="true">— zsh</span>
+      </a>
+    </div>
 
     <nav class="links" aria-label="Main">
       {links.map((l) => <a href={l.href}>{l.label}</a>)}
@@ -46,6 +51,7 @@ const cta = WAITLIST_URL ? { href: WAITLIST_URL, label: 'Get early access' } : {
       </div>
     </div>
   </nav>
+  <span class="spectrum" aria-hidden="true"></span>
 </header>
 
 <script>
@@ -81,15 +87,27 @@ const cta = WAITLIST_URL ? { href: WAITLIST_URL, label: 'Get early access' } : {
     top: 0;
     z-index: 50;
     margin-bottom: calc(-1 * var(--nav));
-    border-bottom: 1px solid transparent;
-    background: var(--glass);
+    background: rgb(44 44 49 / 0.72);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
     transition: border-color 0.3s ease;
   }
 
   .nav:global(.scrolled) {
-    border-bottom-color: var(--hairline);
+    box-shadow: 0 12px 32px -18px rgb(0 0 0 / 0.7);
+  }
+
+  .left {
+    display: flex;
+    align-items: center;
+    gap: 1.25rem;
+  }
+
+  .shell {
+    color: var(--ash);
+    font-weight: var(--weight-regular);
   }
 
   .nav-inner {
@@ -133,6 +151,12 @@ const cta = WAITLIST_URL ? { href: WAITLIST_URL, label: 'Get early access' } : {
     transition:
       color 0.15s ease,
       background-color 0.15s ease;
+  }
+
+  .links a::before,
+  .mobile a::before {
+    content: './';
+    color: var(--ash);
   }
 
   .links a:hover,
@@ -237,6 +261,11 @@ const cta = WAITLIST_URL ? { href: WAITLIST_URL, label: 'Get early access' } : {
 
     .menu-btn {
       display: grid;
+    }
+
+    .lights,
+    .shell {
+      display: none;
     }
   }
 

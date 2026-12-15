@@ -211,7 +211,7 @@ const promises = [
 
 <style>
   #safety {
-    background: linear-gradient(180deg, var(--canvas) 0%, var(--surface-2) 45%, var(--canvas) 100%);
+    background: var(--canvas);
   }
 
   .grid {
@@ -221,40 +221,37 @@ const promises = [
     margin-top: clamp(3rem, 5vw, 4rem);
   }
 
-  /* A tile: a soft field of colour, no border, no box inside a box. */
+  /* A tile: a framed box, as a TUI draws one. The frame lights up violet under the pointer. */
   .tile {
     display: flex;
     flex-direction: column;
     gap: 1.5rem;
     min-width: 0;
     padding: clamp(1.5rem, 2.5vw, 2rem);
-    border-radius: var(--r-xl);
-    transition: transform 0.5s var(--spring);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    transition: border-color 0.2s ease;
+  }
+
+  .tile:hover {
+    border-color: color-mix(in srgb, var(--accent) 55%, var(--hairline));
   }
 
   .tile.wide {
     grid-column: span 2;
   }
 
-  .tile.paper {
-    background: linear-gradient(180deg, var(--surface) 0%, var(--canvas) 100%);
-  }
-
-  .tile.soft {
-    background: linear-gradient(160deg, var(--surface) 0%, var(--surface-3) 100%);
-  }
-
-  .tile.ink-soft {
-    background: var(--grad-wash);
-  }
-
-  /* The ink tile: deep cobalt with a pool of lighter ink in one corner. White text passes on every stop. */
+  /* The lead tile: the violet input frame, the one box on the page drawn in the accent. */
   .tile.ink {
-    background:
-      radial-gradient(70% 90% at 100% 0%, color-mix(in srgb, var(--pen-2) 70%, transparent), transparent 70%),
-      radial-gradient(45% 60% at 0% 100%, rgb(194 69 45 / 0.35), transparent 70%),
-      linear-gradient(135deg, var(--primary) 0%, var(--pen-1) 100%);
-    color: var(--on-primary);
+    border: 2px solid var(--accent);
+    background: linear-gradient(160deg, var(--accent-wash) 0%, var(--surface) 70%);
+  }
+
+  /* Headings read as markdown headings in the file. */
+  .t-copy h3::before {
+    content: '## ';
+    color: var(--accent-text);
   }
 
   .t-copy h3 {
@@ -276,14 +273,6 @@ const promises = [
     font-size: 0.92em;
   }
 
-  .ink h3,
-  .ink .t-copy p {
-    color: var(--on-primary);
-  }
-
-  .ink .t-copy p {
-    opacity: 0.86;
-  }
 
   /* A small action at the foot of a tile, pushed to the bottom so tiles in a row line up. */
   .t-btn {
@@ -293,8 +282,8 @@ const promises = [
     padding: 0.5rem 1.125rem;
     border: 0;
     border-radius: var(--r-pill);
-    background: var(--on-primary);
-    color: var(--primary);
+    background: var(--primary);
+    color: var(--on-primary);
     font-size: var(--fs-small);
     font-weight: var(--weight-medium);
     cursor: pointer;
@@ -324,10 +313,12 @@ const promises = [
 
   .r-label {
     margin-top: 0.5rem;
-    color: var(--on-primary);
-    font-family: var(--font-text);
+    color: var(--ash);
     font-size: var(--fs-caption);
-    opacity: 0.8;
+  }
+
+  .r-label::before {
+    content: '// ';
   }
 
   .r-label:first-child {
@@ -335,7 +326,7 @@ const promises = [
   }
 
   .r-line {
-    color: var(--on-primary);
+    color: var(--body);
     white-space: nowrap;
     overflow: hidden;
     text-overflow: ellipsis;
@@ -344,16 +335,17 @@ const promises = [
   .secret {
     position: relative;
     border-radius: var(--r-xs);
-    background-image: linear-gradient(var(--vermilion), var(--vermilion));
+    background-image: linear-gradient(var(--orange-soft), var(--orange-soft));
     background-repeat: no-repeat;
     background-size: 0 100%;
   }
 
   .red {
+    display: inline-block;
     padding-inline: 0.375rem;
     border-radius: var(--r-xs);
-    background: var(--on-primary);
-    color: var(--primary);
+    background: var(--orange-soft);
+    color: var(--orange);
   }
 
   @media (prefers-reduced-motion: no-preference) {
@@ -396,7 +388,7 @@ const promises = [
     }
   }
 
-  /* A tiny file: headings in ink, the private part in violet and fading out. */
+  /* A tiny file: headings in ink, the private part in graphite and fading out. */
   .mini {
     display: grid;
     gap: 0.125rem;
@@ -431,18 +423,18 @@ const promises = [
     display: flex;
     align-items: center;
     gap: 0.5rem;
-    color: var(--violet);
+    color: var(--graphite);
   }
 
   .lock {
     padding: 0 0.5rem;
     border-radius: var(--r-pill);
-    background: var(--violet-soft);
+    background: var(--graphite-soft);
     font-family: var(--font-rounded);
   }
 
   .mini .faded {
-    color: var(--violet);
+    color: var(--graphite);
   }
 
   .block .m {
@@ -465,8 +457,9 @@ const promises = [
   .term {
     margin: 0;
     padding: 1.25rem 1.375rem;
-    border-radius: var(--r-lg);
-    background: var(--surface-2);
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-md);
+    background: var(--canvas);
   }
 
   .term-cmd {
@@ -476,7 +469,7 @@ const promises = [
   }
 
   .ps {
-    color: var(--vermilion-text);
+    color: var(--green);
   }
 
   .term pre {
@@ -532,8 +525,9 @@ const promises = [
     height: 3.25rem;
     padding: 0 1rem;
     border-radius: var(--r-md);
-    background: var(--surface);
-    box-shadow: 0 1px 2px rgb(var(--shadow-ink) / 0.08), 0 10px 24px -16px rgb(var(--shadow-ink) / 0.35);
+    border: 1px solid var(--hairline);
+    background: var(--surface-2);
+    box-shadow: 0 10px 24px -16px rgb(0 0 0 / 0.6);
     color: var(--mute);
     font-size: var(--fs-caption);
     text-align: left;
@@ -571,7 +565,7 @@ const promises = [
     align-self: flex-start;
     padding: 0.375rem 0.75rem;
     border-radius: var(--r-sm);
-    background: var(--surface);
+    background: var(--canvas);
     color: var(--ink);
     font-size: var(--fs-caption);
   }
@@ -718,13 +712,8 @@ const promises = [
   }
 
   .promises li::before {
-    content: '';
-    width: 0.3125rem;
-    height: 0.625rem;
-    margin: -0.125rem 0.25rem 0 0.125rem;
-    border-right: 2px solid var(--green);
-    border-bottom: 2px solid var(--green);
-    transform: rotate(45deg);
+    content: '✓';
+    color: var(--green);
   }
 
   .promises :global(code) {

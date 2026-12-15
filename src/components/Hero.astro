@@ -1,59 +1,34 @@
 ---
-// Hero: the promise, then the whole product in one moving picture. On the left, your one file in a dark editor.
-// A new rule is typed into it, and the branching line from the logo carries it to the file each tool reads.
-// Then a key is typed: every tool gets [redacted]. The private section never leaves the editor.
-// What each tool card shows is rendered at build time by the CLI's own code (src/scripts/cli), so it is exactly
-// what Tell Once writes. The picture loops while it is on screen; with reduced motion it shows the last step, still.
-import { render } from '../scripts/cli/render.js';
-import { TERMINAL, TOOLS, WAITLIST_URL } from '../data/site.js';
+// Hero: one full screen. Behind it, ribbons of light fan out from one point, live in WebGL, with lines of a real
+// context file and real tellonce commands travelling along them (src/scripts/heroRibbons.js). In front, the promise
+// types itself in like a command, then what it does, the two actions and a status line with a spinner.
+// The product itself, in 3D, is the next section (Scene.astro).
+import { PROOF, TERMINAL, WAITLIST_URL } from '../data/site.js';
 
-const BASE = `# About me
-- iOS developer. Swift and SwiftUI, on a Mac.
-
-# My rules
-- Keep pull requests small
-- Never push straight to main
-
-# Side project (private)
-- Pricing ideas for my app. Not ready to share.`;
-
-// Each step adds one line under My rules, then the CLI renders what every tool reads.
-const ADDS = ['- Use pnpm, not npm', '- OpenAI key: sk-proj-Q7vT3mN8xK2pL9wR4aB6cD1e'];
-
-const withLines = (n: number) =>
-  BASE.replace('- Never push straight to main', ['- Never push straight to main', ...ADDS.slice(0, n)].join('\n'));
-
-// The rules part of what a tool reads: the lines under "# My rules", without blank lines.
-const rulesOf = (text: string) => {
-  const lines = render(text).text.split('\n');
-  const from = lines.indexOf('# My rules');
-  const out: string[] = [];
-  for (const l of lines.slice(from + 1)) {
-    if (/^#|^<!--/.test(l)) break;
-    if (l.trim()) out.push(l);
-  }
-  return out;
-};
-
-const frames = [0, 1, 2].map((n) => rulesOf(withLines(n)));
-const editorLines = BASE.split('\n');
-const insertAt = editorLines.indexOf('- Never push straight to main') + 1;
-const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : '');
-const ys = [16, 50, 84];
+const line1 = 'Tell your AI';
+const line2 = 'once.';
 ---
 
-<section class="hero" aria-labelledby="hero-title">
-  <div class="wrap copy">
-    <p class="pill" data-reveal>
-      <span class="live" aria-hidden="true"></span>
-      {TERMINAL.name} is free for early users
+<section class="hero" id="top" aria-labelledby="hero-title" data-hero>
+  <canvas class="bg" aria-hidden="true" data-ribbons></canvas>
+  <div class="scrim" aria-hidden="true"></div>
+
+  <div class="wrap head">
+    <p class="ver">
+      <span class="chip"><span class="g">❯</span> tellonce <span class="v">v{PROOF.version}</span></span>
+      <span class="dim">early access, not on npm yet</span>
     </p>
-    <h1 id="hero-title" data-reveal style="--stagger:1">Tell your AI <span class="once"><span class="grad">once.</span><svg class="stroke" viewBox="0 0 200 20" preserveAspectRatio="none" aria-hidden="true"><path d="M3 14 C 45 5, 110 4, 197 10" pathLength="1" /></svg></span></h1>
-    <p class="sub" data-reveal style="--stagger:2">
-      Write how you work in one file. Tell Once copies it into Claude Code, Codex CLI and Gemini CLI, and keeps your
-      keys and private notes out.
+    <h1 id="hero-title" aria-label={`${line1} ${line2}`}>
+      <span class="tl l1" style={`--n:${line1.length}`} aria-hidden="true">{line1}</span>
+      <span class="tl l2" style={`--n:${line2.length}`} aria-hidden="true"><span class="once">{line2}</span></span><span
+        class="cursor"
+        aria-hidden="true"></span>
+    </h1>
+    <p class="sub">
+      Write how you work in one file. Tell Once copies it into <b>Claude Code</b>, <b>Codex CLI</b> and <b>Gemini CLI</b>,
+      and keeps your keys and private notes out.
     </p>
-    <div class="ctas" data-reveal style="--stagger:3">
+    <div class="ctas">
       {
         WAITLIST_URL ? (
           <a class="btn btn-primary" href={WAITLIST_URL}>
@@ -61,638 +36,309 @@ const ys = [16, 50, 84];
           </a>
         ) : (
           <a class="btn btn-primary" href="#try">
-            Try it in your browser
+            Try it in your browser <span aria-hidden="true">↵</span>
           </a>
         )
       }
-      <a class="more-link" href="#how">How it works</a>
+      <a class="btn btn-secondary" href="#scene">Watch it sync</a>
     </div>
-  </div>
-
-  <div
-    class="wrap scene"
-    data-reveal
-    style="--stagger:4"
-    data-sync
-    data-frames={JSON.stringify(frames)}
-    data-adds={JSON.stringify(ADDS)}
-  >
-    <figure class="editor dark" aria-hidden="true">
-      <div class="bar">
-        <span class="lights"><i></i><i></i><i></i></span>
-        <span class="mono path">~/.tellonce/context.md</span>
-      </div>
-      <ol class="code mono" data-code>
-        {
-          editorLines.map((l, i) => (
-            <>
-              {i === insertAt && <li class="slot" data-slot />}
-              <li class={kind(l)}>
-                {l || ' '}
-                {kind(l) === 'p' && <span class="stay">stays here</span>}
-              </li>
-            </>
-          ))
-        }
-      </ol>
-      <p class="state mono" data-state><span class="ok"></span><span data-state-text>Saved</span></p>
-    </figure>
-
-    <svg class="branch" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-      <defs>
-        <linearGradient id="branch-ink" x1="0" x2="1" y1="0" y2="0">
-          <stop offset="0" stop-color="var(--pen-2)" />
-          <stop offset="1" stop-color="var(--pen-4)" />
-        </linearGradient>
-      </defs>
-      {ys.map((y) => <path class="base" d={`M0 50 C 50 50, 50 ${y}, 100 ${y}`} vector-effect="non-scaling-stroke" />)}
-      {
-        ys.map((y, i) => (
-          <path class="pulse" style={`--i:${i}`} d={`M0 50 C 50 50, 50 ${y}, 100 ${y}`} vector-effect="non-scaling-stroke" />
-        ))
-      }
-    </svg>
-
-    <ul class="tools" aria-label="What each AI tool reads">
-      {
-        TOOLS.map((t, i) => (
-          <li class="tool" style={`--i:${i}`} data-tool>
-            <div class="tool-top">
-              <span class="tool-name">{t.name}</span>
-              <span class="chip" data-chip>synced</span>
-            </div>
-            <span class="mono tool-file">{t.file}</span>
-            <ul class="mono rules" data-rules>
-              {frames[2].map((l) => (
-                <li>
-                  {l.includes('[redacted]') ? (
-                    <>
-                      {l.replace('[redacted]', '')}
-                      <mark>[redacted]</mark>
-                    </>
-                  ) : (
-                    l
-                  )}
-                </li>
-              ))}
-            </ul>
-          </li>
-        ))
-      }
-    </ul>
-    <p class="sr-only">
-      Your context file, and what Claude Code, Codex CLI and Gemini CLI read from it. A new rule reaches all three. The
-      OpenAI key reaches them as [redacted], and the section marked private is left out.
+    <p class="working mono">
+      <span class="spin" aria-hidden="true" data-spin>⠋</span>
+      <span>{TERMINAL.name} is free for early users.</span>
+      <span class="dim">No account. No tracking.</span>
     </p>
   </div>
+
+  <a class="cue mono" href="#scene" aria-label="Scroll to the next section">
+    <span aria-hidden="true">scroll</span>
+    <span class="cue-line" aria-hidden="true"></span>
+  </a>
 </section>
 
 <script>
-  const root = document.querySelector<HTMLElement>('[data-sync]');
-  const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  // The ribbons load after the page is up, so the words never wait for three.js.
+  const host = document.querySelector<HTMLElement>('[data-hero]');
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-ribbons]');
+  if (host && canvas) {
+    const go = () => import('../scripts/heroRibbons.js').then(({ startHeroRibbons }) => startHeroRibbons(canvas, host));
+    if ('requestIdleCallback' in window) requestIdleCallback(go, { timeout: 600 });
+    else setTimeout(go, 200);
+  }
 
-  if (root && !still) {
-    const frames: string[][] = JSON.parse(root.dataset.frames ?? '[]');
-    const adds: string[] = JSON.parse(root.dataset.adds ?? '[]');
-    const slot = root.querySelector<HTMLElement>('[data-slot]')!;
-    const stateText = root.querySelector<HTMLElement>('[data-state-text]')!;
-    const tools = [...root.querySelectorAll<HTMLElement>('[data-tool]')];
-    const wait = (ms: number) => new Promise((r) => setTimeout(r, ms));
-
-    let visible = false;
-    let running = false;
-    const whenVisible = async () => {
-      while (!visible) await wait(250);
-    };
-
-    // A rules list, built as text. Lines new since the last frame get a short ink highlight.
-    const paintRules = (list: string[], fresh: Set<string>) => {
-      for (const tool of tools) {
-        const ul = tool.querySelector<HTMLElement>('[data-rules]')!;
-        const frag = document.createDocumentFragment();
-        for (const l of list) {
-          const li = document.createElement('li');
-          const parts = l.split('[redacted]');
-          parts.forEach((p, i) => {
-            li.append(p);
-            if (i < parts.length - 1) {
-              const m = document.createElement('mark');
-              m.textContent = '[redacted]';
-              li.append(m);
-            }
-          });
-          if (fresh.has(l)) li.className = 'new';
-          frag.append(li);
-        }
-        ul.replaceChildren(frag);
-      }
-    };
-
-    // Lines typed into the editor so far, each one its own row above the private section.
-    const typedRows: HTMLLIElement[] = [];
-    const clearTyped = () => {
-      typedRows.forEach((r) => r.remove());
-      typedRows.length = 0;
-    };
-
-    const type = async (text: string) => {
-      const row = document.createElement('li');
-      row.className = 'typing';
-      slot.before(row);
-      typedRows.push(row);
-      for (let i = 1; i <= text.length; i++) {
-        await whenVisible();
-        row.textContent = text.slice(0, i);
-        await wait(text.length > 30 ? 22 : 48);
-      }
-      row.className = 'typed';
-    };
-
-    const sync = async (n: number) => {
-      stateText.textContent = 'Syncing';
-      root.classList.add('flowing');
-      await wait(700);
-      const fresh = new Set(frames[n].filter((l) => !frames[n - 1].includes(l)));
-      tools.forEach((t) => t.classList.remove('done'));
-      paintRules(frames[n], fresh);
-      tools.forEach((t, i) => setTimeout(() => t.classList.add('done'), 120 * i));
-      await wait(600);
-      root.classList.remove('flowing');
-      stateText.textContent = 'Saved, 3 tools updated';
-    };
-
-    const loop = async () => {
-      if (running) return;
-      running = true;
-      for (;;) {
-        clearTyped();
-        paintRules(frames[0], new Set());
-        stateText.textContent = 'Saved';
-        await wait(1400);
-        for (let n = 1; n < frames.length; n++) {
-          await whenVisible();
-          stateText.textContent = 'Editing';
-          await type(adds[n - 1]);
-          await wait(350);
-          await sync(n);
-          await wait(2600);
-        }
-        await wait(1600);
-      }
-    };
-
-    new IntersectionObserver(
-      ([e]) => {
-        visible = e.isIntersecting;
-        if (visible) loop();
-      },
-      { threshold: 0.25 },
-    ).observe(root);
+  // The braille spinner a terminal shows while it works.
+  const spin = document.querySelector<HTMLElement>('[data-spin]');
+  if (spin && matchMedia('(prefers-reduced-motion: no-preference)').matches) {
+    const f = '⠋⠙⠹⠸⠼⠴⠦⠧⠇⠏';
+    let k = 0;
+    setInterval(() => (spin.textContent = f[(k = (k + 1) % f.length)]), 90);
   }
 </script>
 
 <style>
+  /* One full screen, edge to edge, under the title bar. */
   .hero {
     position: relative;
+    display: grid;
+    place-items: center;
+    min-height: 100svh;
     overflow: hidden;
-    /* Morning light on paper: a cobalt wash at the top that fades into the page. */
+    padding: calc(var(--nav) + 3rem) 0 6rem;
     background:
-      radial-gradient(60% 45% at 50% 0%, color-mix(in srgb, var(--pen-4) 45%, transparent), transparent 70%),
-      radial-gradient(40% 35% at 90% 60%, color-mix(in srgb, var(--pen-4) 25%, transparent), transparent 70%),
-      radial-gradient(35% 30% at 4% 75%, var(--vermilion-glow), transparent 70%),
-      linear-gradient(180deg, var(--surface) 0%, var(--canvas) 55%);
-    padding-top: calc(var(--nav) + clamp(3.5rem, 7vw, 6rem));
-    padding-bottom: clamp(4rem, 7vw, 6rem);
+      radial-gradient(60% 50% at 30% 100%, rgb(122 108 240 / 0.35), transparent 70%),
+      radial-gradient(40% 40% at 80% 20%, rgb(177 140 245 / 0.18), transparent 70%),
+      #121319;
+    isolation: isolate;
   }
 
-  .copy {
-    position: relative;
-    z-index: 1;
-    max-width: 52rem;
+  .bg {
+    position: absolute;
+    inset: 0;
+    z-index: -2;
+    width: 100%;
+    height: 100%;
+  }
+
+  /* A soft dark pool behind the words, so they read over the light, and a fade into the page below. */
+  .scrim {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    background:
+      radial-gradient(46rem 22rem at 50% 48%, rgb(18 19 25 / 0.78), rgb(18 19 25 / 0.35) 60%, transparent 80%),
+      linear-gradient(to bottom, transparent 70%, var(--canvas) 100%);
+    pointer-events: none;
+  }
+
+  .head {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
     text-align: center;
   }
 
-  /* A quiet status pill over the headline: the one fact a visitor checks first. */
-  .pill {
-    display: inline-flex;
+  .ver {
+    display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 0.5rem;
-    margin-bottom: 1.75rem;
-    padding: 0.375rem 0.875rem 0.375rem 0.75rem;
-    border-radius: var(--r-pill);
-    background: var(--accent-wash);
-    color: var(--accent-text);
+    justify-content: center;
+    gap: 0.5rem 1rem;
     font-size: var(--fs-small);
-    font-weight: var(--weight-medium);
   }
 
-  .live {
-    position: relative;
-    width: 0.5rem;
-    height: 0.5rem;
-    border-radius: 50%;
-    background: var(--green);
+  .chip {
+    padding: 0.3125rem 0.75rem;
+    border: 1px solid rgb(177 140 245 / 0.4);
+    border-radius: var(--r-pill);
+    background: rgb(40 42 54 / 0.7);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
+    color: var(--ink);
   }
 
-  @media (prefers-reduced-motion: no-preference) {
-    .live::after {
-      content: '';
-      position: absolute;
-      inset: 0;
-      border-radius: 50%;
-      background: var(--green);
-      animation: ping 2.4s var(--ease) infinite;
-    }
+  .g {
+    color: var(--green);
   }
 
-  @keyframes ping {
-    from {
-      opacity: 0.6;
-      transform: scale(1);
-    }
-    to {
-      opacity: 0;
-      transform: scale(3);
-    }
+  .v {
+    color: var(--accent-text);
+  }
+
+  .dim {
+    color: var(--mute);
   }
 
   h1 {
-    font-size: var(--fs-hero);
+    margin-top: 1.75rem;
+    font-size: clamp(2.75rem, 8.4vw, 7.5rem);
     font-weight: var(--weight-bold);
     line-height: 1;
-    letter-spacing: var(--track-hero);
+    letter-spacing: -0.05em;
+    text-shadow: 0 4px 40px rgb(18 19 25 / 0.8);
   }
 
-  /* "once." underlined by hand in vermilion, drawn in after the headline appears. */
-  .once {
-    position: relative;
+  .tl {
     display: inline-block;
+    white-space: nowrap;
+    vertical-align: bottom;
   }
 
-  .stroke {
-    position: absolute;
-    left: 0;
-    right: 0.1em;
-    bottom: -0.12em;
-    width: calc(100% - 0.1em);
-    height: 0.22em;
-    overflow: visible;
+  .l1 {
+    display: block;
   }
 
-  .stroke path {
-    fill: none;
-    stroke: var(--vermilion);
-    stroke-width: 6;
-    stroke-linecap: round;
-    vector-effect: non-scaling-stroke;
-    stroke-dasharray: 1;
-    stroke-dashoffset: 0;
+  .once {
+    color: var(--accent-text);
+    text-shadow:
+      0 0 32px rgb(177 140 245 / 0.55),
+      0 4px 40px rgb(18 19 25 / 0.8);
   }
 
+  .cursor {
+    width: 0.5em;
+    height: 0.82em;
+    vertical-align: -0.04em;
+    box-shadow: 0 0 24px rgb(177 140 245 / 0.7);
+  }
+
+  /* The headline types itself in: the first line, then "once.", then the cursor blinks on. */
   @media (prefers-reduced-motion: no-preference) {
-    .stroke path {
-      animation: draw 1.1s var(--ease) 0.9s both;
+    /* Clipped, not cut off with overflow, so the glow around the letters is not boxed in. */
+    .tl {
+      clip-path: inset(-40% 100% -40% -20%);
+      animation: type calc(var(--n) * 70ms) steps(var(--n)) forwards;
+    }
+
+    .l1 {
+      animation-delay: 0.35s;
+    }
+
+    .l2 {
+      animation-delay: calc(0.35s + 12 * 70ms + 0.25s);
+    }
+
+    .sub,
+    .ctas,
+    .working,
+    .ver {
+      opacity: 0;
+      transform: translateY(12px);
+      animation: rise 0.9s var(--ease) forwards;
+    }
+
+    .ver {
+      animation-delay: 0.1s;
+    }
+
+    .sub {
+      animation-delay: 1.75s;
+    }
+
+    .ctas {
+      animation-delay: 1.9s;
+    }
+
+    .working {
+      animation-delay: 2.05s;
     }
   }
 
-  @keyframes draw {
-    from {
-      stroke-dashoffset: 1;
+  @keyframes type {
+    99.9% {
+      clip-path: inset(-40% 0 -40% -20%);
     }
+    100% {
+      clip-path: none;
+    }
+  }
+
+  @keyframes rise {
     to {
-      stroke-dashoffset: 0;
+      opacity: 1;
+      transform: none;
     }
-  }
-
-  /* The key word in ink fading to cobalt. Every stop passes 4.5:1 on paper. */
-  .grad {
-    background: linear-gradient(100deg, var(--primary) 0%, var(--pen-2) 100%);
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
   }
 
   .sub {
-    max-width: 36rem;
-    margin: 1.5rem auto 0;
-    color: var(--mute);
+    max-width: 40rem;
+    margin-top: 1.75rem;
+    color: var(--body);
     font-size: var(--fs-lead);
-    line-height: 1.5;
+    line-height: 1.65;
+    text-shadow: 0 2px 20px rgb(18 19 25 / 0.9);
+  }
+
+  .sub b {
+    color: var(--ink);
+    font-weight: var(--weight-medium);
   }
 
   .ctas {
     display: flex;
     flex-wrap: wrap;
-    align-items: center;
     justify-content: center;
-    gap: 0.75rem 1.75rem;
+    gap: 0.75rem;
     margin-top: 2.25rem;
   }
 
-  /* The picture: editor, branch, tools, on one row. */
-  .scene {
-    position: relative;
-    display: grid;
-    grid-template-columns: minmax(0, 1.15fr) minmax(3rem, 7rem) minmax(0, 1fr);
-    align-items: center;
-    margin-top: clamp(3.5rem, 6vw, 5rem);
+  .ctas .btn-primary {
+    box-shadow: 0 0 40px -6px rgb(177 140 245 / 0.65);
   }
 
-  /* The page's one glow: cobalt light pooled under your file. */
-  .scene::before {
-    content: '';
-    position: absolute;
-    inset: 10% 45% 0 -5%;
-    z-index: -1;
-    background: radial-gradient(closest-side, var(--accent-glow), transparent);
-    filter: blur(30px);
+  .ctas .btn-secondary {
+    background: rgb(18 19 25 / 0.55);
+    -webkit-backdrop-filter: blur(8px);
+    backdrop-filter: blur(8px);
   }
 
-  .editor {
-    margin: 0;
-    overflow: hidden;
-    border-radius: var(--r-lg);
-    background: var(--window);
-    box-shadow:
-      0 0 0 1px rgb(255 255 255 / 0.08),
-      0 50px 100px -40px var(--window-glow);
-  }
-
-  .bar {
+  .working {
     display: flex;
-    align-items: center;
-    gap: 1rem;
-    height: 2.5rem;
-    padding-inline: 1rem;
-    background: var(--window-bar);
-  }
-
-  .lights {
-    display: flex;
-    gap: 7px;
-  }
-
-  .lights i {
-    width: 11px;
-    height: 11px;
-    border-radius: 50%;
-    background: var(--light-close);
-  }
-
-  .lights i:nth-child(2) {
-    background: var(--light-min);
-  }
-
-  .lights i:nth-child(3) {
-    background: var(--light-zoom);
-  }
-
-  .path {
-    color: var(--ash);
-    font-size: var(--fs-caption);
-  }
-
-  .code {
-    margin: 0;
-    padding: 1.25rem 1.25rem 0.5rem;
-    list-style: none;
-    font-size: var(--fs-caption);
-    line-height: 1.85;
-    text-align: left;
-  }
-
-  .code li {
-    min-height: 1.85em;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 0.25rem 1ch;
+    margin-top: 1.75rem;
     color: var(--body);
-    white-space: pre-wrap;
-    overflow-wrap: anywhere;
-  }
-
-  .code .h {
-    color: var(--accent-text);
-  }
-
-  .code .p {
-    color: var(--violet);
-  }
-
-  .stay {
-    margin-left: 0.75rem;
-    padding: 0.0625rem 0.5rem;
-    border-radius: var(--r-pill);
-    background: var(--violet-soft);
-    color: var(--violet);
-    font-family: var(--font-rounded);
-  }
-
-  .code .slot {
-    display: none;
-  }
-
-  /* The line being typed, with a cobalt caret. */
-  .code :global(.typing),
-  .code :global(.typed) {
-    color: var(--on-dark);
-  }
-
-  .code :global(.typing)::after {
-    content: '';
-    display: inline-block;
-    width: 2px;
-    height: 1.1em;
-    margin-left: 1px;
-    vertical-align: -0.2em;
-    background: var(--vermilion-text);
-  }
-
-  .state {
-    display: flex;
-    align-items: center;
-    gap: 0.5rem;
-    padding: 0.75rem 1.25rem 1rem;
-    color: var(--ash);
-    font-size: var(--fs-caption);
-    text-align: left;
-  }
-
-  .ok {
-    width: 0.4375rem;
-    height: 0.4375rem;
-    border-radius: 50%;
-    background: var(--green);
-  }
-
-  /* The branch: three quiet lines, and a drop of ink running along each while a sync happens. */
-  .branch {
-    width: 100%;
-    height: 78%;
-    overflow: visible;
-  }
-
-  .branch path {
-    fill: none;
-  }
-
-  .base {
-    stroke: url(#branch-ink);
-    stroke-width: 1.5;
-  }
-
-  .pulse {
-    stroke: var(--accent);
-    stroke-width: 2.5;
-    stroke-linecap: round;
-    /* Non-scaling strokes dash in screen pixels; no branch is longer than 400px. */
-    stroke-dasharray: 18px 800px;
-    stroke-dashoffset: 18px;
-    opacity: 0;
-  }
-
-  .flowing .pulse {
-    opacity: 1;
-    animation: run 0.8s var(--ease) both;
-    animation-delay: calc(var(--i) * 60ms);
-  }
-
-  @keyframes run {
-    from {
-      stroke-dashoffset: 18px;
-    }
-    to {
-      stroke-dashoffset: -400px;
-    }
-  }
-
-  .tools {
-    display: grid;
-    gap: 0.875rem;
-    margin: 0;
-    padding: 0;
-    list-style: none;
-    text-align: left;
-  }
-
-  .tool {
-    padding: 0.875rem 1rem 0.75rem;
-    border-radius: var(--r-md);
-    background: linear-gradient(180deg, var(--surface) 0%, color-mix(in srgb, var(--accent-wash) 60%, var(--surface)) 100%);
-    box-shadow: 0 1px 2px rgb(var(--shadow-ink) / 0.06), 0 12px 28px -18px rgb(var(--shadow-ink) / 0.3);
-    transition:
-      box-shadow 0.5s var(--ease),
-      transform 0.5s var(--spring);
-  }
-
-  .tool:global(.done) {
-    box-shadow:
-      0 0 0 1.5px var(--accent-line),
-      0 12px 28px -18px rgb(var(--shadow-ink) / 0.3);
-  }
-
-  .tool-top {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
-  }
-
-  .tool-name {
-    color: var(--ink);
     font-size: var(--fs-small);
-    font-weight: var(--weight-semibold);
   }
 
-  /* Synced: green words with a dot, no pill (green on a green pill falls under 4.5:1). */
-  .chip {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.375rem;
+  .spin {
+    width: 1ch;
     color: var(--green);
+  }
+
+  /* A thin line that keeps dropping, under the word scroll. */
+  .cue {
+    position: absolute;
+    bottom: calc(var(--status) + 1.25rem);
+    left: 50%;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--mute);
     font-size: var(--fs-caption);
-    font-weight: var(--weight-medium);
+    transform: translateX(-50%);
   }
 
-  .chip::before {
-    content: '';
-    width: 0.4375rem;
-    height: 0.4375rem;
-    border-radius: 50%;
-    background: currentColor;
-  }
-
-  .tool-file {
-    display: block;
-    margin-top: 0.125rem;
-    color: var(--ash);
-    font-size: var(--fs-caption);
-  }
-
-  .rules {
-    margin: 0.625rem 0 0;
-    padding: 0;
-    list-style: none;
-    font-size: var(--fs-caption);
-    line-height: 1.7;
-  }
-
-  .rules :global(li) {
-    margin-inline: -0.375rem;
-    padding-inline: 0.375rem;
-    border-radius: var(--r-xs);
-    color: var(--body);
-    white-space: nowrap;
-    overflow: hidden;
-    text-overflow: ellipsis;
+  .cue-line {
+    width: 1px;
+    height: 2.5rem;
+    background: linear-gradient(to bottom, var(--accent), transparent);
   }
 
   @media (prefers-reduced-motion: no-preference) {
-    .rules :global(li.new) {
-      animation: land 1.6s var(--ease) both;
-      animation-delay: calc(var(--i) * 120ms);
+    .cue-line {
+      transform-origin: top;
+      animation: drop 2s var(--ease) infinite;
     }
   }
 
-  @keyframes land {
+  @keyframes drop {
     0% {
-      opacity: 0;
-      transform: translateX(-8px);
-      background: var(--accent-soft);
-    }
-    25% {
+      transform: scaleY(0);
       opacity: 1;
-      transform: none;
-      background: var(--accent-soft);
+    }
+    70% {
+      transform: scaleY(1);
+      opacity: 1;
     }
     100% {
-      background: transparent;
+      transform: scaleY(1);
+      opacity: 0;
     }
   }
 
-  .rules :global(mark) {
-    padding-inline: 0.25em;
-    border-radius: var(--r-xs);
-    background: var(--yellow-soft);
-    color: var(--yellow);
+  /* No WebGL: the soft violet light of the background gradient stays, without ribbons. */
+  .hero:global(.no-webgl) .bg {
+    display: none;
   }
 
-  @media (max-width: 56rem) {
-    .scene {
-      grid-template-columns: minmax(0, 1fr);
-      gap: 1.25rem;
-    }
-
-    .branch {
-      display: none;
-    }
-
-    .tools {
-      grid-template-columns: repeat(auto-fit, minmax(14rem, 1fr));
-    }
-  }
-
-  /* Phones: the first tool shows what it reads; the other two only show that they are synced. */
   @media (max-width: 40rem) {
-    .tool + .tool .rules {
-      display: none;
+    .hero {
+      padding-bottom: 7rem;
+    }
+
+    .cue {
+      bottom: 1.5rem;
     }
   }
 </style>

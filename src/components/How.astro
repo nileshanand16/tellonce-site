@@ -1,6 +1,6 @@
 ---
-// How it works: the problem in one sentence, then three steps with the real commands (from `tellonce help`),
-// joined by the branching line drawn in as the section scrolls in. Then who it is for, in three short lines.
+// How it works: the problem in one sentence, then three steps as a command table (real commands from
+// `tellonce help`), printed row by row as it scrolls in. Then who it is for, as a checklist.
 // Every command here must exist in the CLI (src/data/help.js).
 import { TOOLS } from '../data/site.js';
 
@@ -40,36 +40,34 @@ const fits = [
       </p>
     </div>
 
-    <div class="flow" data-reveal>
-      <svg class="thread" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
-        <defs>
-          <linearGradient id="thread-ink" x1="0" x2="1" y1="0" y2="0">
-            <stop offset="0" stop-color="var(--pen-1)" />
-            <stop offset="0.5" stop-color="var(--pen-3)" />
-            <stop offset="1" stop-color="var(--pen-1)" />
-          </linearGradient>
-        </defs>
-        <path d="M0 2 H100" vector-effect="non-scaling-stroke" />
-      </svg>
-      <ol class="steps">
-      {
-        steps.map((s, i) => (
-          <li class="step" style={`--i:${i}`}>
-            <span class="knot" aria-hidden="true">
-              {i + 1}
-            </span>
-            <h3>{s.title}</h3>
-            <p>{s.text}</p>
-            <code class="cmd">
-              <span class="ps" aria-hidden="true">$</span> {s.cmd}
-            </code>
-          </li>
-        ))
-      }
-      </ol>
+    <div class="tui table-pane" data-reveal>
+      <p class="tui-title">tellonce help</p>
+      <table class="cmds">
+        <thead>
+          <tr>
+            <th scope="col">command</th>
+            <th scope="col">what it does</th>
+          </tr>
+        </thead>
+        <tbody>
+          {
+            steps.map((s, i) => (
+              <tr style={`--i:${i}`}>
+                <td>
+                  <span class="n" aria-hidden="true">{i + 1}</span>
+                  <code class="cmd-hl">{s.cmd}</code>
+                </td>
+                <td>
+                  <b>{s.title}.</b> {s.text}
+                </td>
+              </tr>
+            ))
+          }
+        </tbody>
+      </table>
     </div>
 
-    <div class="fit" data-reveal>
+    <div class="said fit" data-reveal>
       <p class="fit-h">Made for you if</p>
       <ul>
         {fits.map((f) => <li>{f}</li>)}
@@ -80,196 +78,141 @@ const fits = [
 </section>
 
 <style>
-  .flow {
-    --gap: clamp(2rem, 4vw, 3.5rem);
-    position: relative;
-    margin-top: clamp(3.5rem, 6vw, 5rem);
+  /* The three steps as the terminal prints a command table: commands in orange, a hairline grid. */
+  .table-pane {
+    margin-top: clamp(3rem, 5vw, 4rem);
+    padding: 1.75rem 1.5rem 1.5rem;
   }
 
-  .steps {
-    position: relative;
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 2.5rem var(--gap);
-    margin: 0;
-    padding: 0;
-    list-style: none;
+  .cmds {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: var(--fs-small);
   }
 
-  /* The thread: one ink line through the three knots, drawn in from the left. */
-  .thread {
-    position: absolute;
-    top: 1.25rem;
-    left: 1.25rem;
-    /* From the first knot to the third: two columns and two gaps. */
-    width: calc((100% - 2 * var(--gap)) * 2 / 3 + 2 * var(--gap));
-    height: 4px;
-    overflow: visible;
-    transform: translateY(-50%);
+  .cmds th,
+  .cmds td {
+    padding: 1rem 1.25rem;
+    border: 1px solid var(--hairline);
+    text-align: left;
+    vertical-align: top;
   }
 
-  .thread path {
-    fill: none;
-    stroke: url(#thread-ink);
-    stroke-width: 1.5;
-    stroke-dasharray: 2000px;
-    stroke-dashoffset: 0;
+  .cmds th {
+    color: var(--accent-text);
+    font-weight: var(--weight-regular);
   }
 
+  .cmds td:first-child {
+    width: 1%;
+    white-space: nowrap;
+  }
+
+  .cmds td {
+    color: var(--mute);
+    line-height: 1.6;
+  }
+
+  .cmds b {
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
+  }
+
+  .n {
+    display: inline-block;
+    width: 2ch;
+    color: var(--ash);
+  }
+
+  /* Rows print one after another as the table scrolls in. */
   @media (prefers-reduced-motion: no-preference) {
-    :global(.js) .thread path {
-      stroke-dashoffset: 2000px;
-      transition: stroke-dashoffset 2.2s var(--ease) 0.2s;
-    }
-
-    :global(.js) .flow:global(.in) .thread path {
-      stroke-dashoffset: 0;
-    }
-
-    :global(.js) .knot {
-      transform: scale(0.6);
+    :global(.js) .cmds tbody tr {
       opacity: 0;
-      transition:
-        transform 0.6s var(--spring),
-        opacity 0.4s var(--ease);
-      transition-delay: calc(0.3s + var(--i) * 0.45s);
+      transition: opacity 0.05s linear;
+      transition-delay: calc(0.5s + var(--i) * 0.35s);
     }
 
-    :global(.js) .flow:global(.in) .knot {
-      transform: none;
+    :global(.js) .table-pane:global(.in) .cmds tbody tr {
       opacity: 1;
     }
   }
 
-  .step {
-    position: relative;
-  }
-
-  .knot {
-    display: grid;
-    place-items: center;
-    width: 2.5rem;
-    height: 2.5rem;
-    margin-bottom: 1.5rem;
-    border-radius: 50%;
-    background: var(--grad-ink);
-    color: var(--on-primary);
-    font-family: var(--font-rounded);
-    font-size: var(--fs-small);
-    font-weight: var(--weight-semibold);
-    box-shadow: 0 0 0 6px var(--canvas);
-  }
-
-  .step h3 {
-    font-size: var(--fs-heading);
-    line-height: 1.25;
-    letter-spacing: var(--track-heading);
-  }
-
-  .step p {
-    margin-top: 0.5rem;
-    color: var(--mute);
-  }
-
-  .cmd {
-    display: inline-flex;
-    gap: 0.5rem;
-    margin-top: 1.25rem;
-    padding: 0.4375rem 0.875rem;
-    border-radius: var(--r-sm);
-    background: var(--surface-2);
-    color: var(--ink);
-    font-size: var(--fs-caption);
-    white-space: nowrap;
-  }
-
-  .ps {
-    color: var(--vermilion-text);
-  }
-
-  /* Who it is for: three short lines with a cobalt tick, on a soft ink panel. */
+  /* Who it is for: a checklist in a typed message block. */
   .fit {
     display: grid;
     grid-template-columns: auto minmax(0, 1fr);
-    align-items: center;
-    gap: 1rem 2.5rem;
-    margin-top: clamp(3.5rem, 6vw, 5rem);
-    padding: 1.5rem 2rem;
-    border-radius: var(--r-lg);
-    background: linear-gradient(90deg, var(--accent-wash) 0%, var(--surface) 100%);
+    gap: 0.75rem 2.5rem;
+    margin-top: 1.5rem;
   }
 
   .fit-h {
-    color: var(--accent-text);
-    font-weight: var(--weight-semibold);
+    color: var(--green);
+    font-size: var(--fs-small);
   }
 
   .fit ul {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.5rem 2rem;
+    display: grid;
+    gap: 0.375rem;
     padding: 0;
     list-style: none;
   }
 
   .fit li {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.5rem;
     color: var(--ink);
     font-size: var(--fs-small);
   }
 
   .fit li::before {
-    content: '';
-    width: 0.3125rem;
-    height: 0.625rem;
-    margin: -0.125rem 0.125rem 0 0.125rem;
-    border-right: 2px solid var(--vermilion);
-    border-bottom: 2px solid var(--vermilion);
-    transform: rotate(45deg);
+    content: '[x] ';
+    color: var(--green);
   }
 
   .fit-note {
     grid-column: 2;
-    color: var(--mute);
+    color: var(--ash);
     font-size: var(--fs-small);
   }
 
-  @media (max-width: 56rem) {
-    .steps {
-      grid-template-columns: minmax(0, 1fr);
-      padding-left: 3.75rem;
+  @media (max-width: 48rem) {
+    .table-pane {
+      padding: 1.5rem 1rem 1rem;
     }
 
-    .thread {
+    .cmds thead {
       display: none;
     }
 
-    .steps::before {
-      content: '';
-      position: absolute;
-      top: 1.25rem;
-      bottom: 1rem;
-      left: 1.25rem;
-      width: 1.5px;
-      background: var(--pen-4);
+    .cmds,
+    .cmds tbody,
+    .cmds tr,
+    .cmds td {
+      display: block;
+      width: auto;
     }
 
-    .knot {
-      position: absolute;
-      left: -3.75rem;
-      top: 0;
-      margin: 0;
+    .cmds tr {
+      border: 1px solid var(--hairline);
     }
 
-    .step h3 {
-      padding-top: 0.375rem;
+    .cmds tr + tr {
+      margin-top: 0.75rem;
+    }
+
+    .cmds td {
+      border: 0;
+      padding: 0.875rem 1rem 0;
+    }
+
+    .cmds td + td {
+      padding-bottom: 0.875rem;
+    }
+
+    .cmds td:first-child {
+      white-space: normal;
     }
 
     .fit {
       grid-template-columns: minmax(0, 1fr);
-      padding: 1.5rem;
     }
 
     .fit-note {
