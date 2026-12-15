@@ -26,15 +26,19 @@ Needs Node.js 22.23.4 or newer.
 
 ## Publishing
 
-Cloudflare Pages builds and publishes the site on every push to `main`
-(project `tellonce`, build command `npm run build`, output folder `dist`, Node version from `.node-version`).
-Every pull request also runs a build through `.github/workflows/build.yml`, so a broken change shows up before it is merged.
+`.github/workflows/build.yml` builds every pull request and every push to `main`, so a broken change shows up
+before it is merged. Pushes to `main` are then uploaded to Cloudflare Pages (project `tellonce`) with Wrangler.
+
+It needs two repository secrets, set under Settings → Secrets and variables → Actions:
+
+- `CLOUDFLARE_API_TOKEN`: a Cloudflare API token with the permission Account → Cloudflare Pages → Edit
+- `CLOUDFLARE_ACCOUNT_ID`: the account ID shown in the Cloudflare dashboard
 
 ## Custom domain
 
 When a domain such as `tellonce.dev` is bought:
 
-1. Add it to the `tellonce` project under Custom domains in the Cloudflare dashboard.
+1. Add it to the `tellonce` Pages project under Custom domains in the Cloudflare dashboard.
 2. In `astro.config.mjs`, set `site` to `https://tellonce.dev`.
 3. Update `BUY_URL` in the CLI to the new address.
 
