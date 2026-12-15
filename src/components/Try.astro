@@ -81,7 +81,7 @@ const initial = upsertBlock(OWN_NOTES, first);
             <div class="chips">
               <button type="button" class="chip" data-act="key">Paste a fake key</button>
               <button type="button" class="chip" data-act="password">Type a password</button>
-              <button type="button" class="chip" data-act="private">Take About me off the record</button>
+              <button type="button" class="chip" data-act="private">Make About me private</button>
               <button type="button" class="chip ghost" data-act="reset">Start over</button>
             </div>
           </div>
@@ -464,6 +464,15 @@ const initial = upsertBlock(OWN_NOTES, first);
         next.focus();
         next.click();
       });
+    });
+
+    // The safety section's buttons run the same actions here, then bring the demo into view so the change shows.
+    document.addEventListener('tellonce:demo', (e) => {
+      const act = (e as CustomEvent<{ act?: string }>).detail?.act ?? '';
+      setMode('edit', false);
+      actions[act]?.();
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      root.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
     });
 
     // The terminal below sends new text (after `add`) or switches the tools on and off (`sync`, `unsync`).
