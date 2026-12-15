@@ -105,7 +105,7 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
   .hero {
     position: relative;
     overflow: hidden;
-    padding-top: calc(var(--nav) + clamp(4rem, 9vw, 7.5rem));
+    padding-top: calc(var(--nav) + clamp(3rem, 6vw, 5rem));
   }
 
   .copy {
@@ -149,9 +149,12 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
     font-size: var(--fs-small);
   }
 
-  /* The ink drawing runs edge to edge under the promise; the product shot then rises out of its foot. */
+  /* The ink drawing sits under the promise, no wider than 77rem so it stays a picture and not a wall of ink.
+     77rem keeps its 17 unit labels at 13px or more (1232 / 1600 * 17).
+     The product shot then rises out of its foot. */
   .scene {
-    margin-top: 1.5rem;
+    max-width: 77rem;
+    margin: 1.5rem auto 0;
   }
 
   /* The product shot: a pool of blue light, and the window floating in it, cut off by the section's bottom edge. */

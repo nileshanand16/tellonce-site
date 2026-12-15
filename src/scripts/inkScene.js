@@ -260,18 +260,15 @@ export function buildScene(villages) {
   };
 
   // ---------- assemble, back to front ----------
-  // Sky: an engraved sun, a few strokes of cloud, birds, and loose pages drifting off the tower.
-  defs.push('<clipPath id="ink-sun"><circle cx="1270" cy="128" r="46"/></clipPath>');
-  let sunLines = '';
-  for (let y = 84; y < 176; y += 5) sunLines += `M1220 ${y}H1320`;
-  layers.push(`<g class="sky"><circle class="sun" cx="1270" cy="128" r="46"/><path class="sun-lines" clip-path="url(#ink-sun)" d="${sunLines}"/>`);
+  // Sky: a few strokes of cloud, birds, and loose pages drifting off the tower. Kept sparse so the rivers lead.
+  layers.push('<g class="sky">');
   let clouds = '';
-  for (const [cx, cy, len] of [[300, 120, 180], [420, 150, 120], [1080, 210, 150], [1420, 240, 130], [190, 230, 110]]) {
+  for (const [cx, cy, len] of [[300, 120, 180], [1080, 210, 150], [1420, 240, 130]]) {
     clouds += `M${cx} ${cy}q${len / 4} -8 ${len / 2} 0t${len / 2} 0`;
   }
   layers.push(`<path class="cloud" d="${clouds}"/>`);
   let birds = '';
-  for (const [bx, by, s] of [[560, 96, 1], [590, 112, 0.8], [620, 90, 0.7], [1010, 70, 1], [1040, 86, 0.8], [1150, 250, 0.9], [380, 210, 0.8], [1460, 160, 0.9]]) {
+  for (const [bx, by, s] of [[560, 96, 1], [590, 112, 0.8], [1010, 70, 1]]) {
     birds += `M${bx} ${by}q${5 * s} ${-5 * s} ${10 * s} 0q${5 * s} ${-5 * s} ${10 * s} 0`;
   }
   layers.push(`<path class="bird" d="${birds}"/></g>`);
@@ -350,7 +347,7 @@ export function buildScene(villages) {
   layers.push(`<g class="tower">${books}${nib}</g>`);
 
   let pages = '';
-  const pageSpots = [[690, 110, -16, 0], [905, 84, 12, 1], [612, 178, -26, 2], [985, 158, 20, 3], [520, 74, -8, 4], [1100, 120, 24, 5], [440, 160, -20, 6]];
+  const pageSpots = [[690, 110, -16, 0], [905, 84, 12, 1], [612, 178, -26, 2], [985, 158, 20, 3]];
   for (const [px, py, rot, i] of pageSpots) {
     pages += `<g class="page" style="--i:${i}" transform="translate(${px} ${py}) rotate(${rot})"><g class="page-in"><rect class="sheet" x="-9" y="-11.5" width="18" height="23" rx="1"/><path class="sheet-lines" d="M-5 -6h10M-5 -2h10M-5 2h10M-5 6h6"/></g></g>`;
   }
