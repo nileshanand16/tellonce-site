@@ -2,22 +2,23 @@
 // Hero: on paper like the rest of the page, with a dark editor window as the product shot. The promise in four words, then the product shot: an editor window with your one file on the
 // left and the CLAUDE.md Tell Once writes from it on the right. The right pane is rendered at build time by the CLI's
 // own code (src/scripts/cli), so it is exactly what Tell Once writes. The window starts tilted and settles flat as
-// you scroll, in browsers that support scroll-driven animation.
+// you scroll, in browsers that support scroll-driven animation. Its sample file is a different person from the
+// live demo's, so the demo below is new to the visitor and not a second copy of this picture.
 import { render } from '../scripts/cli/render.js';
 import { upsertBlock } from '../scripts/cli/files.js';
 import { TERMINAL, WAITLIST_URL } from '../data/site.js';
 
 const SOURCE = `# About me
-- Backend engineer. TypeScript and Go, on macOS.
+- iOS developer. Swift and SwiftUI, on a Mac.
 
 # My rules
-- Use pnpm, not npm
-- Run the tests before you say it works
-- Ask before running migrations
-- Stripe key: sk_live_51Hx9f2AkQ8vT3mN
+- Keep pull requests small
+- Never push straight to main
+- Write commit messages in plain English
+- OpenAI key: sk-proj-Q7vT3mN8xK2pL9wR4aB6cD1e
 
-# Job search (private)
-- Talking to two companies. Keep this to myself.`;
+# Side project (private)
+- Pricing ideas for my app. Not ready to share.`;
 
 const sourceLines = SOURCE.split('\n');
 const writtenLines = upsertBlock(null, render(SOURCE).text).replace(/\n$/, '').split('\n');
@@ -58,10 +59,7 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
     <figure class="shot dark">
       <div class="titlebar" aria-hidden="true">
         <span class="lights"><i></i><i></i><i></i></span>
-        <span class="tabs">
-          <span class="tab src-tab"><span class="dot"></span>context.md</span>
-          <span class="tab out-tab">CLAUDE.md</span>
-        </span>
+        <span class="wtitle"><span class="dot"></span>Tell Once</span>
       </div>
       <div class="panes" aria-hidden="true">
         <div class="pane src">
@@ -75,10 +73,10 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
               writtenLines.map((l) => (
                 <li class={kind(l)}>
                   {l.includes('[redacted]') ? (
-                    <>
+                    <span>
                       {l.replace('[redacted]', '')}
                       <mark>[redacted]</mark>
-                    </>
+                    </span>
                   ) : (
                     l
                   )}
@@ -89,7 +87,7 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
         </div>
       </div>
       <figcaption class="sr-only">
-        Your context file, and the CLAUDE.md that Tell Once writes from it. The Stripe key becomes [redacted] and
+        Your context file, and the CLAUDE.md that Tell Once writes from it. The OpenAI key becomes [redacted] and
         the section marked private is left out.
       </figcaption>
     </figure>
@@ -226,25 +224,14 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
     background: #28c840;
   }
 
-  .tabs {
-    display: flex;
-    gap: 0.25rem;
-    font-family: var(--font-mono);
-    font-size: var(--fs-caption);
-  }
-
-  .tab {
+  /* The window's title: plain text, not tabs, because the two panes below are always both shown. */
+  .wtitle {
     display: inline-flex;
     align-items: center;
     gap: 0.5rem;
-    padding: 0.3125rem 0.75rem;
-    border-radius: var(--r-sm);
     color: var(--ash);
-  }
-
-  .src-tab {
-    background: rgb(255 255 255 / 0.07);
-    color: var(--ink);
+    font-size: var(--fs-caption);
+    font-weight: var(--weight-semibold);
   }
 
   .dot {
@@ -335,7 +322,7 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
     color: var(--yellow);
   }
 
-  /* On narrow screens, show only the written file, and make its tab the current one. */
+  /* On narrow screens, show only the written file. */
   @media (max-width: 48rem) {
     .panes {
       grid-template-columns: 1fr;
@@ -347,16 +334,6 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
 
     .pane + .pane {
       border-left: 0;
-    }
-
-    .src-tab {
-      background: none;
-      color: var(--ash);
-    }
-
-    .out-tab {
-      background: rgb(255 255 255 / 0.07);
-      color: var(--ink);
     }
   }
 </style>
