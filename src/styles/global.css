@@ -1,17 +1,17 @@
 /* Design system: Tell Once.
    - Premium and quiet: very large type, a lot of space, one luminous accent, real product pictures, motion that
-     follows the scroll. Immersive sections (hero, the sync story) are always dark; the rest follows the visitor's
-     system appearance. There is no switch on the site.
-   - Every colour is a token written with light-dark(), so a section marked .dark gets the dark values in either
-     appearance. Components never hard-code colours.
+     follows the scroll. The whole page is always light, written on paper, whatever the visitor's system appearance.
+     Only the product picture in the hero (an editor window) is dark, marked .dark. There is no switch on the site.
+   - Every colour is a token written with light-dark(), so an element marked .dark gets the dark values.
+     Components never hard-code colours.
    - Pen and ink: the page is writing paper, the text is blue-black ink, and the one accent is royal blue
      fountain pen ink: the logo dot, your one file, the lines that carry it, and the main button.
-   - Neutrals are paper (warm cream in light) and inkwell (blue-black in dark), never flat grey.
+   - Neutrals are paper (warm cream), never flat grey. The dark values (inkwell) are only for .dark pictures.
    - Reading type is the system San Francisco, 17px, nothing under 13px. Mono only for files and commands.
    - The branching line from the logo (one point fanning out) is the signature shape: the sync story. */
 
 :root {
-  color-scheme: light dark;
+  color-scheme: light;
 
   --canvas: light-dark(#f4f1ea, #0e121b);
   --surface: light-dark(#fbf9f4, #151a25);
@@ -105,7 +105,7 @@
   --press: 100ms;
 }
 
-/* Immersive sections: dark in both appearances. */
+/* Dark product pictures (the hero editor window) on the paper page. */
 .dark {
   color-scheme: dark;
   background: var(--canvas);

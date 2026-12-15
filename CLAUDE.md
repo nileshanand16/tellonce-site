@@ -28,15 +28,15 @@
 - `src/data/site.js`: every link, price and limit. Change numbers only here; components read them.
 - `src/styles/global.css`: colours, type and spacing. Tell Once's own look: "one file, many tools".
   Premium and quiet: very large display type, a lot of space, real product pictures, motion that follows the scroll.
-  The hero and the one-file story (`Story.astro`) are always dark (`.dark`); the rest follows the visitor's system
-  appearance, with no switch on the site. Every colour is a `light-dark()` token; components never hard-code colours.
-  Pen and ink: writing paper in light, a blue-black inkwell in dark, text in blue-black ink. No violet or neon
+  The whole site is always light (paper), whatever the visitor's system appearance, with no switch on the site.
+  Only the hero's editor window is dark (`.dark`), as a real product picture. Every colour is a `light-dark()` token; components never hard-code colours.
+  Pen and ink: writing paper, text in blue-black ink. No violet or neon
   gradients: they read as a stock AI site. One royal blue ink accent (the logo dot) for your one file, the lines that
   carry it, the main button and section labels. Keep it ink blue, never a bright tech blue.
   Each section opens with a short accent label and one large statement headline that is true of the product.
   Buttons are pill shaped and 44px tall. No icon tiles, no decorative gradients outside the hero glow.
   System San Francisco for all text: 17px reading size, nothing under 13px. System mono only for files and commands.
-  All text passes 4.5:1 contrast in both appearances (check with `.claude/skills/apple-hig/scripts/contrast.mjs`
+  All text passes 4.5:1 contrast (check with `.claude/skills/apple-hig/scripts/contrast.mjs`
   when it is installed). The branching line from the logo is the signature shape (the pinned story, safety tree).
   Do not copy another product's signature visuals.
 - A plan or action that is not open yet shows a `.pending` status line, never a greyed-out button.

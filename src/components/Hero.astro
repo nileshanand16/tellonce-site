@@ -1,5 +1,5 @@
 ---
-// Hero: always dark. The promise in four words, then the product shot: an editor window with your one file on the
+// Hero: on paper like the rest of the page, with a dark editor window as the product shot. The promise in four words, then the product shot: an editor window with your one file on the
 // left and the CLAUDE.md Tell Once writes from it on the right. The right pane is rendered at build time by the CLI's
 // own code (src/scripts/cli), so it is exactly what Tell Once writes. The window starts tilted and settles flat as
 // you scroll, in browsers that support scroll-driven animation.
@@ -26,7 +26,7 @@ const writtenLines = upsertBlock(null, render(SOURCE).text).replace(/\n$/, '').s
 const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : /^<!--/.test(l) ? 'c' : '');
 ---
 
-<section class="hero dark" aria-labelledby="hero-title">
+<section class="hero" aria-labelledby="hero-title">
   <div class="wrap copy">
     <p class="eyebrow" data-reveal>Tell Once</p>
     <h1 id="hero-title" data-reveal style="--stagger:1">Tell your AI once.</h1>
@@ -55,7 +55,7 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
 
   <div class="shot-wrap" data-reveal style="--stagger:5">
     <div class="glow" aria-hidden="true"></div>
-    <figure class="shot">
+    <figure class="shot dark">
       <div class="titlebar" aria-hidden="true">
         <span class="lights"><i></i><i></i><i></i></span>
         <span class="tabs">
@@ -156,9 +156,9 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
     position: absolute;
     inset: -30% -20% 10%;
     background:
-      radial-gradient(50% 45% at 50% 55%, rgb(74 130 240 / 0.45), transparent 70%),
-      radial-gradient(30% 30% at 25% 60%, rgb(74 130 240 / 0.26), transparent 70%),
-      radial-gradient(30% 30% at 78% 55%, rgb(143 176 236 / 0.2), transparent 70%);
+      radial-gradient(50% 45% at 50% 55%, rgb(74 130 240 / 0.22), transparent 70%),
+      radial-gradient(30% 30% at 25% 60%, rgb(74 130 240 / 0.14), transparent 70%),
+      radial-gradient(30% 30% at 78% 55%, rgb(143 176 236 / 0.14), transparent 70%);
     filter: blur(60px);
     pointer-events: none;
   }
@@ -172,7 +172,7 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
     box-shadow:
       0 0 0 1px rgb(255 255 255 / 0.1),
       inset 0 1px 0 rgb(255 255 255 / 0.08),
-      0 60px 120px -40px rgb(0 0 0 / 0.9);
+      0 60px 120px -40px rgb(14 18 27 / 0.45);
     transform-origin: 50% 100%;
   }
 

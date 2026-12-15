@@ -1,5 +1,5 @@
 ---
-// The signature moment, always dark: your one file, and the branching line from the logo carrying it to each tool.
+// The signature moment, on paper: your one file, and the branching line from the logo carrying it to each tool.
 // While the visitor scrolls through this section the picture stays pinned and the tools light up one at a time,
 // then all together. Paths and plans come from TOOLS (site.js), which match the CLI. Without scripts, on small
 // screens or with reduced motion, every tool is simply shown lit.
@@ -21,7 +21,7 @@ const steps = [
 const ys = TOOLS.map((_, i) => 12 + (i * 76) / (TOOLS.length - 1));
 ---
 
-<section class="story dark" id="how" aria-labelledby="story-title" data-story style={`--steps:${steps.length}`}>
+<section class="story" id="how" aria-labelledby="story-title" data-story style={`--steps:${steps.length}`}>
   <div class="stage">
     <div class="wrap stage-grid">
       <div class="copy">

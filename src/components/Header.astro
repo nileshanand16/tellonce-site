@@ -15,7 +15,7 @@ const links = [
 const cta = WAITLIST_URL ? { href: WAITLIST_URL, label: 'Get early access' } : { href: `${home}#try`, label: 'Try the demo' };
 ---
 
-<header class="nav dark" data-header>
+<header class="nav" data-header>
   <div class="wrap nav-inner">
     <a class="brand" href={home} aria-label="Tell Once home">
       <Logo size={24} />
@@ -81,7 +81,7 @@ const cta = WAITLIST_URL ? { href: WAITLIST_URL, label: 'Get early access' } : {
     z-index: 50;
     margin-bottom: calc(-1 * var(--nav));
     border-bottom: 1px solid transparent;
-    background: rgb(21 26 37 / 0.9);
+    background: var(--glass);
     -webkit-backdrop-filter: var(--glass-blur);
     backdrop-filter: var(--glass-blur);
     transition: border-color 0.3s ease;
