@@ -9,33 +9,24 @@ export const SITE_DESCRIPTION =
 // read "Early access opens soon" and do nothing, so nobody is sent to a form that does not exist.
 export const WAITLIST_URL = '';
 
-// Lemon Squeezy checkout links for each plan. While empty, that plan shows no buy button,
-// so nobody is sent to a checkout that does not exist. Prices still come from TERMINAL and SOLO below.
+// Lemon Squeezy checkout link for Terminal. While empty, there is no buy button.
 export const BUY_TERMINAL_URL = '';
-export const BUY_SOLO_URL = '';
 
-// Teams & Enterprise contact (email link or form). While empty, the button reads "Contact opens soon".
-export const CONTACT_URL = '';
-
-// Plans. Source of truth: the private licensing plan. Names must match the CLI's PLAN_LABELS.
+// The site shows one plan only: Terminal. Never mention other plans, future tools or apps on the site.
 // Right now Terminal is free for early users: everyone who installs before paid plans open.
-// The CLI must match before it is published (today it still has a TRIAL_DAYS trial in src/license.js).
+// The CLI must match before it is published (today it still has a 30 day trial in src/license.js).
 export const FREE_NOW = true;
-// When paid plans open, early users choose their founding price first: one of these three, a month.
-export const TERMINAL = { name: 'Terminal', monthly: 5, devices: 1 };
-export const SOLO = { name: 'Solo', monthly: 10, devices: 3 };
-export const SUPPORTER = { name: 'Solo, supporter price', monthly: 20 }; // a Solo licence at a higher price, not a new plan
+export const TERMINAL = { name: 'Terminal', devices: 1 };
+// When paid plans open, early users set their own monthly price for Terminal, anywhere in this range.
+export const PRICE_RANGE = { min: 5, max: 20, step: 1, start: 10 };
 export const REFUND_DAYS = 14;
 
-// What the CLI writes today. `plan` is the cheapest plan that syncs it.
+// The tools Terminal writes to. Only these are named on the site.
 export const TOOLS = [
-  { name: 'Claude Code', file: '~/.claude/CLAUDE.md', scope: 'Every session', plan: 'Terminal' },
-  { name: 'Codex CLI', file: '~/.codex/AGENTS.md', scope: 'Every session', plan: 'Terminal' },
-  { name: 'Gemini CLI', file: '~/.gemini/GEMINI.md', scope: 'Every session', plan: 'Terminal' },
-  { name: 'Cursor', file: '.cursor/rules/tellonce.mdc', scope: 'Per project', plan: 'Solo' },
+  { name: 'Claude Code', file: '~/.claude/CLAUDE.md', scope: 'Every session' },
+  { name: 'Codex CLI', file: '~/.codex/AGENTS.md', scope: 'Every session' },
+  { name: 'Gemini CLI', file: '~/.gemini/GEMINI.md', scope: 'Every session' },
 ];
-// Planned for Solo, not built. Never list these as working.
-export const TOOLS_PLANNED = ['VS Code Copilot', 'Antigravity', 'Windsurf'];
 
 // Legal details. Fill these in before the site goes live; empty values show a visible "to fill" marker.
 export const LEGAL = {

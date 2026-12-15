@@ -8,8 +8,8 @@ import { TOOLS } from '../data/site.js';
 const steps = [
   ...TOOLS.map((t) => ({
     eyebrow: t.name,
-    title: t.scope === 'Per project' ? 'Your rules, in every project.' : 'Your rules, in every session.',
-    text: `${t.name} reads ${t.file}. Tell Once writes your rules there, between two marker lines, and leaves the rest of the file alone.${t.plan === 'Solo' ? ' Cursor is part of Solo.' : ''}`,
+    title: 'Your rules, in every session.',
+    text: `${t.name} reads ${t.file}. Tell Once writes your rules there, between two marker lines, and leaves the rest of the file alone.`,
   })),
   {
     eyebrow: 'Every tool',

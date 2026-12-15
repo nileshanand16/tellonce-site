@@ -1,13 +1,6 @@
 ---
 import Legal from '../layouts/Legal.astro';
-import {
-  LEGAL,
-  PAYMENT_PROVIDER,
-  REFUND_DAYS,
-  SOLO,
-  TERMINAL,
-  SUPPORTER,
-} from '../data/site.js';
+import { LEGAL, PAYMENT_PROVIDER, PRICE_RANGE, REFUND_DAYS, TERMINAL } from '../data/site.js';
 ---
 
 <Legal
@@ -20,7 +13,7 @@ import {
     <ul>
       <li>{TERMINAL.name} is free for early users until paid plans open. No card needed.</li>
       <li>
-        Your licence is for you. {TERMINAL.name} covers {TERMINAL.devices} computer, {SOLO.name} up to {SOLO.devices}.
+        Your licence is for you, on {TERMINAL.devices} computer.
       </li>
       <li>Full refund within {REFUND_DAYS} days of paying, no questions asked.</li>
       <li>Your files are yours. Stopping never deletes anything.</li>
@@ -37,18 +30,17 @@ import {
   <h2>2. Free for early users</h2>
   <p>
     Everyone who installs Tell Once before paid plans open uses everything in {TERMINAL.name} for free: Claude Code,
-    Codex CLI and Gemini CLI. We will tell you before paid plans open. Then you can pick a founding price first:
-    ${TERMINAL.monthly}, ${SOLO.monthly} or ${SUPPORTER.monthly} a month. If you do not buy a licence, the app stops
+    Codex CLI and Gemini CLI. We will tell you before paid plans open. Then you pay the monthly price you set,
+    anywhere from ${PRICE_RANGE.min} to ${PRICE_RANGE.max}. If you do not buy a licence, the app stops
     syncing new changes. Your files, backups and everything already synced into your tools stay exactly as they are,
     and you can always remove Tell Once with <code>tellonce unsync</code>.
   </p>
 
   <h2>3. Your licence</h2>
   <p>
-    When you buy Tell Once, you get a personal licence. {TERMINAL.name} covers {TERMINAL.devices} computer and the
-    terminal tools (Claude Code, Codex CLI, Gemini CLI). {SOLO.name} covers up to {SOLO.devices} computers and adds
-    Cursor and the short version for ChatGPT and Claude.ai, plus more apps and editors as they are built.
-    It is not for sharing with other people, and each person in a team needs their own licence.
+    When you buy Tell Once, you get a personal licence for {TERMINAL.name}. It covers {TERMINAL.devices} computer and
+    the terminal tools (Claude Code, Codex CLI, Gemini CLI). It is not for sharing with other people, and each person
+    needs their own licence.
   </p>
   <ul>
     <li>
@@ -56,7 +48,7 @@ import {
       working until the end of the month you paid for. You get every update while your plan is active.
     </li>
     <li>
-      Your <strong>founding price</strong> stays the same for as long as your subscription stays active. If you cancel
+      The <strong>price you set</strong> stays the same for as long as your subscription stays active. If you cancel
       and come back later, the price for new buyers applies.
     </li>
   </ul>
@@ -92,7 +84,7 @@ import {
 
   <h2>7. Other companies' tools</h2>
   <p>
-    Tell Once works with tools made by other companies, such as Anthropic, OpenAI, Google, Cursor and Microsoft. We are
+    Tell Once works with tools made by other companies, such as Anthropic, OpenAI and Google. We are
     not part of or endorsed by any of them, and their names belong to them. If one of them changes how their tool reads
     instructions, we will do our best to keep up, but we cannot promise it.
   </p>

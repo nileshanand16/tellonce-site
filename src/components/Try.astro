@@ -25,10 +25,9 @@ const OWN_NOTES = `# Notes I wrote myself
 `;
 
 const tabs = [
-  { id: 'claude', file: 'CLAUDE.md', path: '~/.claude/CLAUDE.md', tool: 'Claude Code', solo: false },
-  { id: 'codex', file: 'AGENTS.md', path: '~/.codex/AGENTS.md', tool: 'Codex', solo: false },
-  { id: 'gemini', file: 'GEMINI.md', path: '~/.gemini/GEMINI.md', tool: 'Gemini CLI', solo: false },
-  { id: 'cursor', file: 'tellonce.mdc', path: '.cursor/rules/tellonce.mdc in each project', tool: 'Cursor', solo: true },
+  { id: 'claude', file: 'CLAUDE.md', path: '~/.claude/CLAUDE.md', tool: 'Claude Code' },
+  { id: 'codex', file: 'AGENTS.md', path: '~/.codex/AGENTS.md', tool: 'Codex' },
+  { id: 'gemini', file: 'GEMINI.md', path: '~/.gemini/GEMINI.md', tool: 'Gemini CLI' },
 ];
 
 const first = render(START_TEXT).text;
@@ -108,10 +107,8 @@ const initial = upsertBlock(OWN_NOTES, first);
                   data-tab={t.id}
                   data-path={t.path}
                   data-tool={t.tool}
-                  data-solo={t.solo ? '1' : ''}
                 >
                   {t.file}
-                  {t.solo && <span class="solo">Solo</span>}
                 </button>
               ))
             }
@@ -247,7 +244,7 @@ const initial = upsertBlock(OWN_NOTES, first);
 
     const show = () => {
       const tab = tabs.find((t) => t.dataset.tab === current)!;
-      pathLine.textContent = `${tab.dataset.path} · read by ${tab.dataset.tool}${tab.dataset.solo ? ' · written on the Solo plan only' : ''}`;
+      pathLine.textContent = `${tab.dataset.path} · read by ${tab.dataset.tool}`;
       paint(files(src.value)[current]);
     };
 
@@ -784,13 +781,6 @@ const initial = upsertBlock(OWN_NOTES, first);
 
   .tab[aria-selected='true'] {
     color: var(--ink);
-  }
-
-  .solo {
-    margin-left: 0.375rem;
-    color: var(--ash);
-    font-family: var(--font-rounded);
-    font-size: var(--fs-caption);
   }
 
   .path {

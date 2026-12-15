@@ -10,12 +10,12 @@
 - Nothing here talks to a server. No analytics, no cookies, no third-party requests. Fonts are self-hosted.
 
 ## Keep the two repos in step
-- Plan names on the site must match what the CLI prints (`PLAN_LABELS` in the CLI's `src/license.js`):
-  **Terminal** is terminal tools only (Claude Code, Codex CLI, Gemini CLI); **Solo** adds Cursor and the ChatGPT
-  version today, and VS Code Copilot, Antigravity and Windsurf once they are built. Never list an unbuilt tool as working.
+- The site shows one plan only: **Terminal** (Claude Code, Codex CLI, Gemini CLI). Its name must match the CLI's
+  `PLAN_LABELS`. Never mention other plans, Cursor, future tools, apps or team plans anywhere on the site: they are
+  not public yet. Real CLI output that names them is cut, and the cut is marked `[cut]`.
 - Terminal is free for early users until paid plans open (`FREE_NOW` in `src/data/site.js`). The CLI must not end
   free use before then: its 30 day trial (`TRIAL_DAYS` in the CLI) has to change before the CLI is published.
-- Founding prices when paid plans open: $5 Terminal, $10 Solo, $20 Solo supporter price (a Solo licence, not a plan).
+- When paid plans open, early users pay the monthly price they set on the site's slider (`PRICE_RANGE`: $5 to $20).
 - The CLI's `BUY_URL` points at this site's `#pricing` section. If the site moves, update `BUY_URL` too.
 
 ## Tech stack
@@ -44,7 +44,7 @@
 - `src/scripts/`: small client scripts for motion
 
 ## Rules
-- User-facing text: plain, short sentences, no dashes as punctuation. Never more than four plans.
+- User-facing text: plain, short sentences, no dashes as punctuation. Only one plan is shown.
 - Prices and plans come from the private licensing plan, which never goes into this repo.
 - Never commit private files: `*_CONTEXT.md`, business or licensing plans, `.env`, `.claude/`.
 - Every change goes on its own branch and reaches `main` through a pull request whose build passes.

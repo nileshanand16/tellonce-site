@@ -1,18 +1,10 @@
 ---
 // Questions: moved out of Pricing into their own section. Heading on the left, the list on the right.
 // Every answer must stay true of the CLI. Numbers come from site.js.
-import {
-  LICENCE,
-  PAYMENT_PROVIDER,
-  SOLO,
-  SUPPORTER,
-  TERMINAL,
-  TOOLS,
-} from '../data/site.js';
+import { LICENCE, PAYMENT_PROVIDER, PRICE_RANGE, TERMINAL, TOOLS } from '../data/site.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
-const terminalTools = TOOLS.filter((t) => t.plan === 'Terminal').map((t) => t.name);
-const soloTools = TOOLS.filter((t) => t.plan === 'Solo').map((t) => t.name);
+const toolNames = TOOLS.map((t) => t.name);
 const list = (items: string[]) =>
   items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 
@@ -27,7 +19,7 @@ const faqs = [
   },
   {
     q: 'Does it change files inside my repos?',
-    a: `No. It writes the files in your home folder that each tool reads for every project. The one exception is ${list(soloTools)} on ${SOLO.name}: tellonce sync --project writes a rules file into the project you choose.`,
+    a: 'No. It only writes the files in your home folder that each tool reads for every project.',
   },
   {
     q: 'Can I keep it out of some projects?',
@@ -39,23 +31,15 @@ const faqs = [
   },
   {
     q: 'Is it really free?',
-    a: `Yes. ${TERMINAL.name} is free for everyone who installs before paid plans open: ${list(terminalTools)}, every feature. No card and no account. ${list(soloTools)} and the short copy for ChatGPT and Claude.ai are part of ${SOLO.name}.`,
+    a: `Yes. ${TERMINAL.name} is free for everyone who installs before paid plans open: ${list(toolNames)}, every feature. No card and no account.`,
   },
   {
     q: 'Will it stay free?',
-    a: `Paid plans come later. When they open, early users pick their founding price first: $${TERMINAL.monthly}, $${SOLO.monthly} or $${SUPPORTER.monthly} a month. Nothing breaks if you do not pay. Your tools keep what was already synced, and tellonce unsync always works.`,
+    a: `Paid plans come later. When they open, early users pay the price they set, anywhere from $${PRICE_RANGE.min} to $${PRICE_RANGE.max} a month. Nothing breaks if you do not pay. Your tools keep what was already synced, and tellonce unsync always works.`,
   },
   {
     q: 'Does the licence need the internet?',
     a: `Not while it is free for you. Once paid plans open, it goes online once to activate your key with ${PAYMENT_PROVIDER}. After that it works offline and checks again about every ${LICENCE.recheckDays} days when you are online. If it cannot check for ${LICENCE.offlineGraceDays} days, syncing pauses until you connect once. Only the key, a label naming your system type and an id for this copy of Tell Once are sent, never your file. Like any website, ${PAYMENT_PROVIDER} also sees your IP address.`,
-  },
-  {
-    q: `${TERMINAL.name} or ${SOLO.name}?`,
-    a: `${TERMINAL.name} covers ${list(terminalTools)} on one computer. ${SOLO.name} adds ${list(soloTools)} and a short copy for ChatGPT and Claude.ai. More editors, sync between computers and a Mac app come to ${SOLO.name} later.`,
-  },
-  {
-    q: 'Is there a plan for teams?',
-    a: 'Teams & Enterprise is coming soon: shared rules for every member, admin controls, SSO and an audit log, priced per team. Until then each person uses their own plan.',
   },
   {
     q: 'Is tax included?',

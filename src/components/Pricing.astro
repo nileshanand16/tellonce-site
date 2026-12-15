@@ -1,101 +1,55 @@
 ---
-// Pricing: Terminal is free for early users today. Below it, the founding prices early users choose from when paid
-// plans open ($5, $10 or $20 a month). Then how it works, and a folded status box (the one place that lists what is
-// built). The questions live in Faq.astro.
-// Every number comes from site.js. Anything not built yet carries a "Soon" tag. Nothing can be bought yet, so the
-// founding prices show a plain status line, never a button.
+// Pricing: one plan only, Terminal. It is free for early users today. Below it, a slider where a visitor sets the
+// monthly price they would pay when paid plans open, anywhere in PRICE_RANGE. Then how it works, and a folded status
+// box. The site never names other plans, future tools or apps.
+// Nothing can be bought yet, so there is no buy button. The chosen price goes to the early access form once
+// WAITLIST_URL is set; until then a plain status line says so.
 import {
-  CONTACT_URL,
   PAYMENT_PROVIDER,
+  PRICE_RANGE,
   PROOF,
   REFUND_DAYS,
-  SOLO,
   STATUS_CHECKED,
-  SUPPORTER,
   TERMINAL,
   TOOLS,
-  TOOLS_PLANNED,
   WAITLIST_URL,
 } from '../data/site.js';
 
-const terminalTools = TOOLS.filter((t) => t.plan === 'Terminal').map((t) => t.name);
-const soloTools = TOOLS.filter((t) => t.plan === 'Solo').map((t) => t.name);
+const toolNames = TOOLS.map((t) => t.name);
 const list = (items: string[]) =>
   items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 
-type Feature = { text: string; soon?: boolean };
-type Price = { name: string; who: string; amount: number; features: Feature[]; featured?: boolean };
-
-const free: Feature[] = [
-  { text: list(terminalTools) },
-  { text: 'Secret redaction and private sections' },
-  { text: 'Health check, history and undo' },
-  { text: 'Claude Code plugin' },
+const free = [
+  list(toolNames),
+  'Secret redaction and private sections',
+  'Health check, history and undo',
+  'Claude Code plugin',
 ];
 
-const prices: Price[] = [
-  {
-    name: TERMINAL.name,
-    who: 'Keep everything you use today.',
-    amount: TERMINAL.monthly,
-    features: [{ text: `Everything in ${TERMINAL.name}` }, { text: `${TERMINAL.devices} computer` }],
-  },
-  {
-    name: SOLO.name,
-    who: 'Adds your editors and ChatGPT.',
-    amount: SOLO.monthly,
-    features: [
-      { text: `Everything in ${TERMINAL.name}` },
-      { text: `${list(soloTools)} rules per project` },
-      { text: 'A short copy for ChatGPT and Claude.ai' },
-      { text: list(TOOLS_PLANNED), soon: true },
-      { text: `Sync across ${SOLO.devices} computers`, soon: true },
-      { text: 'Mac app, no terminal needed', soon: true },
-    ],
-    featured: true,
-  },
-  {
-    name: SUPPORTER.name,
-    who: 'Solo, and you fund what comes next.',
-    amount: SUPPORTER.monthly,
-    features: [
-      { text: `Everything in ${SOLO.name}` },
-      { text: 'Your name on the supporters list' },
-      { text: 'An early say in what gets built next' },
-    ],
-  },
-];
+// The early access form gets the choice as ?price=12 (Tally and most form tools read it into a hidden field).
+const pickUrl = (amount: number) =>
+  WAITLIST_URL ? `${WAITLIST_URL}${WAITLIST_URL.includes('?') ? '&' : '?'}price=${amount}` : '';
 
-// From nothing to using it, and what happens when paid plans open. Commands are the CLI's real ones.
-const picked = prices.find((p) => p.featured)!;
-// The early access form gets the choice as ?price=10 (Tally and most form tools read it into a hidden field).
-const pickUrl = (amount: number) => (WAITLIST_URL ? `${WAITLIST_URL}${WAITLIST_URL.includes('?') ? '&' : '?'}price=${amount}` : '');
+const { min, max, step, start } = PRICE_RANGE;
 
 const steps = [
   { title: 'Install', text: 'One command in your terminal.', code: 'npm install -g tellonce', soon: true },
   { title: 'Use it free', text: `Everything in ${TERMINAL.name}. No card and no account.` },
   {
-    title: 'Pick your founding price',
-    text: `When paid plans open, early users choose first: $${TERMINAL.monthly}, $${SOLO.monthly} or $${SUPPORTER.monthly} a month.`,
+    title: 'Set your price',
+    text: `When paid plans open, early users pay what they set here, anywhere from $${min} to $${max} a month.`,
     soon: true,
   },
   { title: 'Add your key', text: 'Checked once, then it works offline.', code: 'tellonce activate YOUR-KEY' },
 ];
 
 const built = [
-  `The terminal tool (version ${PROOF.version}) for ${list(terminalTools)}`,
-  `${list(soloTools)} rules per project and the short copy for ChatGPT, for ${SOLO.name}`,
+  `The terminal tool (version ${PROOF.version}) for ${list(toolNames)}`,
   'Health check, secret redaction, private sections and off the record mode',
   'Backups, undo, unsync and the Claude Code plugin',
   'Licence keys, ready for when paid plans open',
 ];
-const notYet = [
-  'A public release. It is not on npm yet.',
-  'Paid plans. Nothing can be bought yet.',
-  `${list(TOOLS_PLANNED)} for ${SOLO.name}`,
-  'Sync between computers, profiles and a Mac app',
-  'Teams & Enterprise',
-];
+const notYet = ['A public release. It is not on npm yet.', 'Paid plans. Nothing can be bought yet.'];
 ---
 
 <section class="section" id="pricing" aria-labelledby="pricing-title">
@@ -104,7 +58,7 @@ const notYet = [
       <p class="eyebrow">Pricing</p>
       <h2 class="title" id="pricing-title">Free for early users.</h2>
       <p class="lead">
-        {`${TERMINAL.name} is free for everyone who installs before paid plans open. ${list(terminalTools)}, every feature, no card, no account.`}
+        {`${TERMINAL.name} is free for everyone who installs before paid plans open. ${list(toolNames)}, every feature, no card, no account.`}
       </p>
     </div>
 
@@ -113,88 +67,48 @@ const notYet = [
         <h3>{TERMINAL.name}</h3>
         <p class="trial-price"><span class="amount">$0</span> <span class="per">for early users</span></p>
       </div>
-      <p class="trial-who">Free until paid plans open. Then you choose your founding price before anyone else.</p>
+      <p class="trial-who">Free until paid plans open. Then you pay the price you set below.</p>
       <ul class="trial-list">
-        {free.map((f) => <li>{f.text}</li>)}
+        {free.map((f) => <li>{f}</li>)}
       </ul>
       <span class="pending">Free at launch</span>
     </article>
 
-    <div class="later" data-reveal>
-      <h3 class="later-title">Later, you pick your founding price.</h3>
-      <p class="later-note">
-        Three prices, a month. Choose the one that fits how you use it. It stays yours for as long as you subscribe.
-      </p>
+    <div class="setter" data-reveal data-setter>
+      <div class="setter-text">
+        <h3 class="setter-title">Later, you set the price.</h3>
+        <p class="setter-note">
+          {`Choose what ${TERMINAL.name} is worth to you, from $${min} to $${max} a month. You get the same thing at every price. It stays your price for as long as you subscribe.`}
+        </p>
+      </div>
+      <div class="setter-control">
+        <p class="setter-value" aria-hidden="true">
+          <span class="amount" data-price-out>${start}</span> <span class="per">a month</span>
+        </p>
+        <input
+          class="range"
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={start}
+          aria-label={`Your monthly price for ${TERMINAL.name}, in US dollars`}
+          aria-valuetext={`$${start} a month`}
+          data-price-in
+          style={`--fill:${((start - min) / (max - min)) * 100}%`}
+        />
+        <div class="range-ends" aria-hidden="true"><span>${min}</span><span>${max}</span></div>
+        {
+          WAITLIST_URL ? (
+            <a class="btn btn-primary" href={pickUrl(start)} data-price-link data-base={WAITLIST_URL}>
+              Save my price
+            </a>
+          ) : (
+            <span class="pending">Saving your price opens with early access</span>
+          )
+        }
+      </div>
     </div>
-
-    <fieldset class="plans" data-reveal data-pick>
-      <legend class="sr-only">Pick your founding price</legend>
-      {
-        prices.map((p) => (
-          <label class:list={['plan', p.featured && 'featured']}>
-            <input
-              class="pick-input"
-              type="radio"
-              name="founding-price"
-              value={p.amount}
-              data-name={p.name}
-              checked={p.featured}
-            />
-            <span class="pick-top">
-              <span class="price">
-                <span class="amount">${p.amount}</span>{' '}
-                <span class="per">a month</span>
-              </span>
-              <span class="pick-dot" aria-hidden="true"></span>
-            </span>
-            <span class="plan-top">
-              <span class="plan-name">{p.name}</span>
-            </span>
-            <span class="who">{p.who}</span>
-            <ul>
-              {p.features.map((f) => (
-                <li class:list={[f.soon && 'is-soon']}>
-                  <svg class="tick" viewBox="0 0 16 16" width="14" height="14" aria-hidden="true">
-                    <path d="M3.5 8.5l3 3 6-7" />
-                  </svg>
-                  <span>
-                    {f.text}
-                    {f.soon && <span class="badge soon">Soon</span>}
-                  </span>
-                </li>
-              ))}
-            </ul>
-          </label>
-        ))
-      }
-    </fieldset>
-
-    <div class="choice" data-reveal>
-      <p class="choice-text" aria-live="polite">
-        You picked <strong data-pick-label>${picked.amount} a month, {picked.name}</strong>. When paid plans open, this is
-        the price you are offered first.
-      </p>
-      {
-        WAITLIST_URL ? (
-          <a class="btn btn-primary" href={pickUrl(picked.amount)} data-pick-link data-base={WAITLIST_URL}>
-            Save my founding price
-          </a>
-        ) : (
-          <span class="pending">Saving your price opens with early access</span>
-        )
-      }
-    </div>
-
-    <p class="teams" data-reveal>
-      <strong>Teams &amp; Enterprise.</strong> Shared rules, admin controls and SSO for companies of 3 people or more.
-      {
-        CONTACT_URL ? (
-          <a href={CONTACT_URL}>Contact us</a>
-        ) : (
-          <span class="pending">Coming later</span>
-        )
-      }
-    </p>
 
     <div class="extras" data-reveal>
       <details class="more" id="buy">
@@ -249,19 +163,25 @@ const notYet = [
 </section>
 
 <script>
-  // The founding price picker: keep the sentence and the form link in step with the picked card.
-  document.querySelectorAll<HTMLFieldSetElement>('[data-pick]').forEach((set) => {
-    const label = document.querySelector('[data-pick-label]');
-    const link = document.querySelector<HTMLAnchorElement>('[data-pick-link]');
-    set.addEventListener('change', (e) => {
-      const input = e.target as HTMLInputElement;
-      if (label) label.textContent = `$${input.value} a month, ${input.dataset.name}`;
+  // The price setter: keep the big number, the filled track and the form link in step with the slider.
+  document.querySelectorAll<HTMLElement>('[data-setter]').forEach((box) => {
+    const input = box.querySelector<HTMLInputElement>('[data-price-in]')!;
+    const out = box.querySelector('[data-price-out]')!;
+    const link = box.querySelector<HTMLAnchorElement>('[data-price-link]');
+    const update = () => {
+      const v = Number(input.value);
+      const min = Number(input.min);
+      const max = Number(input.max);
+      out.textContent = `$${v}`;
+      input.setAttribute('aria-valuetext', `$${v} a month`);
+      input.style.setProperty('--fill', `${((v - min) / (max - min)) * 100}%`);
       if (link?.dataset.base) {
         const url = new URL(link.dataset.base);
-        url.searchParams.set('price', input.value);
+        url.searchParams.set('price', String(v));
         link.href = url.toString();
       }
-    });
+    };
+    input.addEventListener('input', update);
   });
 
   // Links to #buy (hero, closing note) and #status (footer) open their folded box, on load or on click.
@@ -279,37 +199,109 @@ const notYet = [
 </script>
 
 <style>
-  .later {
-    margin-top: 4.5rem;
-    margin-bottom: 1.5rem;
-    text-align: center;
+  .setter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+    align-items: center;
+    gap: 2rem 4rem;
+    margin-top: 1.5rem;
+    padding: 2.5rem;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-xl);
+    background: var(--surface);
   }
-  .later-title {
-    margin: 0 0 0.5rem;
+  .setter-title {
+    margin: 0 0 0.75rem;
     color: var(--ink);
     font-family: var(--font-display);
     font-size: var(--fs-heading);
     font-weight: var(--weight-semibold);
     letter-spacing: var(--track-heading);
   }
-  .later-note {
-    max-width: 34rem;
-    margin: 0 auto;
+  .setter-note {
+    margin: 0;
     color: var(--mute);
   }
-  .teams {
-    margin: 1.25rem 0 0;
+  .setter-control {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .setter-value {
+    margin: 0;
+    color: var(--ink);
+  }
+  .setter-value .amount {
+    font-variant-numeric: tabular-nums;
+  }
+  .range {
+    --fill: 33%;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: var(--r-pill);
+    background: linear-gradient(to right, var(--accent) var(--fill), var(--surface-3) var(--fill));
+  }
+  .range::-moz-range-track {
+    height: 6px;
+    border-radius: var(--r-pill);
+    background: var(--surface-3);
+  }
+  .range::-moz-range-progress {
+    height: 6px;
+    border-radius: var(--r-pill);
+    background: var(--accent);
+  }
+  .range::-webkit-slider-thumb {
+    width: 28px;
+    height: 28px;
+    margin-top: -11px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--hairline-strong), 0 4px 12px rgb(0 0 0 / 0.18);
+    appearance: none;
+    transition: transform var(--press) var(--ease);
+  }
+  .range::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--hairline-strong), 0 4px 12px rgb(0 0 0 / 0.18);
+  }
+  .range:active::-webkit-slider-thumb {
+    transform: scale(1.08);
+  }
+  .range:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 4px;
+    border-radius: var(--r-sm);
+  }
+  .range-ends {
+    display: flex;
+    justify-content: space-between;
+    margin-top: -0.5rem;
     color: var(--mute);
     font-size: var(--fs-small);
-    text-align: center;
   }
-  .teams strong {
-    color: var(--ink);
-    font-weight: var(--weight-semibold);
+  .setter-control .btn,
+  .setter-control .pending {
+    align-self: flex-start;
+    margin-top: 0.5rem;
   }
-  .teams .pending,
-  .teams a {
-    margin-left: 0.5rem;
+  @media (max-width: 56rem) {
+    .setter {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 1.75rem;
+    }
   }
 
   /* The trial: one wide band above the plans, because every plan starts with it. */
@@ -384,82 +376,6 @@ const notYet = [
 
   .plan + .plan {
     border-left: 1px solid var(--hairline);
-  }
-
-  /* Each price is a choice. The picked one gets an accent ring and a filled dot. */
-  .plans {
-    min-inline-size: 0;
-    margin-inline: 0;
-    padding: 0;
-  }
-  .plan {
-    position: relative;
-    cursor: pointer;
-    transition: background-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
-  }
-  .plan:hover {
-    background: var(--surface-2);
-  }
-  .plan:active {
-    background: var(--surface-3);
-    transition-duration: var(--press);
-  }
-  .plan:has(.pick-input:checked) {
-    background: var(--accent-soft);
-    box-shadow: inset 0 0 0 2px var(--accent);
-  }
-  .plan:has(.pick-input:focus-visible) {
-    outline: 2px solid var(--accent-text);
-    outline-offset: -6px;
-  }
-  .pick-input {
-    position: absolute;
-    opacity: 0;
-    pointer-events: none;
-  }
-  .pick-top {
-    display: flex;
-    align-items: flex-start;
-    justify-content: space-between;
-  }
-  .pick-dot {
-    flex: none;
-    width: 22px;
-    height: 22px;
-    margin-top: 0.5rem;
-    border: 2px solid var(--hairline-strong);
-    border-radius: 50%;
-    transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
-  }
-  .plan:has(.pick-input:checked) .pick-dot {
-    border-color: var(--accent);
-    box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 12px var(--accent);
-  }
-  .plan-name {
-    color: var(--ink);
-    font-size: 1.0625rem;
-    font-weight: var(--weight-semibold);
-  }
-  .plan .who,
-  .plan .price {
-    display: block;
-  }
-  .choice {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: center;
-    gap: 1rem 1.5rem;
-    margin-top: 1.5rem;
-    text-align: center;
-  }
-  .choice-text {
-    margin: 0;
-    color: var(--mute);
-  }
-  .choice-text strong {
-    color: var(--ink);
-    font-weight: var(--weight-semibold);
   }
 
   .plan-top {
