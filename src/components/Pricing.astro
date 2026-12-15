@@ -71,7 +71,7 @@ const notYet = ['A public release. It is not on npm yet.', 'Paid plans. Nothing 
       <ul class="trial-list">
         {free.map((f) => <li>{f}</li>)}
       </ul>
-      <span class="pending">Free at launch</span>
+      <span class="pending">Free from the first release</span>
     </article>
 
     <div class="setter" data-reveal data-setter>
@@ -231,7 +231,9 @@ const notYet = ['A public release. It is not on npm yet.', 'Paid plans. Nothing 
     margin: 0;
     color: var(--ink);
   }
+  /* Smaller than the $0 above: today's price leads, the later price follows. */
   .setter-value .amount {
+    font-size: 2rem;
     font-variant-numeric: tabular-nums;
   }
   .range {
@@ -335,11 +337,12 @@ const notYet = ['A public release. It is not on npm yet.', 'Paid plans. Nothing 
     font-size: var(--fs-small);
   }
 
+  /* Two even columns, so no item is left alone on a second line. */
   .trial-list {
     grid-area: list;
-    display: flex;
-    flex-wrap: wrap;
-    gap: 0.25rem 1.25rem;
+    display: grid;
+    grid-template-columns: repeat(2, max-content);
+    gap: 0.25rem 1.5rem;
     padding: 0;
     list-style: none;
     color: var(--mute);
@@ -736,6 +739,10 @@ const notYet = ['A public release. It is not on npm yet.', 'Paid plans. Nothing 
       grid-template-areas: 'main' 'who' 'list' 'cta';
       max-width: 34rem;
       gap: 0.75rem;
+    }
+
+    .trial-list {
+      grid-template-columns: minmax(0, 1fr);
     }
 
     .who,
