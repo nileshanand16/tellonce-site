@@ -1,20 +1,20 @@
 ---
 // The signature moment, on paper: your one file, and the branching line from the logo carrying it to each tool.
-// While the visitor scrolls through this section the picture stays pinned and the tools light up one at a time,
-// then all together. Paths and plans come from TOOLS (site.js), which match the CLI. Without scripts, on small
+// While the visitor scrolls through this section the picture stays pinned for two beats: first the three tool
+// files on their own, then the lines from your one file lighting each of them in turn. Paths and plans come from TOOLS (site.js), which match the CLI. Without scripts, on small
 // screens or with reduced motion, every tool is simply shown lit.
 import { TOOLS } from '../data/site.js';
 
 const steps = [
-  ...TOOLS.map((t) => ({
-    eyebrow: t.name,
-    title: 'Your rules, in every session.',
-    text: `${t.name} reads ${t.file}. Tell Once writes your rules there, between two marker lines, and leaves the rest of the file alone.`,
-  })),
   {
-    eyebrow: 'Every tool',
+    eyebrow: 'Without it',
+    title: 'Three tools. Three files to keep in step.',
+    text: `${TOOLS.map((t) => `${t.name} reads ${t.file}`).join(', ')}. Tell one of them something and the others never hear it.`,
+  },
+  {
+    eyebrow: 'With Tell Once',
     title: 'Change one line. All of them follow.',
-    text: 'Edit your file, or just tell Claude Code something new. One sync, and every tool reads the same rules.',
+    text: 'Edit your one file, or just tell Claude Code something new. One sync writes it into every tool, between two marker lines, and leaves the rest of each file alone.',
   },
 ];
 // Branch curves in a 100 x 100 box: from the source (left, y 50) to each tool's row.
@@ -56,6 +56,7 @@ const ys = TOOLS.map((_, i) => 12 + (i * 76) / (TOOLS.length - 1));
                 <path
                   class="line-lit"
                   data-line={i}
+                  style={`--i:${i}`}
                   d={`M0 50 C 45 50, 55 ${y}, 100 ${y}`}
                   vector-effect="non-scaling-stroke"
                 />
@@ -66,7 +67,7 @@ const ys = TOOLS.map((_, i) => 12 + (i * 76) / (TOOLS.length - 1));
         <ul class="targets">
           {
             TOOLS.map((t, i) => (
-              <li class="target" data-target={i} style={`top:${ys[i]}%`}>
+              <li class="target" data-target={i} style={`top:${ys[i]}%;--i:${i}`}>
                 <span class="t-name">{t.name}</span>
                 <span class="t-file">{t.file}</span>
                 <span class="t-tick" aria-hidden="true" />
@@ -86,7 +87,7 @@ const ys = TOOLS.map((_, i) => 12 + (i * 76) / (TOOLS.length - 1));
     matchMedia('(min-width: 56rem) and (prefers-reduced-motion: no-preference)').matches;
 
   if (root) {
-    const total = Number(getComputedStyle(root).getPropertyValue('--steps')) || 5;
+    const total = Number(getComputedStyle(root).getPropertyValue('--steps')) || 2;
     const last = total - 1;
     const set = (n: number) => {
       root.dataset.step = String(n);
@@ -96,10 +97,9 @@ const ys = TOOLS.map((_, i) => 12 + (i * 76) / (TOOLS.length - 1));
       root.querySelectorAll<HTMLElement>('[data-pip]').forEach((el) => {
         el.classList.toggle('on', Number(el.dataset.pip) <= n);
       });
+      // First beat: the tools on their own. Last beat: your file reaches every one of them.
       root.querySelectorAll<SVGElement | HTMLElement>('[data-line], [data-target]').forEach((el) => {
-        const i = Number(el.dataset.line ?? el.dataset.target);
-        el.classList.toggle('lit', n === last || i <= n);
-        el.classList.toggle('now', n !== last && i === n);
+        el.classList.toggle('lit', n === last);
       });
     };
 
@@ -175,17 +175,21 @@ const ys = TOOLS.map((_, i) => 12 + (i * 76) / (TOOLS.length - 1));
     opacity: 0;
     visibility: hidden;
     transform: translateY(12px);
+    /* Leaving: gone in 0.2s, so it never sits on top of the caption coming in. */
     transition:
-      opacity 0.5s var(--ease),
-      transform 0.7s var(--ease),
-      visibility 0s 0.5s;
+      opacity 0.2s var(--ease),
+      transform 0.2s var(--ease),
+      visibility 0s 0.2s;
   }
 
   .cap.on {
     opacity: 1;
     visibility: visible;
     transform: none;
-    transition-delay: 0s;
+    transition:
+      opacity 0.5s var(--ease) 0.2s,
+      transform 0.7s var(--ease) 0.2s,
+      visibility 0s 0s;
   }
 
   .cap-title {
@@ -254,6 +258,18 @@ const ys = TOOLS.map((_, i) => 12 + (i * 76) / (TOOLS.length - 1));
     transform: translateY(-50%);
   }
 
+  /* First beat: your file is not in the picture yet, so it waits, faded and without its glow. */
+  .source {
+    transition:
+      opacity 0.5s var(--ease),
+      box-shadow 0.5s var(--ease);
+  }
+
+  [data-step='0'] .source {
+    opacity: 0.4;
+    box-shadow: 0 0 0 1px var(--hairline);
+  }
+
   .src-dot {
     grid-row: span 2;
     width: 0.75rem;
@@ -301,6 +317,7 @@ const ys = TOOLS.map((_, i) => 12 + (i * 76) / (TOOLS.length - 1));
   }
 
   .line-lit.lit {
+    transition-delay: calc(var(--i, 0) * 0.25s);
     opacity: 1;
   }
 
@@ -368,14 +385,14 @@ const ys = TOOLS.map((_, i) => 12 + (i * 76) / (TOOLS.length - 1));
   }
 
   .target.lit {
+    transition-delay: calc(var(--i, 0) * 0.25s + 0.3s);
     background: var(--surface-2);
     box-shadow: 0 0 0 1px var(--accent-line);
   }
 
-  .target.now {
-    box-shadow:
-      0 0 0 1px var(--accent),
-      0 0 40px -8px var(--accent-glow);
+  .target.lit .t-name,
+  .target.lit .t-tick {
+    transition-delay: inherit;
   }
 
   .target.lit .t-name {
