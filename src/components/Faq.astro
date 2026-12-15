@@ -1,14 +1,28 @@
 ---
 // Questions: moved out of Pricing into their own section. Heading on the left, the list on the right.
 // Every answer must stay true of the CLI. Numbers come from site.js.
-import { LICENCE, PAYMENT_PROVIDER, PRICE_RANGE, TERMINAL, TOOLS } from '../data/site.js';
+import { LICENCE, PAYMENT_PROVIDER, PRICE_RANGE, PROOF, STATUS_CHECKED, TERMINAL, TOOLS } from '../data/site.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
 const toolNames = TOOLS.map((t) => t.name);
 const list = (items: string[]) =>
   items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 
-const faqs = [
+// What is built today and what is not: checked against the CLI repo on STATUS_CHECKED.
+const built = [
+  `The terminal tool (version ${PROOF.version}) for ${list(toolNames)}`,
+  'Health check, secret redaction, private sections and off the record mode',
+  'Backups, undo, unsync and the Claude Code plugin',
+];
+const notYet = ['A public release. It is not on npm yet.', 'Paid plans. Nothing can be bought yet.'];
+
+const faqs: { q: string; a: string; id?: string; status?: boolean }[] = [
+  {
+    id: 'status',
+    q: 'What works today, and what is still coming?',
+    a: '',
+    status: true,
+  },
   {
     q: 'How is this different from Ruler or rulesync?',
     a: 'They are free and copy your rules into each tool as they are. Tell Once also hides keys and private sections from the AI, checks your rules for clashes and old dates, and lets you undo any change.',
@@ -62,9 +76,23 @@ const faqs = [
     <div class="list" data-reveal>
       {
         faqs.map((f) => (
-          <details>
+          <details id={f.id}>
             <summary>{f.q}</summary>
-            <p>{f.a}</p>
+            {f.status ? (
+              <div class="answer">
+                <p class="st-h">Built</p>
+                <ul>{built.map((b) => <li class="yes">{b}</li>)}</ul>
+                <p class="st-h">Not yet</p>
+                <ul>{notYet.map((b) => <li class="no">{b}</li>)}</ul>
+                <p class="st-proof">
+                  {`${PROOF.tests} automated tests passing on ${PROOF.platforms}. ${PROOF.dependencies} runtime dependencies. Checked on ${STATUS_CHECKED}.`}
+                </p>
+              </div>
+            ) : (
+              <div class="answer">
+                <p>{f.a}</p>
+              </div>
+            )}
           </details>
         ))
       }
@@ -72,15 +100,25 @@ const faqs = [
   </div>
 </section>
 
-<style>
-  .faq {
-    padding-top: 0;
-  }
+<script>
+  // Links to #status (footer) open that question, on load or on click.
+  const openFolded = (hash: string) => {
+    const box = hash === '#status' ? document.getElementById('status') : null;
+    if (box instanceof HTMLDetailsElement) box.open = true;
+  };
+  openFolded(location.hash);
+  window.addEventListener('hashchange', () => openFolded(location.hash));
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest?.('a[href$="#status"]');
+    if (a) openFolded('#status');
+  });
+</script>
 
+<style>
   .grid {
     display: grid;
-    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
-    gap: 2rem 4rem;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.7fr);
+    gap: 2rem 5rem;
     align-items: start;
   }
 
@@ -90,17 +128,25 @@ const faqs = [
   }
 
   .legal {
-    margin-top: 1rem;
+    margin-top: 1.25rem;
     color: var(--mute);
     font-size: var(--fs-small);
   }
 
+  /* Questions as soft rows with space between them, no rules. The open one turns to paper. */
   .list {
-    border-top: 1px solid var(--hairline);
+    display: grid;
+    gap: 0.5rem;
   }
 
   details {
-    border-bottom: 1px solid var(--hairline);
+    border-radius: var(--r-lg);
+    transition: background-color 0.3s ease;
+  }
+
+  details:hover,
+  details[open] {
+    background: var(--surface);
   }
 
   summary {
@@ -108,41 +154,43 @@ const faqs = [
     align-items: center;
     justify-content: space-between;
     gap: 1rem;
-    margin-inline: -0.75rem;
-    padding: 1.125rem 0.75rem;
-    border-radius: var(--r-md);
+    padding: 1rem 1.25rem;
+    border-radius: var(--r-lg);
     color: var(--ink);
     font-weight: var(--weight-medium);
     cursor: pointer;
     list-style: none;
     -webkit-tap-highlight-color: transparent;
-    transition: background-color 0.2s ease;
-  }
-
-  /* The row darkens the moment it is pressed, before it opens. */
-  summary:active {
-    background: var(--surface-2);
-    transition-duration: 0s;
   }
 
   summary::-webkit-details-marker {
     display: none;
   }
 
-  /* One plus sign that turns a quarter into a cross: the same mark opens and closes. */
+  /* One plus in a soft ink circle that turns into a cross: the same mark opens and closes. */
   summary::after {
     content: '+';
+    display: grid;
     flex: none;
-    color: var(--mute);
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--accent-wash);
+    color: var(--accent-text);
     font-family: var(--font-mono);
-    font-size: 1.125rem;
-    font-weight: var(--weight-regular);
+    font-size: 1.0625rem;
     line-height: 1;
-    transition: transform 0.4s var(--spring);
+    transition:
+      transform 0.4s var(--spring),
+      background-color 0.2s ease,
+      color 0.2s ease;
   }
 
   details[open] summary::after {
     transform: rotate(45deg);
+    background: var(--primary);
+    color: var(--on-primary);
   }
 
   details::details-content {
@@ -157,10 +205,55 @@ const faqs = [
     block-size: auto;
   }
 
-  details p {
-    padding: 0 2.5rem 1.375rem 0;
+  .answer {
+    padding: 0 4rem 1.25rem 1.25rem;
     color: var(--mute);
     font-size: var(--fs-small);
+  }
+
+  .st-h {
+    margin-top: 0.75rem;
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
+  }
+
+  .st-h:first-child {
+    margin-top: 0;
+  }
+
+  .answer ul {
+    display: grid;
+    gap: 0.25rem;
+    margin-top: 0.375rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .answer li {
+    display: flex;
+    align-items: baseline;
+    gap: 0.625rem;
+  }
+
+  .answer li::before {
+    content: '';
+    flex: none;
+    width: 0.4375rem;
+    height: 0.4375rem;
+    border-radius: 50%;
+    transform: translateY(-0.0625rem);
+  }
+
+  .answer .yes::before {
+    background: var(--green);
+  }
+
+  .answer .no::before {
+    background: var(--ash);
+  }
+
+  .st-proof {
+    margin-top: 0.75rem;
   }
 
   @media (max-width: 56rem) {
@@ -174,8 +267,8 @@ const faqs = [
   }
 
   @media (max-width: 40rem) {
-    details p {
-      padding-right: 0;
+    .answer {
+      padding-right: 1.25rem;
     }
   }
 </style>

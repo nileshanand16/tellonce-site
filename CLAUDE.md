@@ -33,11 +33,14 @@
   Pen and ink: writing paper, text in blue-black ink. No violet or neon
   gradients: they read as a stock AI site. One cobalt pen ink accent (#365ea6, dark #113984) (the logo dot) for your one file, the lines that
   carry it, the main button and section labels. Keep it ink blue like a blue ink drawing on cream paper (#f7f1e3), never a bright tech blue.
+  A second ink, vermilion (#c2452d, text #b83f28), is the red correction pen: used sparingly for marks, underlines,
+  label dots, the free price and warm glows. Cobalt stays the main colour; vermilion never fills a button.
   Each section opens with a short accent label and one large statement headline that is true of the product.
-  Buttons are pill shaped and 44px tall. No icon tiles, no decorative gradients outside the hero glow.
+  Buttons are pill shaped and 44px tall. No icon tiles. Gradients are welcome but only in cobalt ink, vermilion and paper
+  (the `--grad-*` tokens and the pen shades), soft and quiet, and text on them passes 4.5:1 at every stop.
   System San Francisco for all text: 17px reading size, nothing under 13px. System mono only for files and commands.
   All text passes 4.5:1 contrast (check with `.claude/skills/apple-hig/scripts/contrast.mjs`
-  when it is installed). The branching line from the logo is the signature shape (the pinned story, safety tree).
+  when it is installed). The branching line from the logo is the signature shape (the hero sync picture, the how it works steps).
   Do not copy another product's signature visuals.
 - A plan or action that is not open yet shows a `.pending` status line, never a greyed-out button.
 - Every terminal output on the site must be real output from the CLI (only `~` path shortening and marked cuts).
