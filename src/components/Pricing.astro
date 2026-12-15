@@ -15,6 +15,7 @@ import {
   TERMINAL,
   TOOLS,
   TOOLS_PLANNED,
+  WAITLIST_URL,
 } from '../data/site.js';
 
 const terminalTools = TOOLS.filter((t) => t.plan === 'Terminal').map((t) => t.name);
@@ -23,7 +24,7 @@ const list = (items: string[]) =>
   items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 
 type Feature = { text: string; soon?: boolean };
-type Price = { name: string; who: string; price: string; features: Feature[]; featured?: boolean };
+type Price = { name: string; who: string; amount: number; features: Feature[]; featured?: boolean };
 
 const free: Feature[] = [
   { text: list(terminalTools) },
@@ -36,13 +37,13 @@ const prices: Price[] = [
   {
     name: TERMINAL.name,
     who: 'Keep everything you use today.',
-    price: `$${TERMINAL.monthly}`,
+    amount: TERMINAL.monthly,
     features: [{ text: `Everything in ${TERMINAL.name}` }, { text: `${TERMINAL.devices} computer` }],
   },
   {
     name: SOLO.name,
     who: 'Adds your editors and ChatGPT.',
-    price: `$${SOLO.monthly}`,
+    amount: SOLO.monthly,
     features: [
       { text: `Everything in ${TERMINAL.name}` },
       { text: `${list(soloTools)} rules per project` },
@@ -56,7 +57,7 @@ const prices: Price[] = [
   {
     name: SUPPORTER.name,
     who: 'Solo, and you fund what comes next.',
-    price: `$${SUPPORTER.monthly}`,
+    amount: SUPPORTER.monthly,
     features: [
       { text: `Everything in ${SOLO.name}` },
       { text: 'Your name on the supporters list' },
@@ -66,6 +67,10 @@ const prices: Price[] = [
 ];
 
 // From nothing to using it, and what happens when paid plans open. Commands are the CLI's real ones.
+const picked = prices.find((p) => p.featured)!;
+// The early access form gets the choice as ?price=10 (Tally and most form tools read it into a hidden field).
+const pickUrl = (amount: number) => (WAITLIST_URL ? `${WAITLIST_URL}${WAITLIST_URL.includes('?') ? '&' : '?'}price=${amount}` : '');
+
 const steps = [
   { title: 'Install', text: 'One command in your terminal.', code: 'npm install -g tellonce', soon: true },
   { title: 'Use it free', text: `Everything in ${TERMINAL.name}. No card and no account.` },
@@ -122,19 +127,30 @@ const notYet = [
       </p>
     </div>
 
-    <div class="plans" data-reveal>
+    <fieldset class="plans" data-reveal data-pick>
+      <legend class="sr-only">Pick your founding price</legend>
       {
         prices.map((p) => (
-          <article class:list={['plan', p.featured && 'featured']}>
-            <p class="price">
-              <span class="amount">{p.price}</span>
-              <span class="per">a month</span>
-            </p>
-            <div class="plan-top">
-              <h3>{p.name}</h3>
-            </div>
-            <p class="who">{p.who}</p>
-            <span class="pending">Opens later</span>
+          <label class:list={['plan', p.featured && 'featured']}>
+            <input
+              class="pick-input"
+              type="radio"
+              name="founding-price"
+              value={p.amount}
+              data-name={p.name}
+              checked={p.featured}
+            />
+            <span class="pick-top">
+              <span class="price">
+                <span class="amount">${p.amount}</span>{' '}
+                <span class="per">a month</span>
+              </span>
+              <span class="pick-dot" aria-hidden="true"></span>
+            </span>
+            <span class="plan-top">
+              <span class="plan-name">{p.name}</span>
+            </span>
+            <span class="who">{p.who}</span>
             <ul>
               {p.features.map((f) => (
                 <li class:list={[f.soon && 'is-soon']}>
@@ -148,8 +164,24 @@ const notYet = [
                 </li>
               ))}
             </ul>
-          </article>
+          </label>
         ))
+      }
+    </fieldset>
+
+    <div class="choice" data-reveal>
+      <p class="choice-text" aria-live="polite">
+        You picked <strong data-pick-label>${picked.amount} a month, {picked.name}</strong>. When paid plans open, this is
+        the price you are offered first.
+      </p>
+      {
+        WAITLIST_URL ? (
+          <a class="btn btn-primary" href={pickUrl(picked.amount)} data-pick-link data-base={WAITLIST_URL}>
+            Save my founding price
+          </a>
+        ) : (
+          <span class="pending">Saving your price opens with early access</span>
+        )
       }
     </div>
 
@@ -217,6 +249,21 @@ const notYet = [
 </section>
 
 <script>
+  // The founding price picker: keep the sentence and the form link in step with the picked card.
+  document.querySelectorAll<HTMLFieldSetElement>('[data-pick]').forEach((set) => {
+    const label = document.querySelector('[data-pick-label]');
+    const link = document.querySelector<HTMLAnchorElement>('[data-pick-link]');
+    set.addEventListener('change', (e) => {
+      const input = e.target as HTMLInputElement;
+      if (label) label.textContent = `$${input.value} a month, ${input.dataset.name}`;
+      if (link?.dataset.base) {
+        const url = new URL(link.dataset.base);
+        url.searchParams.set('price', input.value);
+        link.href = url.toString();
+      }
+    });
+  });
+
   // Links to #buy (hero, closing note) and #status (footer) open their folded box, on load or on click.
   const openFolded = (hash: string) => {
     const box = document.getElementById(hash.slice(1));
@@ -339,9 +386,80 @@ const notYet = [
     border-left: 1px solid var(--hairline);
   }
 
-  /* The plan to start with: a bar in the accent blue along its top edge. */
-  .plan.featured {
-    box-shadow: inset 0 3px 0 var(--accent);
+  /* Each price is a choice. The picked one gets an accent ring and a filled dot. */
+  .plans {
+    min-inline-size: 0;
+    margin-inline: 0;
+    padding: 0;
+  }
+  .plan {
+    position: relative;
+    cursor: pointer;
+    transition: background-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  }
+  .plan:hover {
+    background: var(--surface-2);
+  }
+  .plan:active {
+    background: var(--surface-3);
+    transition-duration: var(--press);
+  }
+  .plan:has(.pick-input:checked) {
+    background: var(--accent-soft);
+    box-shadow: inset 0 0 0 2px var(--accent);
+  }
+  .plan:has(.pick-input:focus-visible) {
+    outline: 2px solid var(--accent-text);
+    outline-offset: -6px;
+  }
+  .pick-input {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  .pick-top {
+    display: flex;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .pick-dot {
+    flex: none;
+    width: 22px;
+    height: 22px;
+    margin-top: 0.5rem;
+    border: 2px solid var(--hairline-strong);
+    border-radius: 50%;
+    transition: border-color 0.2s var(--ease), box-shadow 0.2s var(--ease);
+  }
+  .plan:has(.pick-input:checked) .pick-dot {
+    border-color: var(--accent);
+    box-shadow: inset 0 0 0 4px var(--surface), inset 0 0 0 12px var(--accent);
+  }
+  .plan-name {
+    color: var(--ink);
+    font-size: 1.0625rem;
+    font-weight: var(--weight-semibold);
+  }
+  .plan .who,
+  .plan .price {
+    display: block;
+  }
+  .choice {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem 1.5rem;
+    margin-top: 1.5rem;
+    text-align: center;
+  }
+  .choice-text {
+    margin: 0;
+    color: var(--mute);
+  }
+  .choice-text strong {
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
   }
 
   .plan-top {
