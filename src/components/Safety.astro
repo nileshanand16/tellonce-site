@@ -44,14 +44,14 @@ const promises = [
           <h3>Your own notes are left alone</h3>
           <p>It writes one marked block. Anything you wrote around it stays as it is.</p>
         </div>
-        <a class="btn btn-tertiary" href="#try">See it in the demo</a>
+        <a class="btn btn-tertiary" href="#try">See the notes it keeps</a>
       </li>
       <li class="row">
         <div>
           <h3>Undo any change</h3>
           <p>Every file is backed up before it changes. Go back on any of your last 20 changes.</p>
         </div>
-        <a class="btn btn-tertiary" href="#try">See it in the demo</a>
+        <a class="btn btn-tertiary" href="#try">Try undo in the demo</a>
       </li>
     </ul>
 
@@ -186,8 +186,9 @@ const promises = [
     font-size: var(--fs-small);
   }
 
+  /* One width for all four, wide enough for the longest label, so the buttons share both edges. */
   .row .btn {
-    min-width: 13rem;
+    min-width: 14.5rem;
   }
 
   /* The two the demo cannot show: cards you can use, side by side. */
