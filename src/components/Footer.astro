@@ -10,6 +10,7 @@ const columns = [
   {
     title: 'Product',
     links: [
+      { href: `${home}#how`, label: 'How it works' },
       { href: `${home}#try`, label: 'Demo' },
       { href: `${home}#pricing`, label: 'Pricing' },
       { href: `${home}#status`, label: 'What is built' },
@@ -18,7 +19,7 @@ const columns = [
   {
     title: 'Trust',
     links: [
-      { href: `${home}#safety`, label: 'Safety' },
+      { href: `${home}#safety`, label: 'Privacy and safety' },
       { href: `${base}/privacy/#check`, label: 'Six promises' },
       { href: `${base}/privacy/`, label: 'Privacy policy' },
       { href: `${base}/terms/`, label: 'Terms' },
@@ -59,8 +60,9 @@ const columns = [
 </footer>
 
 <style>
+  /* A soft paper band instead of a rule. */
   .footer {
-    border-top: 1px solid var(--hairline);
+    background: var(--grad-paper);
     font-size: var(--fs-small);
   }
 
@@ -129,8 +131,7 @@ const columns = [
     justify-content: space-between;
     gap: 0.5rem 2rem;
     padding-block: 1.5rem 2.5rem;
-    border-top: 1px solid var(--hairline);
-    color: var(--ash);
+    color: var(--mute);
     font-size: var(--fs-caption);
   }
 

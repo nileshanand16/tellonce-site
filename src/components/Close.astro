@@ -1,14 +1,16 @@
 ---
-// Get started: a short note from the maker, what a visitor can do today (nothing to install yet),
+// Get started: a short note from the maker, what a visitor can do today (try the demo; nothing to install yet),
 // and what launch looks like. The note is in the maker's own voice. Keep every sentence true, and do not repeat
 // what the hero and pricing already say (one file, keys kept out, free for early users).
 import { LEGAL, WAITLIST_URL } from '../data/site.js';
+import Logo from './Logo.astro';
 
 ---
 
 <section class="section close" id="start" aria-labelledby="start-title">
   <div class="wrap">
     <div class="panel" data-reveal>
+      <Logo size={56} class="mark" />
       <p class="eyebrow">Why I built this</p>
       <h2 class="title" id="start-title">I got tired of repeating myself.</h2>
       <blockquote class="note">
@@ -25,26 +27,37 @@ import { LEGAL, WAITLIST_URL } from '../data/site.js';
               Join early access
             </a>
           ) : (
-            <span class="pending">Early access opens soon</span>
+            <a class="btn btn-primary" href="#try">
+              Try it in your browser
+            </a>
           )
         }
-        <a class="btn btn-secondary" href="#pricing">See what is free</a>
+        <a class="more-link" href="#pricing">See what is free</a>
       </div>
+      {!WAITLIST_URL && <p class="pending soon">Early access opens soon</p>}
       <p class="nondev">Not a developer? Tell Once needs a terminal today.</p>
     </div>
   </div>
 </section>
 
 <style>
-  .close {
-    padding-top: 0;
+  /* The closing note: the maker's own words, centred, on a soft ink field. No rules. */
+  .panel {
+    max-width: 48rem;
+    margin-inline: auto;
+    padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.5rem, 5vw, 4rem);
+    border-radius: var(--r-xl);
+    background:
+      radial-gradient(60% 55% at 50% 0%, color-mix(in srgb, var(--pen-4) 55%, transparent), transparent 75%),
+      radial-gradient(45% 40% at 100% 100%, var(--vermilion-glow), transparent 75%),
+      linear-gradient(180deg, var(--accent-wash) 0%, var(--surface) 100%);
+    text-align: center;
   }
 
-  /* The closing note: the maker's own words, left aligned, after a rule. */
-  .panel {
-    max-width: 46rem;
-    padding-top: var(--section);
-    border-top: 1px solid var(--hairline);
+  .panel :global(.mark) {
+    margin: 0 auto 1.75rem;
+    border-radius: 14px;
+    box-shadow: 0 16px 40px -16px var(--accent-glow);
   }
 
   .note {
@@ -67,13 +80,18 @@ import { LEGAL, WAITLIST_URL } from '../data/site.js';
     display: flex;
     flex-wrap: wrap;
     align-items: center;
-    gap: 0.75rem 1.5rem;
+    justify-content: center;
+    gap: 0.75rem 1.75rem;
     margin-top: 2rem;
   }
 
+  .soon {
+    margin-top: 0.5rem;
+  }
+
   .nondev {
-    margin-top: 1.25rem;
-    color: var(--ash);
+    margin-top: 0.75rem;
+    color: var(--mute);
     font-size: var(--fs-caption);
   }
 </style>

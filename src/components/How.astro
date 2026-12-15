@@ -1,0 +1,279 @@
+---
+// How it works: the problem in one sentence, then three steps with the real commands (from `tellonce help`),
+// joined by the branching line drawn in as the section scrolls in. Then who it is for, in three short lines.
+// Every command here must exist in the CLI (src/data/help.js).
+import { TOOLS } from '../data/site.js';
+
+const steps = [
+  {
+    title: 'Bring in what you have',
+    text: 'It finds your CLAUDE.md, AGENTS.md and GEMINI.md and moves their text into one file.',
+    cmd: 'tellonce init',
+  },
+  {
+    title: 'Tell it once',
+    text: 'Add a rule from the terminal, edit the file, or tell Claude Code and say yes when it offers to save.',
+    cmd: 'tellonce add rules "Use pnpm"',
+  },
+  {
+    title: 'Every tool follows',
+    text: 'Each change is written into every tool’s file, with keys hidden and private sections left out.',
+    cmd: 'tellonce sync',
+  },
+];
+
+const fits = [
+  'You use more than one AI coding tool',
+  'You keep typing the same rules into each one',
+  'You want keys and private notes kept away from them',
+];
+---
+
+<section class="section how" id="how" aria-labelledby="how-title">
+  <div class="wrap">
+    <div class="head" data-reveal>
+      <p class="eyebrow">How it works</p>
+      <h2 class="title" id="how-title">Three steps. Then it stays out of your way.</h2>
+      <p class="lead">
+        {TOOLS.map((t) => t.name).join(', ').replace(/, ([^,]*)$/, ' and $1')} each read their own file. Tell one of
+        them something and the others never hear it. Tell Once gives them one file to share.
+      </p>
+    </div>
+
+    <div class="flow" data-reveal>
+      <svg class="thread" viewBox="0 0 100 4" preserveAspectRatio="none" aria-hidden="true">
+        <defs>
+          <linearGradient id="thread-ink" x1="0" x2="1" y1="0" y2="0">
+            <stop offset="0" stop-color="var(--pen-1)" />
+            <stop offset="0.5" stop-color="var(--pen-3)" />
+            <stop offset="1" stop-color="var(--pen-1)" />
+          </linearGradient>
+        </defs>
+        <path d="M0 2 H100" vector-effect="non-scaling-stroke" />
+      </svg>
+      <ol class="steps">
+      {
+        steps.map((s, i) => (
+          <li class="step" style={`--i:${i}`}>
+            <span class="knot" aria-hidden="true">
+              {i + 1}
+            </span>
+            <h3>{s.title}</h3>
+            <p>{s.text}</p>
+            <code class="cmd">
+              <span class="ps" aria-hidden="true">$</span> {s.cmd}
+            </code>
+          </li>
+        ))
+      }
+      </ol>
+    </div>
+
+    <div class="fit" data-reveal>
+      <p class="fit-h">Made for you if</p>
+      <ul>
+        {fits.map((f) => <li>{f}</li>)}
+      </ul>
+      <p class="fit-note">Tell Once runs in a terminal today.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .flow {
+    --gap: clamp(2rem, 4vw, 3.5rem);
+    position: relative;
+    margin-top: clamp(3.5rem, 6vw, 5rem);
+  }
+
+  .steps {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 2.5rem var(--gap);
+    margin: 0;
+    padding: 0;
+    list-style: none;
+  }
+
+  /* The thread: one ink line through the three knots, drawn in from the left. */
+  .thread {
+    position: absolute;
+    top: 1.25rem;
+    left: 1.25rem;
+    /* From the first knot to the third: two columns and two gaps. */
+    width: calc((100% - 2 * var(--gap)) * 2 / 3 + 2 * var(--gap));
+    height: 4px;
+    overflow: visible;
+    transform: translateY(-50%);
+  }
+
+  .thread path {
+    fill: none;
+    stroke: url(#thread-ink);
+    stroke-width: 1.5;
+    stroke-dasharray: 2000px;
+    stroke-dashoffset: 0;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    :global(.js) .thread path {
+      stroke-dashoffset: 2000px;
+      transition: stroke-dashoffset 2.2s var(--ease) 0.2s;
+    }
+
+    :global(.js) .flow:global(.in) .thread path {
+      stroke-dashoffset: 0;
+    }
+
+    :global(.js) .knot {
+      transform: scale(0.6);
+      opacity: 0;
+      transition:
+        transform 0.6s var(--spring),
+        opacity 0.4s var(--ease);
+      transition-delay: calc(0.3s + var(--i) * 0.45s);
+    }
+
+    :global(.js) .flow:global(.in) .knot {
+      transform: none;
+      opacity: 1;
+    }
+  }
+
+  .step {
+    position: relative;
+  }
+
+  .knot {
+    display: grid;
+    place-items: center;
+    width: 2.5rem;
+    height: 2.5rem;
+    margin-bottom: 1.5rem;
+    border-radius: 50%;
+    background: var(--grad-ink);
+    color: var(--on-primary);
+    font-family: var(--font-rounded);
+    font-size: var(--fs-small);
+    font-weight: var(--weight-semibold);
+    box-shadow: 0 0 0 6px var(--canvas);
+  }
+
+  .step h3 {
+    font-size: var(--fs-heading);
+    line-height: 1.25;
+    letter-spacing: var(--track-heading);
+  }
+
+  .step p {
+    margin-top: 0.5rem;
+    color: var(--mute);
+  }
+
+  .cmd {
+    display: inline-flex;
+    gap: 0.5rem;
+    margin-top: 1.25rem;
+    padding: 0.4375rem 0.875rem;
+    border-radius: var(--r-sm);
+    background: var(--surface-2);
+    color: var(--ink);
+    font-size: var(--fs-caption);
+    white-space: nowrap;
+  }
+
+  .ps {
+    color: var(--vermilion-text);
+  }
+
+  /* Who it is for: three short lines with a cobalt tick, on a soft ink panel. */
+  .fit {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr);
+    align-items: center;
+    gap: 1rem 2.5rem;
+    margin-top: clamp(3.5rem, 6vw, 5rem);
+    padding: 1.5rem 2rem;
+    border-radius: var(--r-lg);
+    background: linear-gradient(90deg, var(--accent-wash) 0%, var(--surface) 100%);
+  }
+
+  .fit-h {
+    color: var(--accent-text);
+    font-weight: var(--weight-semibold);
+  }
+
+  .fit ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2rem;
+    padding: 0;
+    list-style: none;
+  }
+
+  .fit li {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--ink);
+    font-size: var(--fs-small);
+  }
+
+  .fit li::before {
+    content: '';
+    width: 0.3125rem;
+    height: 0.625rem;
+    margin: -0.125rem 0.125rem 0 0.125rem;
+    border-right: 2px solid var(--vermilion);
+    border-bottom: 2px solid var(--vermilion);
+    transform: rotate(45deg);
+  }
+
+  .fit-note {
+    grid-column: 2;
+    color: var(--mute);
+    font-size: var(--fs-small);
+  }
+
+  @media (max-width: 56rem) {
+    .steps {
+      grid-template-columns: minmax(0, 1fr);
+      padding-left: 3.75rem;
+    }
+
+    .thread {
+      display: none;
+    }
+
+    .steps::before {
+      content: '';
+      position: absolute;
+      top: 1.25rem;
+      bottom: 1rem;
+      left: 1.25rem;
+      width: 1.5px;
+      background: var(--pen-4);
+    }
+
+    .knot {
+      position: absolute;
+      left: -3.75rem;
+      top: 0;
+      margin: 0;
+    }
+
+    .step h3 {
+      padding-top: 0.375rem;
+    }
+
+    .fit {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 1.5rem;
+    }
+
+    .fit-note {
+      grid-column: 1;
+    }
+  }
+</style>
