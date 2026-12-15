@@ -38,8 +38,28 @@ const svg = `<defs>
     aspect-ratio: 1600 / 780;
     min-height: 26rem;
     overflow: hidden;
-    -webkit-mask-image: linear-gradient(to bottom, transparent 0, #000 9%);
-    mask-image: linear-gradient(to bottom, transparent 0, #000 9%);
+    /* An eased fade (stops sampled from CSS ease-in-out), not a straight linear ramp, so the top edge has no visible band. */
+    --fade: linear-gradient(
+      to bottom,
+      rgb(0 0 0 / 0) 0%,
+      rgb(0 0 0 / 0.013) 0.73%,
+      rgb(0 0 0 / 0.049) 1.4%,
+      rgb(0 0 0 / 0.104) 2.02%,
+      rgb(0 0 0 / 0.175) 2.61%,
+      rgb(0 0 0 / 0.259) 3.17%,
+      rgb(0 0 0 / 0.352) 3.71%,
+      rgb(0 0 0 / 0.45) 4.24%,
+      rgb(0 0 0 / 0.55) 4.76%,
+      rgb(0 0 0 / 0.648) 5.29%,
+      rgb(0 0 0 / 0.741) 5.83%,
+      rgb(0 0 0 / 0.825) 6.39%,
+      rgb(0 0 0 / 0.896) 6.98%,
+      rgb(0 0 0 / 0.951) 7.6%,
+      rgb(0 0 0 / 0.987) 8.27%,
+      #000 9%
+    );
+    -webkit-mask-image: var(--fade);
+    mask-image: var(--fade);
   }
 
   svg {
@@ -95,7 +115,9 @@ const svg = `<defs>
   .ink-scene :global(.water) { fill: var(--surface); }
   .ink-scene :global(.bank) { fill: none; stroke: var(--pen-1); stroke-width: 1.2; stroke-linejoin: round; }
   .ink-scene :global(.ripple) { fill: none; stroke: var(--pen-3); stroke-width: 1; stroke-linecap: round; }
-  .ink-scene :global(.flow) { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; opacity: 0.75; }
+  /* The rivers cross where they split, so they are see-through as one group, never darker where two overlap. */
+  .ink-scene :global(.flows) { opacity: 0.75; }
+  .ink-scene :global(.flow) { fill: none; stroke: var(--accent); stroke-width: 1.6; stroke-linecap: round; }
   .ink-scene :global(.flow.main) { stroke-width: 1.8; }
 
   /* The tower of books and its nib */
@@ -124,6 +146,7 @@ const svg = `<defs>
   .ink-scene :global(.sign text) {
     fill: var(--ink);
     font-family: var(--font-mono);
+    font-variant-numeric: slashed-zero;
     font-size: 17px;
   }
 

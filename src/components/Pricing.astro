@@ -205,7 +205,7 @@ const notYet = ['A public release. It is not on npm yet.', 'Paid plans. Nothing 
     align-items: center;
     gap: 2rem 4rem;
     margin-top: 1.5rem;
-    padding: 2.5rem;
+    padding: 2rem; /* every pricing box uses the same inset, so their contents share one left edge */
     border: 1px solid var(--hairline);
     border-radius: var(--r-xl);
     background: var(--surface);
@@ -265,7 +265,7 @@ const notYet = ['A public release. It is not on npm yet.', 'Paid plans. Nothing 
     border: 0;
     border-radius: 50%;
     background: var(--surface);
-    box-shadow: 0 0 0 1px var(--hairline-strong), 0 4px 12px rgb(0 0 0 / 0.18);
+    box-shadow: var(--shadow-knob);
     appearance: none;
     transition: transform var(--press) var(--ease);
   }
@@ -275,7 +275,7 @@ const notYet = ['A public release. It is not on npm yet.', 'Paid plans. Nothing 
     border: 0;
     border-radius: 50%;
     background: var(--surface);
-    box-shadow: 0 0 0 1px var(--hairline-strong), 0 4px 12px rgb(0 0 0 / 0.18);
+    box-shadow: var(--shadow-knob);
   }
   .range:active::-webkit-slider-thumb {
     transform: scale(1.08);
@@ -300,7 +300,6 @@ const notYet = ['A public release. It is not on npm yet.', 'Paid plans. Nothing 
   @media (max-width: 56rem) {
     .setter {
       grid-template-columns: minmax(0, 1fr);
-      padding: 1.75rem;
     }
   }
 
@@ -586,8 +585,8 @@ const notYet = ['A public release. It is not on npm yet.', 'Paid plans. Nothing 
   .step-code {
     display: inline-block;
     max-width: 100%;
-    overflow-x: auto;
-    white-space: nowrap;
+    /* Wraps inside its box instead of scrolling sideways. */
+    overflow-wrap: anywhere;
     margin-top: 0.875rem;
     padding: 0.3125rem 0.625rem;
     border-radius: var(--r-sm);
@@ -605,7 +604,7 @@ const notYet = ['A public release. It is not on npm yet.', 'Paid plans. Nothing 
 
   .more,
   .status {
-    padding: 1.75rem;
+    padding: 2rem;
     border-radius: var(--r-lg);
     background: var(--surface);
     box-shadow: var(--shadow-card);
@@ -758,7 +757,10 @@ const notYet = ['A public release. It is not on npm yet.', 'Paid plans. Nothing 
     }
 
     .plan,
-    .trial {
+    .trial,
+    .setter,
+    .more,
+    .status {
       padding: 1.5rem;
     }
   }

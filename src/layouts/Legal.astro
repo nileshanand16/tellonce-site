@@ -94,7 +94,7 @@ const { title, heading, summary } = Astro.props;
 
   .prose :global(strong) {
     color: var(--ink);
-    font-weight: 600;
+    font-weight: var(--weight-semibold);
   }
 
   .prose :global(a) {
@@ -119,12 +119,16 @@ const { title, heading, summary } = Astro.props;
     box-shadow: var(--shadow-card);
   }
 
+  /* A highlight that reaches past its words without pushing them. */
   .prose :global(.todo) {
+    margin-inline: -0.2em; /* less than a space, so it never covers the next word */
     padding: 0 0.35em;
     border-radius: var(--r-xs);
+    -webkit-box-decoration-break: clone;
+    box-decoration-break: clone;
     background: var(--yellow-soft);
     color: var(--yellow);
     font-size: 0.875em;
-    font-weight: 500;
+    font-weight: var(--weight-medium);
   }
 </style>

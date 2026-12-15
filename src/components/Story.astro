@@ -49,20 +49,20 @@ const ys = TOOLS.map((_, i) => 12 + (i * 76) / (TOOLS.length - 1));
           <span class="src-path">~/.tellonce</span>
         </div>
         <svg class="lines" viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
-          {
-            ys.map((y, i) => (
-              <>
-                <path class="line-base" d={`M0 50 C 45 50, 55 ${y}, 100 ${y}`} vector-effect="non-scaling-stroke" />
+          {ys.map((y) => <path class="line-base" d={`M0 50 C 45 50, 55 ${y}, 100 ${y}`} vector-effect="non-scaling-stroke" />)}
+          <!-- The lit lines share their start, so they fade and glow as one group; each one then draws itself in. -->
+          <g class="lit-group" data-line>
+            {
+              ys.map((y, i) => (
                 <path
                   class="line-lit"
-                  data-line={i}
                   style={`--i:${i}`}
                   d={`M0 50 C 45 50, 55 ${y}, 100 ${y}`}
                   vector-effect="non-scaling-stroke"
                 />
-              </>
-            ))
-          }
+              ))
+            }
+          </g>
         </svg>
         <ul class="targets">
           {
@@ -282,12 +282,14 @@ const ys = TOOLS.map((_, i) => 12 + (i * 76) / (TOOLS.length - 1));
   .src-name {
     color: var(--ink);
     font-family: var(--font-mono);
+    font-variant-numeric: slashed-zero;
     font-size: var(--fs-body);
   }
 
   .src-path {
     color: var(--ash);
     font-family: var(--font-mono);
+    font-variant-numeric: slashed-zero;
     font-size: var(--fs-caption);
   }
 
@@ -309,16 +311,28 @@ const ys = TOOLS.map((_, i) => 12 + (i * 76) / (TOOLS.length - 1));
     stroke: var(--surface-4);
   }
 
-  .line-lit {
-    stroke: var(--accent);
+  .lit-group {
     opacity: 0;
     filter: drop-shadow(0 0 4px var(--accent));
-    transition: opacity 0.6s var(--ease);
+    transition: opacity 0.4s var(--ease);
   }
 
-  .line-lit.lit {
-    transition-delay: calc(var(--i, 0) * 0.25s);
+  .lit-group.lit {
     opacity: 1;
+  }
+
+  /* Non-scaling strokes dash in screen pixels (pathLength does not apply), and no line is longer than 600px,
+     because the map's height is capped. */
+  .line-lit {
+    stroke: var(--accent);
+    stroke-dasharray: 600px;
+    stroke-dashoffset: 600px;
+    transition: stroke-dashoffset 0.9s var(--ease);
+  }
+
+  .lit .line-lit {
+    transition-delay: calc(var(--i, 0) * 0.25s);
+    stroke-dashoffset: 0;
   }
 
   .targets {
@@ -358,6 +372,7 @@ const ys = TOOLS.map((_, i) => 12 + (i * 76) / (TOOLS.length - 1));
     overflow: hidden;
     color: var(--ash);
     font-family: var(--font-mono);
+    font-variant-numeric: slashed-zero;
     font-size: var(--fs-caption);
     text-overflow: ellipsis;
     white-space: nowrap;
@@ -404,7 +419,7 @@ const ys = TOOLS.map((_, i) => 12 + (i * 76) / (TOOLS.length - 1));
   }
 
   .target.lit .t-tick::after {
-    border-color: #fff;
+    border-color: var(--on-primary);
   }
 
   /* Small screens: no pinning. The picture stacks under the last caption, everything lit. */

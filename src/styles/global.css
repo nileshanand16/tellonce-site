@@ -13,38 +13,41 @@
 :root {
   color-scheme: light;
 
-  --canvas: light-dark(#f7f1e3, #0e1424);
-  --surface: light-dark(#fbf7ec, #151c2e);
-  --surface-2: light-dark(#efe8d6, #1b2337);
-  --surface-3: light-dark(#e8e0cb, #242d43);
-  --surface-4: light-dark(#ddd4bc, #2e3850);
-  --hairline: light-dark(#e2d9c3, #283147);
-  --hairline-soft: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.07));
-  --hairline-strong: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.16));
-  --glass: light-dark(rgb(247 241 227 / 0.78), rgb(14 20 36 / 0.62));
+  /* Every family of shades keeps one hue (OKLCH): paper 87.5, ink and cobalt 261, within 8-bit rounding.
+     Lines and shadows on paper are tinted paper brown (#2f2817, the same hue), never neutral black. */
+  --canvas: light-dark(#f7f1e3, #0c1524);
+  --surface: light-dark(#fbf7ec, #131d2e);
+  --surface-2: light-dark(#efe8d6, #192437);
+  --surface-3: light-dark(#e9e0cb, #222e43);
+  --surface-4: light-dark(#ded4bc, #2c3950);
+  --hairline: light-dark(#e2d9c3, #263247);
+  --hairline-soft: light-dark(rgb(47 40 23 / 0.08), rgb(255 255 255 / 0.07));
+  --hairline-strong: light-dark(rgb(47 40 23 / 0.18), rgb(255 255 255 / 0.16));
+  --glass: light-dark(rgb(247 241 227 / 0.78), rgb(12 21 36 / 0.62));
   --glass-blur: blur(24px) saturate(180%);
-  --shade: light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.3));
+  --shade: light-dark(rgb(47 40 23 / 0.06), rgb(0 0 0 / 0.3));
+  --shadow-ink: 47 40 23; /* paper brown, for shadows on paper: rgb(var(--shadow-ink) / alpha) */
 
-  --ink: light-dark(#222225, #f7f1e3);
-  --body: light-dark(#30323a, #dadde6);
-  --mute: light-dark(#55576a, #a5acbd);
-  --ash: light-dark(#5a5c66, #919aac);
+  --ink: light-dark(#212225, #f7f1e3);
+  --body: light-dark(#2e333a, #d9dee6);
+  --mute: light-dark(#4f596a, #a3adbd);
+  --ash: light-dark(#555a63, #909aac);
   --on-dark: var(--ink);
   --on-dark-mute: var(--mute);
 
   --accent: #365ea6; /* the logo dot: cobalt pen ink */
-  --accent-text: light-dark(#1d3f8f, #9db6ec);
+  --accent-text: light-dark(#15408f, #99b7ec);
   --accent-soft: light-dark(rgb(54 94 166 / 0.1), rgb(116 151 214 / 0.16));
   --accent-line: rgb(54 94 166 / 0.55);
   --accent-glow: rgb(54 94 166 / 0.3);
   /* The ink drawing in the hero: four strengths of the same cobalt ink, darkest first. */
   --pen-1: #113984;
   --pen-2: #365ea6;
-  --pen-3: #7497d6;
-  --pen-4: #b4c4e6;
+  --pen-3: #7397d6;
+  --pen-4: #b2c5e6;
 
-  --primary: #1d3f8f; /* white text on it: 9.7:1 */
-  --primary-hover: #183680;
+  --primary: #15408f; /* white text on it: 9.7:1 */
+  --primary-hover: #0f3780;
   --primary-pressed: #113984;
   --on-primary: #ffffff;
 
@@ -55,15 +58,27 @@
   --green: light-dark(#18794e, #5fd59e);
   --green-soft: light-dark(rgb(24 121 78 / 0.1), rgb(95 213 158 / 0.14));
   --yellow: light-dark(#8a5a00, #ffc94d);
-  --yellow-soft: light-dark(rgb(214 152 0 / 0.14), rgb(255 201 77 / 0.14));
+  --yellow-soft: light-dark(rgb(220 148 19 / 0.14), rgb(255 201 77 / 0.14));
   --violet: light-dark(#6941c6, #b9a4ff);
   --violet-soft: light-dark(rgb(105 65 198 / 0.1), rgb(185 164 255 / 0.14));
   --pink: light-dark(#b8306b, #ff8fb8);
   --pink-soft: light-dark(rgb(184 48 107 / 0.1), rgb(255 143 184 / 0.14));
 
-  --ring: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.08));
+  --ring: light-dark(rgb(47 40 23 / 0.08), rgb(255 255 255 / 0.08));
   --shadow-card: 0 0 0 1px var(--ring);
-  --shadow-float: 0 0 0 1px var(--ring), 0 40px 80px -32px rgb(0 0 0 / 0.35);
+  --shadow-float: 0 0 0 1px var(--ring), 0 40px 80px -32px rgb(var(--shadow-ink) / 0.35);
+  --shadow-knob: 0 0 0 1px var(--hairline-strong), 0 4px 12px rgb(var(--shadow-ink) / 0.2);
+  --shadow-lift: 0 1px 3px rgb(var(--shadow-ink) / 0.16);
+
+  /* The dark editor picture in the hero. Window controls keep the standard close, minimise and zoom colours. */
+  --window: #0b1220;
+  --window-bar: #131d2e;
+  --window-line: rgb(255 255 255 / 0.07);
+  --window-gutter: #8f97a5;
+  --window-glow: rgb(17 57 132 / 0.3);
+  --light-close: #ff5f57;
+  --light-min: #febc2e;
+  --light-zoom: #28c840;
 
   --font-display: 'SF Pro Display', -apple-system, BlinkMacSystemFont, system-ui, 'Segoe UI', Roboto,
     'Helvetica Neue', Arial, sans-serif;
@@ -142,9 +157,14 @@ body {
   font-size: var(--fs-body);
   line-height: 1.5;
   letter-spacing: var(--track-body);
+  overflow-x: clip;
+}
+
+/* Grayscale smoothing thins strokes. Dark text on paper keeps the normal, fuller rendering, so small text never
+   looks thin; only the light text on the dark picture is smoothed. */
+.dark {
   -webkit-font-smoothing: antialiased;
   -moz-osx-font-smoothing: grayscale;
-  overflow-x: clip;
 }
 
 ::selection {
@@ -195,6 +215,7 @@ svg {
 button {
   font: inherit;
   color: inherit;
+  white-space: nowrap; /* button labels never wrap */
 }
 
 code,
@@ -203,6 +224,7 @@ pre,
 .mono {
   font-family: var(--font-mono);
   font-feature-settings: normal;
+  font-variant-numeric: slashed-zero;
   letter-spacing: 0;
 }
 
@@ -246,15 +268,10 @@ pre,
   white-space: nowrap;
 }
 
-/* Section heading block: a short coloured label, a very large heading, one quiet paragraph. */
+/* Section heading block: a short coloured label, a very large heading, one quiet paragraph.
+   Left aligned on the same edge as the content under it, so every section shares one left line. */
 .head {
   max-width: 52rem;
-  margin-inline: auto;
-  text-align: center;
-}
-
-.head .lead {
-  margin-inline: auto;
 }
 
 .eyebrow {
@@ -474,6 +491,27 @@ pre,
   box-shadow: var(--shadow-card);
 }
 
+/* A highlight reaches a little past the letters on each side without moving them. */
+.hl {
+  margin-inline: -0.25em;
+  padding-inline: 0.25em;
+  border-radius: var(--r-xs);
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+/* Quoted text: the opening mark hangs in the margin, so the words line up with the text around them. */
+.hang {
+  text-indent: calc(-1 * var(--hang, 0.38em));
+}
+
+@supports (hanging-punctuation: first) {
+  .hang {
+    text-indent: 0;
+    hanging-punctuation: first last;
+  }
+}
+
 .inline-link {
   color: var(--accent-text);
 }
@@ -528,10 +566,10 @@ pre,
 /* More contrast: quiet text and hairlines step up, in both appearances. */
 @media (prefers-contrast: more) {
   :root {
-    --hairline: light-dark(#b9bbc1, #50525a);
-    --hairline-strong: light-dark(rgb(0 0 0 / 0.4), rgb(255 255 255 / 0.4));
-    --mute: light-dark(#3d4047, #cfd1d7);
-    --ash: light-dark(#474a52, #c0c2c8);
+    --hairline: light-dark(#bdbbb5, #4e535a);
+    --hairline-strong: light-dark(rgb(47 40 23 / 0.45), rgb(255 255 255 / 0.4));
+    --mute: light-dark(#3c4047, #ced1d7);
+    --ash: light-dark(#464a52, #bfc2c8);
   }
 }
 

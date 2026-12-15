@@ -224,6 +224,7 @@ const initial = upsertBlock(OWN_NOTES, first);
           div.append(p);
           if (i < parts.length - 1) {
             const b = document.createElement('mark');
+            b.className = 'hl';
             b.textContent = '[redacted]';
             div.append(b);
           }
@@ -623,17 +624,11 @@ const initial = upsertBlock(OWN_NOTES, first);
     margin-top: 1rem;
     padding: 0;
     border: 0;
-    outline: 0;
     resize: none;
     background: transparent;
     color: var(--body);
     font-size: 0.9375rem;
     line-height: 1.75;
-  }
-
-  .src:focus-visible {
-    box-shadow: inset 2px 0 0 var(--accent);
-    padding-left: 0.75rem;
   }
 
   .add {
@@ -674,7 +669,6 @@ const initial = upsertBlock(OWN_NOTES, first);
     flex: 1;
     min-width: 0;
     border: 0;
-    outline: 0;
     background: transparent;
     color: var(--ink);
     font-size: var(--fs-small);
@@ -758,7 +752,7 @@ const initial = upsertBlock(OWN_NOTES, first);
     height: var(--h, 0);
     border-radius: var(--r-md);
     background: var(--surface);
-    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+    box-shadow: var(--shadow-lift);
     transform: translate(var(--x, 0), var(--y, 0));
   }
 
@@ -805,7 +799,6 @@ const initial = upsertBlock(OWN_NOTES, first);
     padding-bottom: 1rem;
     font-size: 0.875rem;
     line-height: 1.7;
-    outline: 0;
   }
 
   .out :global(.ln) {
@@ -830,7 +823,7 @@ const initial = upsertBlock(OWN_NOTES, first);
 
   @keyframes arrive {
     from {
-      background-color: rgb(54 94 166 / 0.18);
+      background-color: color-mix(in srgb, var(--accent) 18%, transparent);
     }
   }
 
@@ -838,6 +831,7 @@ const initial = upsertBlock(OWN_NOTES, first);
     float: right;
     color: var(--mute);
     font-family: var(--font-text);
+    font-variant-numeric: normal;
     font-size: var(--fs-caption);
   }
 
@@ -853,8 +847,6 @@ const initial = upsertBlock(OWN_NOTES, first);
   }
 
   .out :global(mark) {
-    padding: 0 0.25rem;
-    border-radius: var(--r-xs);
     background: var(--yellow-soft);
     color: var(--yellow);
   }
