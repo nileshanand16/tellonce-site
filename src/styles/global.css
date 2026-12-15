@@ -37,6 +37,12 @@
   --accent-soft: light-dark(rgb(54 94 166 / 0.1), rgb(116 151 214 / 0.16));
   --accent-line: rgb(54 94 166 / 0.55);
   --accent-glow: rgb(54 94 166 / 0.3);
+  /* The ink drawing in the hero: four strengths of the same cobalt ink, darkest first. */
+  --pen-1: #113984;
+  --pen-2: #365ea6;
+  --pen-3: #7497d6;
+  --pen-4: #b4c4e6;
+
   --primary: #1d3f8f; /* white text on it: 9.7:1 */
   --primary-hover: #183680;
   --primary-pressed: #113984;

@@ -6,6 +6,7 @@
 import { render } from '../scripts/cli/render.js';
 import { upsertBlock } from '../scripts/cli/files.js';
 import { TERMINAL, WAITLIST_URL } from '../data/site.js';
+import InkScene from './InkScene.astro';
 
 const SOURCE = `# About me
 - Backend engineer. TypeScript and Go, on macOS.
@@ -53,8 +54,11 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
     </p>
   </div>
 
+  <div class="scene" data-reveal style="--stagger:4">
+    <InkScene />
+  </div>
+
   <div class="shot-wrap" data-reveal style="--stagger:5">
-    <div class="glow" aria-hidden="true"></div>
     <figure class="shot dark">
       <div class="titlebar" aria-hidden="true">
         <span class="lights"><i></i><i></i><i></i></span>
@@ -144,24 +148,19 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
     font-size: var(--fs-small);
   }
 
+  /* The ink drawing runs edge to edge under the promise; the product shot then rises out of its foot. */
+  .scene {
+    margin-top: 1.5rem;
+  }
+
   /* The product shot: a pool of blue light, and the window floating in it, cut off by the section's bottom edge. */
   .shot-wrap {
     position: relative;
     width: min(100% - 2 * var(--gutter), 68rem);
-    margin: clamp(4rem, 8vw, 6rem) auto 0;
+    margin: -2.5rem auto 0;
     perspective: 1800px;
   }
 
-  .glow {
-    position: absolute;
-    inset: -30% -20% 10%;
-    background:
-      radial-gradient(50% 45% at 50% 55%, rgb(54 94 166 / 0.2), transparent 70%),
-      radial-gradient(30% 30% at 25% 60%, rgb(54 94 166 / 0.12), transparent 70%),
-      radial-gradient(30% 30% at 78% 55%, rgb(116 151 214 / 0.14), transparent 70%);
-    filter: blur(60px);
-    pointer-events: none;
-  }
 
   .shot {
     position: relative;
