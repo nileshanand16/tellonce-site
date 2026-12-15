@@ -1,5 +1,5 @@
 ---
-// Get started: a short note from the maker, what a visitor can do today (nothing to install yet),
+// Get started: a short note from the maker, what a visitor can do today (try the demo; nothing to install yet),
 // and what launch looks like. The note is in the maker's own voice. Keep every sentence true, and do not repeat
 // what the hero and pricing already say (one file, keys kept out, free for early users).
 import { LEGAL, WAITLIST_URL } from '../data/site.js';
@@ -25,11 +25,14 @@ import { LEGAL, WAITLIST_URL } from '../data/site.js';
               Join early access
             </a>
           ) : (
-            <span class="pending">Early access opens soon</span>
+            <a class="btn btn-primary" href="#try">
+              Try it in your browser
+            </a>
           )
         }
         <a class="btn btn-secondary" href="#pricing">See what is free</a>
       </div>
+      {!WAITLIST_URL && <p class="pending soon">Early access opens soon</p>}
       <p class="nondev">Not a developer? Tell Once needs a terminal today.</p>
     </div>
   </div>
@@ -40,11 +43,14 @@ import { LEGAL, WAITLIST_URL } from '../data/site.js';
     padding-top: 0;
   }
 
-  /* The closing note: the maker's own words, left aligned, after a rule. */
-  .panel {
-    max-width: 46rem;
+  /* The closing note: the maker's own words, left aligned, after a rule as wide as every other divider. */
+  .wrap {
     padding-top: var(--section);
     border-top: 1px solid var(--hairline);
+  }
+
+  .panel {
+    max-width: 46rem;
   }
 
   .note {
@@ -69,6 +75,11 @@ import { LEGAL, WAITLIST_URL } from '../data/site.js';
     align-items: center;
     gap: 0.75rem 1.5rem;
     margin-top: 2rem;
+  }
+
+  /* Until early access opens, the closing button is the demo, and this line says what comes next. */
+  .soon {
+    margin-top: 0.75rem;
   }
 
   .nondev {
