@@ -4,41 +4,42 @@
      system appearance. There is no switch on the site.
    - Every colour is a token written with light-dark(), so a section marked .dark gets the dark values in either
      appearance. Components never hard-code colours.
-   - One accent, ember orange: the logo dot, your one file, the lines that carry it, and the main button.
-   - Neutrals are warm (paper in light, warm black in dark), never cool grey.
+   - Pen and ink: the page is writing paper, the text is blue-black ink, and the one accent is royal blue
+     fountain pen ink: the logo dot, your one file, the lines that carry it, and the main button.
+   - Neutrals are paper (warm cream in light) and inkwell (blue-black in dark), never flat grey.
    - Reading type is the system San Francisco, 17px, nothing under 13px. Mono only for files and commands.
    - The branching line from the logo (one point fanning out) is the signature shape: the sync story. */
 
 :root {
   color-scheme: light dark;
 
-  --canvas: light-dark(#f6f3ee, #0b0a09);
-  --surface: light-dark(#fffdfa, #161412);
-  --surface-2: light-dark(#f1ede6, #1e1b18);
-  --surface-3: light-dark(#e9e4db, #282420);
-  --surface-4: light-dark(#dfd9ce, #332e29);
-  --hairline: light-dark(#e4ddd2, #2e2a25);
+  --canvas: light-dark(#f4f1ea, #0e121b);
+  --surface: light-dark(#fbf9f4, #151a25);
+  --surface-2: light-dark(#ece8df, #1c222e);
+  --surface-3: light-dark(#e3ded3, #252c3a);
+  --surface-4: light-dark(#d8d2c5, #2f3747);
+  --hairline: light-dark(#dfd9cd, #2a3141);
   --hairline-soft: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.07));
   --hairline-strong: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.16));
-  --glass: light-dark(rgb(246 243 238 / 0.72), rgb(11 10 9 / 0.62));
+  --glass: light-dark(rgb(244 241 234 / 0.72), rgb(14 18 27 / 0.62));
   --glass-blur: blur(24px) saturate(180%);
   --shade: light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.3));
 
-  --ink: light-dark(#1c1917, #f6f3ee);
-  --body: light-dark(#2e2a26, #dcd6cd);
-  --mute: light-dark(#5f5850, #a8a097);
-  --ash: light-dark(#6b635b, #938b82);
+  --ink: light-dark(#1a2233, #f4f1ea);
+  --body: light-dark(#2a3245, #d9dce3);
+  --mute: light-dark(#525a6c, #a3aab7);
+  --ash: light-dark(#575f71, #8f97a5);
   --on-dark: var(--ink);
   --on-dark-mute: var(--mute);
 
-  --accent: #ff6b2c; /* the logo dot: ember, luminous on warm black */
-  --accent-text: light-dark(#b03c0a, #ff9a62);
-  --accent-soft: light-dark(rgb(255 107 44 / 0.12), rgb(255 107 44 / 0.16));
-  --accent-line: rgb(255 107 44 / 0.55);
-  --accent-glow: rgb(255 107 44 / 0.35);
-  --primary: #c2410c; /* white text on it: 5.2:1 */
-  --primary-hover: #b03a0a;
-  --primary-pressed: #9a3309;
+  --accent: #4a82f0; /* the logo dot: royal blue ink, bright on the inkwell */
+  --accent-text: light-dark(#1f4a9c, #8fb0ec);
+  --accent-soft: light-dark(rgb(31 74 156 / 0.1), rgb(74 130 240 / 0.16));
+  --accent-line: rgb(74 130 240 / 0.55);
+  --accent-glow: rgb(74 130 240 / 0.35);
+  --primary: #1f4a9c; /* white text on it: 8.3:1 */
+  --primary-hover: #1a3f86;
+  --primary-pressed: #153470;
   --on-primary: #ffffff;
 
   --blue: light-dark(#0a62b8, #6cc4ff);
@@ -141,7 +142,7 @@ body {
 }
 
 ::selection {
-  background: rgb(61 139 255 / 0.3);
+  background: rgb(74 130 240 / 0.3);
   color: var(--ink);
 }
 

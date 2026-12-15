@@ -30,8 +30,9 @@
   Premium and quiet: very large display type, a lot of space, real product pictures, motion that follows the scroll.
   The hero and the one-file story (`Story.astro`) are always dark (`.dark`); the rest follows the visitor's system
   appearance, with no switch on the site. Every colour is a `light-dark()` token; components never hard-code colours.
-  Neutrals are warm (paper in light, warm black in dark). No blue or violet accents: they read as a stock AI site.
-  One ember orange accent (the logo dot) for your one file, the lines that carry it, the main button and section labels.
+  Pen and ink: writing paper in light, a blue-black inkwell in dark, text in blue-black ink. No violet or neon
+  gradients: they read as a stock AI site. One royal blue ink accent (the logo dot) for your one file, the lines that
+  carry it, the main button and section labels. Keep it ink blue, never a bright tech blue.
   Each section opens with a short accent label and one large statement headline that is true of the product.
   Buttons are pill shaped and 44px tall. No icon tiles, no decorative gradients outside the hero glow.
   System San Francisco for all text: 17px reading size, nothing under 13px. System mono only for files and commands.
