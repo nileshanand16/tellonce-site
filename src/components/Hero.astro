@@ -5,7 +5,7 @@
 // you scroll, in browsers that support scroll-driven animation.
 import { render } from '../scripts/cli/render.js';
 import { upsertBlock } from '../scripts/cli/files.js';
-import { TERMINAL, TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
+import { TERMINAL, WAITLIST_URL } from '../data/site.js';
 
 const SOURCE = `# About me
 - Backend engineer. TypeScript and Go, on macOS.
@@ -49,7 +49,7 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
       <a class="more-link" href="#pricing">See pricing</a>
     </div>
     <p class="fine" data-reveal style="--stagger:4">
-      Not on sale yet. {TRIAL_DAYS} days free, then from ${TERMINAL.monthly} a month.
+      {TERMINAL.name} is free for early users. No card, no account.
     </p>
   </div>
 
@@ -156,9 +156,9 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
     position: absolute;
     inset: -30% -20% 10%;
     background:
-      radial-gradient(50% 45% at 50% 55%, rgb(61 139 255 / 0.55), transparent 70%),
-      radial-gradient(30% 30% at 25% 60%, rgb(61 139 255 / 0.3), transparent 70%),
-      radial-gradient(30% 30% at 78% 55%, rgb(130 100 255 / 0.3), transparent 70%);
+      radial-gradient(50% 45% at 50% 55%, rgb(255 107 44 / 0.5), transparent 70%),
+      radial-gradient(30% 30% at 25% 60%, rgb(255 107 44 / 0.28), transparent 70%),
+      radial-gradient(30% 30% at 78% 55%, rgb(255 176 64 / 0.24), transparent 70%);
     filter: blur(60px);
     pointer-events: none;
   }
@@ -168,7 +168,7 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
     margin: 0;
     overflow: hidden;
     border-radius: 16px 16px 0 0;
-    background: #0e0e11;
+    background: #110f0d;
     box-shadow:
       0 0 0 1px rgb(255 255 255 / 0.1),
       inset 0 1px 0 rgb(255 255 255 / 0.08),
@@ -202,7 +202,7 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
     height: 2.75rem;
     padding-inline: 1rem;
     border-bottom: 1px solid rgb(255 255 255 / 0.07);
-    background: #17171b;
+    background: #1a1815;
   }
 
   /* Window controls, picture only: the standard close, minimise and zoom colours. */
@@ -312,7 +312,7 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
   .pane li::before {
     content: counter(ln);
     padding-right: 1.125rem;
-    color: #5b5b63;
+    color: #8f877e;
     text-align: right;
   }
 

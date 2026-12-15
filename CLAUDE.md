@@ -13,7 +13,9 @@
 - Plan names on the site must match what the CLI prints (`PLAN_LABELS` in the CLI's `src/license.js`):
   **Terminal** is terminal tools only (Claude Code, Codex CLI, Gemini CLI); **Solo** adds Cursor and the ChatGPT
   version today, and VS Code Copilot, Antigravity and Windsurf once they are built. Never list an unbuilt tool as working.
-- The trial length here (`TRIAL_DAYS` in `src/data/site.js`) must match `TRIAL_DAYS` in the CLI.
+- Terminal is free for early users until paid plans open (`FREE_NOW` in `src/data/site.js`). The CLI must not end
+  free use before then: its 30 day trial (`TRIAL_DAYS` in the CLI) has to change before the CLI is published.
+- Founding prices when paid plans open: $5 Terminal, $10 Solo, $20 Solo supporter price (a Solo licence, not a plan).
 - The CLI's `BUY_URL` points at this site's `#pricing` section. If the site moves, update `BUY_URL` too.
 
 ## Tech stack
@@ -28,8 +30,9 @@
   Premium and quiet: very large display type, a lot of space, real product pictures, motion that follows the scroll.
   The hero and the one-file story (`Story.astro`) are always dark (`.dark`); the rest follows the visitor's system
   appearance, with no switch on the site. Every colour is a `light-dark()` token; components never hard-code colours.
-  One azure accent (the logo dot) for your one file, the lines that carry it, the main button and section labels.
-  Each section opens with a short blue label and one large statement headline that is true of the product.
+  Neutrals are warm (paper in light, warm black in dark). No blue or violet accents: they read as a stock AI site.
+  One ember orange accent (the logo dot) for your one file, the lines that carry it, the main button and section labels.
+  Each section opens with a short accent label and one large statement headline that is true of the product.
   Buttons are pill shaped and 44px tall. No icon tiles, no decorative gradients outside the hero glow.
   System San Francisco for all text: 17px reading size, nothing under 13px. System mono only for files and commands.
   All text passes 4.5:1 contrast in both appearances (check with `.claude/skills/apple-hig/scripts/contrast.mjs`

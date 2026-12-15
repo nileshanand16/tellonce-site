@@ -1,29 +1,20 @@
 ---
-// Pricing: the four plans from the licensing plan. The free trial is a wide banner (every plan starts with it), then
-// Terminal, Solo and Teams & Enterprise as cards. After them: how buying works, a folded status box (the one place
-// that lists what is built) and the launch offers. The questions live in Faq.astro.
-// Every number comes from site.js. Anything not built yet carries a "Soon" tag. A plan shows a button only once its
-// URL is set in site.js; until then it shows a plain status line that says when it opens.
+// Pricing: Terminal is free for early users today. Below it, the founding prices early users choose from when paid
+// plans open ($5, $10 or $20 a month). Then how it works, and a folded status box (the one place that lists what is
+// built). The questions live in Faq.astro.
+// Every number comes from site.js. Anything not built yet carries a "Soon" tag. Nothing can be bought yet, so the
+// founding prices show a plain status line, never a button.
 import {
-  BUY_SOLO_URL,
-  BUY_TERMINAL_URL,
   CONTACT_URL,
-  DEV_PASS_DISCOUNT,
-  DEV_PASS_FREE_MONTHS,
-  FOUNDING_SEATS,
-  PRICE_LIFETIME,
   PAYMENT_PROVIDER,
   PROOF,
-  STATUS_CHECKED,
   REFUND_DAYS,
   SOLO,
-  STUDENT_DISCOUNT,
+  STATUS_CHECKED,
+  SUPPORTER,
   TERMINAL,
   TOOLS,
   TOOLS_PLANNED,
-  TRIAL_DAYS,
-  WAITLIST_URL,
-  yearlySaving,
 } from '../data/site.js';
 
 const terminalTools = TOOLS.filter((t) => t.plan === 'Terminal').map((t) => t.name);
@@ -32,118 +23,58 @@ const list = (items: string[]) =>
   items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 
 type Feature = { text: string; soon?: boolean };
-type Plan = {
-  name: string;
-  soon?: boolean;
-  who: string;
-  price: string;
-  per?: string;
-  sub: string;
-  features: Feature[];
-  cta: { label: string; href?: string; primary?: boolean };
-  featured?: boolean;
-  trial?: boolean;
-};
+type Price = { name: string; who: string; price: string; features: Feature[]; featured?: boolean };
 
-const plans: Plan[] = [
-  {
-    name: 'Free trial',
-    who: 'Try everything in Terminal. No card, no account.',
-    price: '$0',
-    per: `for ${TRIAL_DAYS} days`,
-    sub: 'Then syncing pauses. Nothing is deleted.',
-    features: [
-      { text: list(terminalTools) },
-      { text: `Every ${TERMINAL.name} feature` },
-      { text: '1 computer' },
-    ],
-    cta: { label: 'Free at launch' },
-    trial: true,
-  },
+const free: Feature[] = [
+  { text: list(terminalTools) },
+  { text: 'Secret redaction and private sections' },
+  { text: 'Health check, history and undo' },
+  { text: 'Claude Code plugin' },
+];
+
+const prices: Price[] = [
   {
     name: TERMINAL.name,
-    who: 'Your terminal AI tools on one computer.',
+    who: 'Keep everything you use today.',
     price: `$${TERMINAL.monthly}`,
-    per: 'a month',
-    sub: `or $${TERMINAL.yearly} a year, save ${yearlySaving(TERMINAL)}%`,
-    features: [
-      { text: list(terminalTools) },
-      { text: 'Secret redaction and private sections' },
-      { text: 'Health check, history and undo' },
-      { text: 'Claude Code plugin' },
-      { text: `${TERMINAL.devices} computer` },
-    ],
-    cta: BUY_TERMINAL_URL
-      ? { label: `Buy ${TERMINAL.name}`, href: BUY_TERMINAL_URL, primary: true }
-      : { label: 'Checkout opens at launch' },
-    featured: true,
+    features: [{ text: `Everything in ${TERMINAL.name}` }, { text: `${TERMINAL.devices} computer` }],
   },
   {
     name: SOLO.name,
     who: 'Adds your editors and ChatGPT.',
     price: `$${SOLO.monthly}`,
-    per: 'a month',
-    sub: `or $${SOLO.yearly} a year, save ${yearlySaving(SOLO)}%`,
     features: [
       { text: `Everything in ${TERMINAL.name}` },
       { text: `${list(soloTools)} rules per project` },
       { text: 'A short copy for ChatGPT and Claude.ai' },
       { text: list(TOOLS_PLANNED), soon: true },
       { text: `Sync across ${SOLO.devices} computers`, soon: true },
-      { text: 'Profiles for work, personal and clients', soon: true },
       { text: 'Mac app, no terminal needed', soon: true },
     ],
-    cta: BUY_SOLO_URL
-      ? { label: `Buy ${SOLO.name}`, href: BUY_SOLO_URL }
-      : WAITLIST_URL
-        ? { label: `Join the ${SOLO.name} waitlist`, href: WAITLIST_URL }
-        : { label: 'Waitlist opens soon' },
+    featured: true,
   },
   {
-    name: 'Teams & Enterprise',
-    soon: true,
-    who: 'For companies, 3 people or more.',
-    price: 'Custom',
-    sub: 'Priced for your team.',
+    name: SUPPORTER.name,
+    who: 'Solo, and you fund what comes next.',
+    price: `$${SUPPORTER.monthly}`,
     features: [
-      { text: `Everything in ${SOLO.name}, for every person` },
-      { text: 'Shared rules that reach every member' },
-      { text: 'Locked rules, admin controls and change history' },
-      { text: 'SSO, audit log and self hosted sync' },
+      { text: `Everything in ${SOLO.name}` },
+      { text: 'Your name on the supporters list' },
+      { text: 'An early say in what gets built next' },
     ],
-    cta: CONTACT_URL ? { label: 'Contact us', href: CONTACT_URL } : { label: 'Contact opens soon' },
   },
 ];
 
-// How a person goes from nothing to a paid key. Commands are the CLI's real ones.
+// From nothing to using it, and what happens when paid plans open. Commands are the CLI's real ones.
 const steps = [
   { title: 'Install', text: 'One command in your terminal.', code: 'npm install -g tellonce', soon: true },
-  { title: `Use it free for ${TRIAL_DAYS} days`, text: 'No card and no account. Everything in Terminal works.' },
+  { title: 'Use it free', text: `Everything in ${TERMINAL.name}. No card and no account.` },
   {
-    title: 'Pick a plan here',
-    text: `Pay on this page through ${PAYMENT_PROVIDER}. Your licence key arrives by email.`,
+    title: 'Pick your founding price',
+    text: `When paid plans open, early users choose first: $${TERMINAL.monthly}, $${SOLO.monthly} or $${SUPPORTER.monthly} a month.`,
     soon: true,
   },
   { title: 'Add your key', text: 'Checked once, then it works offline.', code: 'tellonce activate YOUR-KEY' },
-];
-
-const offers = [
-  {
-    title: `Founding price: $${PRICE_LIFETIME} once.`,
-    text: `${TERMINAL.name} for life, for the first ${FOUNDING_SEATS} buyers.`,
-  },
-  {
-    title: `Dev Pass: ${DEV_PASS_FREE_MONTHS} months free.`,
-    text: `Then ${DEV_PASS_DISCOUNT}% off the rest of your first year, for active GitHub developers.`,
-  },
-  {
-    title: `${STUDENT_DISCOUNT}% off for students`,
-    text: 'with a school email or the GitHub Student Pack.',
-  },
-  {
-    title: `${REFUND_DAYS} day refund.`,
-    text: `Sold through ${PAYMENT_PROVIDER}, who handle payment, tax and receipts.`,
-  },
 ];
 
 const built = [
@@ -151,64 +82,59 @@ const built = [
   `${list(soloTools)} rules per project and the short copy for ChatGPT, for ${SOLO.name}`,
   'Health check, secret redaction, private sections and off the record mode',
   'Backups, undo, unsync and the Claude Code plugin',
-  `The ${TRIAL_DAYS} day trial and licence keys`,
+  'Licence keys, ready for when paid plans open',
 ];
 const notYet = [
-  'A public release. It is not on npm yet, and the source is not public.',
-  'Checkout. You cannot buy a plan yet.',
+  'A public release. It is not on npm yet.',
+  'Paid plans. Nothing can be bought yet.',
   `${list(TOOLS_PLANNED)} for ${SOLO.name}`,
   'Sync between computers, profiles and a Mac app',
   'Teams & Enterprise',
 ];
-
-const trial = plans.find((p) => p.trial)!;
-const paid = plans.filter((p) => !p.trial);
 ---
 
 <section class="section" id="pricing" aria-labelledby="pricing-title">
   <div class="wrap">
     <div class="head" data-reveal>
       <p class="eyebrow">Pricing</p>
-      <h2 class="title" id="pricing-title">{TRIAL_DAYS} days free. Then simple.</h2>
+      <h2 class="title" id="pricing-title">Free for early users.</h2>
       <p class="lead">
-        {`From $${TERMINAL.monthly} a month after the trial. ${TERMINAL.name} covers ${list(terminalTools)}. Using ${list(soloTools)} or ChatGPT? That is ${SOLO.name}.`}
+        {`${TERMINAL.name} is free for everyone who installs before paid plans open. ${list(terminalTools)}, every feature, no card, no account.`}
       </p>
     </div>
 
     <article class="trial" data-reveal>
       <div class="trial-main">
-        <h3>{trial.name}</h3>
-        <p class="trial-price"><span class="amount">{trial.price}</span> <span class="per">{trial.per}</span></p>
+        <h3>{TERMINAL.name}</h3>
+        <p class="trial-price"><span class="amount">$0</span> <span class="per">for early users</span></p>
       </div>
-      <p class="trial-who">{trial.who} {trial.sub}</p>
+      <p class="trial-who">Free until paid plans open. Then you choose your founding price before anyone else.</p>
       <ul class="trial-list">
-        {trial.features.map((f) => <li>{f.text}</li>)}
+        {free.map((f) => <li>{f.text}</li>)}
       </ul>
-      <span class="pending">{trial.cta.label}</span>
+      <span class="pending">Free at launch</span>
     </article>
+
+    <div class="later" data-reveal>
+      <h3 class="later-title">Later, you pick your founding price.</h3>
+      <p class="later-note">
+        Three prices, a month. Choose the one that fits how you use it. It stays yours for as long as you subscribe.
+      </p>
+    </div>
 
     <div class="plans" data-reveal>
       {
-        paid.map((p) => (
+        prices.map((p) => (
           <article class:list={['plan', p.featured && 'featured']}>
+            <p class="price">
+              <span class="amount">{p.price}</span>
+              <span class="per">a month</span>
+            </p>
             <div class="plan-top">
               <h3>{p.name}</h3>
-              {p.featured && <span class="badge pick">Start here</span>}
-              {p.soon && <span class="badge">Coming soon</span>}
             </div>
             <p class="who">{p.who}</p>
-            <p class="price">
-              <span class:list={['amount', !p.per && 'amount-word']}>{p.price}</span>
-              {p.per && <span class="per">{p.per}</span>}
-            </p>
-            <p class="sub">{p.sub}</p>
-            {p.cta.href ? (
-              <a class:list={['btn', p.cta.primary ? 'btn-primary' : 'btn-secondary']} href={p.cta.href}>
-                {p.cta.label}
-              </a>
-            ) : (
-              <span class="pending">{p.cta.label}</span>
-            )}
+            <span class="pending">Opens later</span>
             <ul>
               {p.features.map((f) => (
                 <li class:list={[f.soon && 'is-soon']}>
@@ -227,14 +153,24 @@ const paid = plans.filter((p) => !p.trial);
       }
     </div>
 
+    <p class="teams" data-reveal>
+      <strong>Teams &amp; Enterprise.</strong> Shared rules, admin controls and SSO for companies of 3 people or more.
+      {
+        CONTACT_URL ? (
+          <a href={CONTACT_URL}>Contact us</a>
+        ) : (
+          <span class="pending">Coming later</span>
+        )
+      }
+    </p>
+
     <div class="extras" data-reveal>
       <details class="more" id="buy">
         <summary class="more-line">
-          <span class="sub-h">Buying details</span>
-          <span class="more-note">How buying works, launch offers and refunds</span>
+          <span class="sub-h">How it works</span>
+          <span class="more-note">Free today, and what happens when paid plans open</span>
           <span class="more-toggle"><span class="when-closed">Show</span><span class="when-open">Hide</span></span>
         </summary>
-        <p class="buy-note">Not on sale yet. This is how it works from launch day.</p>
         <ol class="steps">
         {
           steps.map((st, i) => (
@@ -242,7 +178,7 @@ const paid = plans.filter((p) => !p.trial);
               <span class="step-n" aria-hidden="true">{i + 1}</span>
               <p class="step-title">
                 {st.title}
-                {st.soon && <span class="badge soon">At launch</span>}
+                {st.soon && <span class="badge soon">Later</span>}
               </p>
               <p class="step-text">{st.text}</p>
               {st.code && <code class="step-code">{st.code}</code>}
@@ -250,17 +186,9 @@ const paid = plans.filter((p) => !p.trial);
           ))
         }
       </ol>
-        <h4 class="offers-title">Launch offers <span class="badge">Coming soon</span></h4>
-        <p class="offers-note">Given as codes at checkout, once checkout opens.</p>
-        <ul class="offers">
-          {
-            offers.map((o) => (
-              <li>
-                <strong>{o.title}</strong> {o.text}
-              </li>
-            ))
-          }
-        </ul>
+        <p class="offers-note">
+          {`Paid plans are sold through ${PAYMENT_PROVIDER}, who handle payment, tax and receipts. Full refund within ${REFUND_DAYS} days of any payment.`}
+        </p>
       </details>
 
       <details class="status" id="status">
@@ -304,6 +232,39 @@ const paid = plans.filter((p) => !p.trial);
 </script>
 
 <style>
+  .later {
+    margin-top: 4.5rem;
+    margin-bottom: 1.5rem;
+    text-align: center;
+  }
+  .later-title {
+    margin: 0 0 0.5rem;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: var(--fs-heading);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--track-heading);
+  }
+  .later-note {
+    max-width: 34rem;
+    margin: 0 auto;
+    color: var(--mute);
+  }
+  .teams {
+    margin: 1.25rem 0 0;
+    color: var(--mute);
+    font-size: var(--fs-small);
+    text-align: center;
+  }
+  .teams strong {
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
+  }
+  .teams .pending,
+  .teams a {
+    margin-left: 0.5rem;
+  }
+
   /* The trial: one wide band above the plans, because every plan starts with it. */
   .trial {
     display: grid;
@@ -315,9 +276,10 @@ const paid = plans.filter((p) => !p.trial);
     gap: 0.5rem 3rem;
     margin-top: 3.5rem;
     padding: 1.5rem 2rem;
-    border: 1px solid var(--hairline);
+    border: 1px solid var(--accent-line);
     border-radius: var(--r-xl);
     background: var(--surface);
+    box-shadow: 0 24px 60px -32px var(--accent-glow);
   }
 
   .trial-main {
@@ -516,7 +478,7 @@ const paid = plans.filter((p) => !p.trial);
 
   .more-toggle {
     margin-left: auto;
-    color: var(--blue);
+    color: var(--accent-text);
     font-size: var(--fs-small);
     font-weight: var(--weight-medium);
   }
@@ -665,7 +627,7 @@ const paid = plans.filter((p) => !p.trial);
   }
 
   .status-more {
-    color: var(--blue);
+    color: var(--accent-text);
     font-size: var(--fs-small);
     font-weight: var(--weight-medium);
   }

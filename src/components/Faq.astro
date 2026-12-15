@@ -4,11 +4,10 @@
 import {
   LICENCE,
   PAYMENT_PROVIDER,
-  REMINDER_DAYS_LEFT,
   SOLO,
+  SUPPORTER,
   TERMINAL,
   TOOLS,
-  TRIAL_DAYS,
 } from '../data/site.js';
 
 const base = import.meta.env.BASE_URL.replace(/\/$/, '');
@@ -39,16 +38,16 @@ const faqs = [
     a: 'Run tellonce unsync. It takes its block out of every file, puts imported files back and deletes the files it created. Then uninstall it like any npm tool.',
   },
   {
-    q: 'What does the free trial cover?',
-    a: `${TRIAL_DAYS} days of everything in ${TERMINAL.name}: ${list(terminalTools)}. No card. ${list(soloTools)} and the short copy for ChatGPT and Claude.ai need ${SOLO.name}.`,
+    q: 'Is it really free?',
+    a: `Yes. ${TERMINAL.name} is free for everyone who installs before paid plans open: ${list(terminalTools)}, every feature. No card and no account. ${list(soloTools)} and the short copy for ChatGPT and Claude.ai are part of ${SOLO.name}.`,
   },
   {
-    q: 'What happens when the trial ends?',
-    a: `Nothing breaks and nothing is deleted. Your tools keep what was already synced. Only new syncing pauses until you add a key. From ${REMINDER_DAYS_LEFT} days before the end you see a one line reminder. tellonce unsync is never blocked.`,
+    q: 'Will it stay free?',
+    a: `Paid plans come later. When they open, early users pick their founding price first: $${TERMINAL.monthly}, $${SOLO.monthly} or $${SUPPORTER.monthly} a month. Nothing breaks if you do not pay. Your tools keep what was already synced, and tellonce unsync always works.`,
   },
   {
     q: 'Does the licence need the internet?',
-    a: `Once, to activate your key with ${PAYMENT_PROVIDER}. After that it works offline and checks again about every ${LICENCE.recheckDays} days when you are online. If it cannot check for ${LICENCE.offlineGraceDays} days, syncing pauses until you connect once. Only the key, a label naming your system type and an id for this copy of Tell Once are sent, never your file. Like any website, ${PAYMENT_PROVIDER} also sees your IP address.`,
+    a: `Not while it is free for you. Once paid plans open, it goes online once to activate your key with ${PAYMENT_PROVIDER}. After that it works offline and checks again about every ${LICENCE.recheckDays} days when you are online. If it cannot check for ${LICENCE.offlineGraceDays} days, syncing pauses until you connect once. Only the key, a label naming your system type and an id for this copy of Tell Once are sent, never your file. Like any website, ${PAYMENT_PROVIDER} also sees your IP address.`,
   },
   {
     q: `${TERMINAL.name} or ${SOLO.name}?`,

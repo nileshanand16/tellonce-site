@@ -1,13 +1,12 @@
 ---
 import Legal from '../layouts/Legal.astro';
 import {
-  FOUNDING_SEATS,
   LEGAL,
   PAYMENT_PROVIDER,
   REFUND_DAYS,
   SOLO,
   TERMINAL,
-  TRIAL_DAYS,
+  SUPPORTER,
 } from '../data/site.js';
 ---
 
@@ -19,7 +18,7 @@ import {
   <div class="callout">
     <p><strong>The short version</strong></p>
     <ul>
-      <li>Try {TERMINAL.name} free for {TRIAL_DAYS} days. No card needed.</li>
+      <li>{TERMINAL.name} is free for early users until paid plans open. No card needed.</li>
       <li>
         Your licence is for you. {TERMINAL.name} covers {TERMINAL.devices} computer, {SOLO.name} up to {SOLO.devices}.
       </li>
@@ -35,13 +34,13 @@ import {
     please do not use it.
   </p>
 
-  <h2>2. Free trial</h2>
+  <h2>2. Free for early users</h2>
   <p>
-    Your first {TRIAL_DAYS} days are free, with everything in {TERMINAL.name}: Claude Code, Codex CLI and Gemini CLI.
-    The trial starts the first time Tell Once checks your licence: your first sync or dry run, <code>tellonce license</code>,
-    or a Claude Code session with the plugin. When it ends, the app stops syncing new changes until you buy a
-    licence. Your files, backups and everything already synced into your tools stay exactly as they are, and you can
-    always remove Tell Once with <code>tellonce unsync</code>.
+    Everyone who installs Tell Once before paid plans open uses everything in {TERMINAL.name} for free: Claude Code,
+    Codex CLI and Gemini CLI. We will tell you before paid plans open. Then you can pick a founding price first:
+    ${TERMINAL.monthly}, ${SOLO.monthly} or ${SUPPORTER.monthly} a month. If you do not buy a licence, the app stops
+    syncing new changes. Your files, backups and everything already synced into your tools stay exactly as they are,
+    and you can always remove Tell Once with <code>tellonce unsync</code>.
   </p>
 
   <h2>3. Your licence</h2>
@@ -57,17 +56,14 @@ import {
       working until the end of the month you paid for. You get every update while your plan is active.
     </li>
     <li>
-      <strong>Yearly</strong> renews every year until you cancel. You can cancel at any time, and your licence keeps working
-      until the end of the year you paid for. You get every update while your plan is active.
-    </li>
-    <li>
-      {`Lifetime is ${TERMINAL.name}, paid once, and does not expire. It includes all future updates to ${TERMINAL.name} for as long as we make it. Lifetime is a founding offer, limited to the first ${FOUNDING_SEATS} buyers.`}
+      Your <strong>founding price</strong> stays the same for as long as your subscription stays active. If you cancel
+      and come back later, the price for new buyers applies.
     </li>
   </ul>
   <p>Please do not:</p>
   <ul>
     <li>Share, sell or publish your licence key.</li>
-    <li>Get around the trial or the licence check.</li>
+    <li>Get around the licence check.</li>
     <li>Copy, resell or redistribute Tell Once, except where its source licence or the law allows it.</li>
   </ul>
 
@@ -75,8 +71,8 @@ import {
   <p>
     Purchases are handled by {PAYMENT_PROVIDER}, which acts as the merchant of record. It takes your payment, adds any
     sales tax or VAT that applies where you live, and sends your receipt. Its own terms of sale also apply to your
-    purchase. Prices are shown in US dollars. We may change prices for new purchases. A change will never affect a
-    Lifetime licence you already own, and Yearly customers will hear from us before a new price applies at renewal.
+    purchase. Prices are shown in US dollars. We may change prices for new purchases. A change will never affect the
+    founding price of an active subscription.
   </p>
 
   <h2>5. Refunds</h2>
@@ -123,7 +119,7 @@ import {
   <h2>11. Changes to these terms</h2>
   <p>
     If we change these terms, we will update the date at the top. If a change is important, we will tell customers by
-    email before it applies. The terms in place when you bought a Lifetime licence keep applying to that licence.
+    email before it applies.
   </p>
 
   <h2>12. Law</h2>

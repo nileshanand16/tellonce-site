@@ -4,40 +4,41 @@
      system appearance. There is no switch on the site.
    - Every colour is a token written with light-dark(), so a section marked .dark gets the dark values in either
      appearance. Components never hard-code colours.
-   - One accent, azure blue: the logo dot, your one file, the lines that carry it, and the main button.
+   - One accent, ember orange: the logo dot, your one file, the lines that carry it, and the main button.
+   - Neutrals are warm (paper in light, warm black in dark), never cool grey.
    - Reading type is the system San Francisco, 17px, nothing under 13px. Mono only for files and commands.
    - The branching line from the logo (one point fanning out) is the signature shape: the sync story. */
 
 :root {
   color-scheme: light dark;
 
-  --canvas: light-dark(#f5f5f7, #000000);
-  --surface: light-dark(#ffffff, #141416);
-  --surface-2: light-dark(#f0f0f3, #1c1c1f);
-  --surface-3: light-dark(#e8e8ec, #26262a);
-  --surface-4: light-dark(#dedee3, #313136);
-  --hairline: light-dark(#e1e1e6, #2b2b30);
+  --canvas: light-dark(#f6f3ee, #0b0a09);
+  --surface: light-dark(#fffdfa, #161412);
+  --surface-2: light-dark(#f1ede6, #1e1b18);
+  --surface-3: light-dark(#e9e4db, #282420);
+  --surface-4: light-dark(#dfd9ce, #332e29);
+  --hairline: light-dark(#e4ddd2, #2e2a25);
   --hairline-soft: light-dark(rgb(0 0 0 / 0.06), rgb(255 255 255 / 0.07));
   --hairline-strong: light-dark(rgb(0 0 0 / 0.14), rgb(255 255 255 / 0.16));
-  --glass: light-dark(rgb(245 245 247 / 0.72), rgb(0 0 0 / 0.62));
+  --glass: light-dark(rgb(246 243 238 / 0.72), rgb(11 10 9 / 0.62));
   --glass-blur: blur(24px) saturate(180%);
   --shade: light-dark(rgb(0 0 0 / 0.04), rgb(0 0 0 / 0.3));
 
-  --ink: light-dark(#1d1d1f, #f5f5f7);
-  --body: light-dark(#2d2d31, #d6d6db);
-  --mute: light-dark(#5e5e66, #a1a1aa);
-  --ash: light-dark(#6c6c74, #8e8e96);
+  --ink: light-dark(#1c1917, #f6f3ee);
+  --body: light-dark(#2e2a26, #dcd6cd);
+  --mute: light-dark(#5f5850, #a8a097);
+  --ash: light-dark(#6b635b, #938b82);
   --on-dark: var(--ink);
   --on-dark-mute: var(--mute);
 
-  --accent: #3d8bff; /* the logo dot: azure, luminous on black */
-  --accent-text: light-dark(#1d5fd1, #6eaaff);
-  --accent-soft: light-dark(rgb(61 139 255 / 0.12), rgb(61 139 255 / 0.16));
-  --accent-line: rgb(61 139 255 / 0.55);
-  --accent-glow: rgb(61 139 255 / 0.35);
-  --primary: #1f66e5; /* white text on it: 5.1:1 */
-  --primary-hover: #1a5cd6;
-  --primary-pressed: #1652c0;
+  --accent: #ff6b2c; /* the logo dot: ember, luminous on warm black */
+  --accent-text: light-dark(#b03c0a, #ff9a62);
+  --accent-soft: light-dark(rgb(255 107 44 / 0.12), rgb(255 107 44 / 0.16));
+  --accent-line: rgb(255 107 44 / 0.55);
+  --accent-glow: rgb(255 107 44 / 0.35);
+  --primary: #c2410c; /* white text on it: 5.2:1 */
+  --primary-hover: #b03a0a;
+  --primary-pressed: #9a3309;
   --on-primary: #ffffff;
 
   --blue: light-dark(#0a62b8, #6cc4ff);
