@@ -21,18 +21,25 @@ const ogImage = new URL(`${base}/og.png`, Astro.site).href;
     <meta name="description" content={description} />
     <link rel="canonical" href={canonical} />
     <link rel="icon" type="image/svg+xml" href={`${base}/favicon.svg`} />
+    <link rel="apple-touch-icon" href={`${base}/apple-touch-icon.png`} />
     <meta name="color-scheme" content="light" />
     <meta name="theme-color" content="#f7f1e3" />
     <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Tell Once" />
+    <meta property="og:locale" content="en_US" />
     <meta property="og:title" content={title} />
     <meta property="og:description" content={description} />
     <meta property="og:url" content={canonical} />
     <meta property="og:image" content={ogImage} />
+    <meta property="og:image:type" content="image/png" />
     <meta property="og:image:width" content="1200" />
     <meta property="og:image:height" content="630" />
     <meta property="og:image:alt" content="Tell Once: tell your AI once, every tool remembers." />
     <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content={title} />
+    <meta name="twitter:description" content={description} />
     <meta name="twitter:image" content={ogImage} />
+    <meta name="twitter:image:alt" content="Tell Once: tell your AI once, every tool remembers." />
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

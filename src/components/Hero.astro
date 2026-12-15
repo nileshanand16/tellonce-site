@@ -55,11 +55,13 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
     </p>
   </div>
 
-  <div class="scene" data-reveal style="--stagger:4">
+  <!-- The drawing and the window overlap, so they fade in together as one group. -->
+  <div class="art" data-reveal style="--stagger:4">
+  <div class="scene">
     <InkScene />
   </div>
 
-  <div class="shot-wrap" data-reveal style="--stagger:5">
+  <div class="shot-wrap">
     <figure class="shot dark">
       <div class="titlebar" aria-hidden="true">
         <span class="lights"><i></i><i></i><i></i></span>
@@ -79,7 +81,7 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
                   {l.includes('[redacted]') ? (
                     <span>
                       {l.replace('[redacted]', '')}
-                      <mark>[redacted]</mark>
+                      <mark class="hl">[redacted]</mark>
                     </span>
                   ) : (
                     l
@@ -95,6 +97,7 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
         the section marked private is left out.
       </figcaption>
     </figure>
+  </div>
   </div>
 </section>
 
@@ -165,11 +168,11 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
     margin: 0;
     overflow: hidden;
     border-radius: 16px 16px 0 0;
-    background: #0c1220;
+    background: var(--window);
     box-shadow:
       0 0 0 1px rgb(255 255 255 / 0.1),
       inset 0 1px 0 rgb(255 255 255 / 0.08),
-      0 60px 120px -40px rgb(17 57 132 / 0.3);
+      0 60px 120px -40px var(--window-glow);
     transform-origin: 50% 100%;
   }
 
@@ -198,8 +201,8 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
     gap: 1.25rem;
     height: 2.75rem;
     padding-inline: 1rem;
-    border-bottom: 1px solid rgb(255 255 255 / 0.07);
-    background: #151c2e;
+    border-bottom: 1px solid var(--window-line);
+    background: var(--window-bar);
   }
 
   /* Window controls, picture only: the standard close, minimise and zoom colours. */
@@ -212,15 +215,15 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
     width: 12px;
     height: 12px;
     border-radius: 50%;
-    background: #ff5f57;
+    background: var(--light-close);
   }
 
   .lights i:nth-child(2) {
-    background: #febc2e;
+    background: var(--light-min);
   }
 
   .lights i:nth-child(3) {
-    background: #28c840;
+    background: var(--light-zoom);
   }
 
   /* The window's title: plain text, not tabs, because the two panes below are always both shown. */
@@ -245,6 +248,7 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
     display: grid;
     grid-template-columns: 1fr 1fr;
     font-family: var(--font-mono);
+    font-variant-numeric: slashed-zero;
     font-feature-settings: normal;
     font-size: clamp(0.8125rem, 1.05vw, 0.875rem);
     line-height: 1.75;
@@ -257,7 +261,7 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
   }
 
   .pane + .pane {
-    border-left: 1px solid rgb(255 255 255 / 0.07);
+    border-left: 1px solid var(--window-line);
     background: rgb(255 255 255 / 0.02);
   }
 
@@ -298,7 +302,7 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
   .pane li::before {
     content: counter(ln);
     padding-right: 1.125rem;
-    color: #8f97a5;
+    color: var(--window-gutter);
     text-align: right;
   }
 
@@ -315,8 +319,6 @@ const kind = (l: string) => (/\(private\)/.test(l) ? 'p' : /^#/.test(l) ? 'h' : 
   }
 
   .out mark {
-    padding: 0 0.25rem;
-    border-radius: 4px;
     background: var(--yellow-soft);
     color: var(--yellow);
   }

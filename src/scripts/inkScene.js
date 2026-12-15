@@ -325,7 +325,7 @@ export function buildScene(villages) {
     const c = (s) => `C${f(s[1].x)} ${f(s[1].y)} ${f(s[2].x)} ${f(s[2].y)} ${f(s[3].x)} ${f(s[3].y)}`;
     flow += `<path class="flow${r.main ? ' main' : ''}" pathLength="1" d="M${f(s0[0].x)} ${f(s0[0].y)}${c(s0)}${c(s1)}"/>`;
   }
-  layers.push(`<g class="river"><path class="water" d="${water}"/><path class="ripple" d="${ripples}"/><path class="bank" d="${banks}"/>${flow}</g>`);
+  layers.push(`<g class="river"><path class="water" d="${water}"/><path class="ripple" d="${ripples}"/><path class="bank" d="${banks}"/><g class="flows">${flow}</g></g>`);
 
   layers.push(`<g class="forest">${forest}</g>`);
 

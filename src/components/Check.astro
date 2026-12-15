@@ -68,6 +68,7 @@ for (const line of OUTPUT.split('\n')) {
               <li class={flagged[i + 1] ?? ''} data-line={i + 1}>
                 <span class="n" aria-hidden="true">{i + 1}</span>
                 <span class="t">{l || ' '}</span>
+                {flagged[i + 1] && <span class="flag">{flagged[i + 1] === 'warn' ? 'warning' : 'note'}</span>}
               </li>
             ))
           }
@@ -176,7 +177,7 @@ for (const line of OUTPUT.split('\n')) {
 
   .file li {
     display: grid;
-    grid-template-columns: 2.5rem 1fr;
+    grid-template-columns: 2.5rem minmax(0, 1fr) auto;
     padding-right: 0.875rem;
     color: var(--body);
     border-left: 2px solid transparent;
@@ -204,6 +205,22 @@ for (const line of OUTPUT.split('\n')) {
   .file .t {
     white-space: pre-wrap;
     overflow-wrap: anywhere;
+  }
+
+  /* The kind of finding in words, not only in colour. */
+  .flag {
+    padding-left: 0.75rem;
+    font-family: var(--font-text);
+    font-size: var(--fs-caption);
+    font-weight: var(--weight-medium);
+  }
+
+  .warn .flag {
+    color: var(--yellow);
+  }
+
+  .note .flag {
+    color: var(--blue);
   }
 
   .file li.warn {
