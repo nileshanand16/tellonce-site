@@ -1,0 +1,181 @@
+---
+// Questions: moved out of Pricing into their own section. Heading on the left, the list on the right.
+// Every answer must stay true of the CLI. Numbers come from site.js.
+import { LICENCE, PAYMENT_PROVIDER, PRICE_RANGE, TERMINAL, TOOLS } from '../data/site.js';
+
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const toolNames = TOOLS.map((t) => t.name);
+const list = (items: string[]) =>
+  items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
+
+const faqs = [
+  {
+    q: 'How is this different from Ruler or rulesync?',
+    a: 'They are free and copy your rules into each tool as they are. Tell Once also hides keys and private sections from the AI, checks your rules for clashes and old dates, and lets you undo any change.',
+  },
+  {
+    q: 'I already have a CLAUDE.md. What happens to it?',
+    a: 'tellonce init finds your CLAUDE.md, AGENTS.md and GEMINI.md and moves their text into your one context file. The first sync replaces them with the Tell Once block, and the originals are kept. tellonce unsync puts them back exactly as they were.',
+  },
+  {
+    q: 'Does it change files inside my repos?',
+    a: 'No. It only writes the files in your home folder that each tool reads for every project.',
+  },
+  {
+    q: 'Can I keep it out of some projects?',
+    a: 'Yes. Run tellonce projects off in a folder and Claude Code stops using your context there. Or turn it on only in the projects you choose. You can also turn it off for a single Claude Code session.',
+  },
+  {
+    q: 'How do I remove it?',
+    a: 'Run tellonce unsync. It takes its block out of every file, puts imported files back and deletes the files it created. Then uninstall it like any npm tool.',
+  },
+  {
+    q: 'Is it really free?',
+    a: `Yes. ${TERMINAL.name} is free for everyone who installs before paid plans open: ${list(toolNames)}, every feature. No card and no account.`,
+  },
+  {
+    q: 'Will it stay free?',
+    a: `Paid plans come later. When they open, early users pay the price they set, anywhere from $${PRICE_RANGE.min} to $${PRICE_RANGE.max} a month. Nothing breaks if you do not pay. Your tools keep what was already synced, and tellonce unsync always works.`,
+  },
+  {
+    q: 'Does the licence need the internet?',
+    a: `Not while it is free for you. Once paid plans open, it goes online once to activate your key with ${PAYMENT_PROVIDER}. After that it works offline and checks again about every ${LICENCE.recheckDays} days when you are online. If it cannot check for ${LICENCE.offlineGraceDays} days, syncing pauses until you connect once. Only the key, a label naming your system type and an id for this copy of Tell Once are sent, never your file. Like any website, ${PAYMENT_PROVIDER} also sees your IP address.`,
+  },
+  {
+    q: 'Is tax included?',
+    a: `${PAYMENT_PROVIDER} adds sales tax or VAT where the law requires it. You see the final amount before you pay.`,
+  },
+];
+---
+
+<section class="section faq" id="faq" aria-labelledby="faq-title">
+  <div class="wrap grid">
+    <div class="side" data-reveal>
+      <p class="eyebrow">Questions</p>
+      <h2 class="title" id="faq-title">Good to know.</h2>
+      <p class="legal">
+        The full details are in the <a class="inline-link" href={`${base}/terms/`}>terms</a> and the{' '}
+        <a class="inline-link" href={`${base}/privacy/`}>privacy policy</a>.
+      </p>
+    </div>
+
+    <div class="list" data-reveal>
+      {
+        faqs.map((f) => (
+          <details>
+            <summary>{f.q}</summary>
+            <p>{f.a}</p>
+          </details>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .faq {
+    padding-top: 0;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+    gap: 2rem 4rem;
+    align-items: start;
+  }
+
+  .side {
+    position: sticky;
+    top: calc(var(--nav) + 2rem);
+  }
+
+  .legal {
+    margin-top: 1rem;
+    color: var(--mute);
+    font-size: var(--fs-small);
+  }
+
+  .list {
+    border-top: 1px solid var(--hairline);
+  }
+
+  details {
+    border-bottom: 1px solid var(--hairline);
+  }
+
+  summary {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin-inline: -0.75rem;
+    padding: 1.125rem 0.75rem;
+    border-radius: var(--r-md);
+    color: var(--ink);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+    list-style: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: background-color 0.2s ease;
+  }
+
+  /* The row darkens the moment it is pressed, before it opens. */
+  summary:active {
+    background: var(--surface-2);
+    transition-duration: 0s;
+  }
+
+  summary::-webkit-details-marker {
+    display: none;
+  }
+
+  /* One plus sign that turns a quarter into a cross: the same mark opens and closes. */
+  summary::after {
+    content: '+';
+    flex: none;
+    color: var(--mute);
+    font-family: var(--font-mono);
+    font-size: 1.125rem;
+    font-weight: 400;
+    line-height: 1;
+    transition: transform 0.4s var(--spring);
+  }
+
+  details[open] summary::after {
+    transform: rotate(45deg);
+  }
+
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.45s var(--spring),
+      content-visibility 0.45s allow-discrete;
+  }
+
+  details[open]::details-content {
+    block-size: auto;
+  }
+
+  details p {
+    padding: 0 2.5rem 1.375rem 0;
+    color: var(--mute);
+    font-size: var(--fs-small);
+  }
+
+  @media (max-width: 56rem) {
+    .grid {
+      grid-template-columns: 1fr;
+    }
+
+    .side {
+      position: static;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    details p {
+      padding-right: 0;
+    }
+  }
+</style>

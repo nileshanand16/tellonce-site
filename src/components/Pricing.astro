@@ -1,625 +1,765 @@
 ---
+// Pricing: one plan only, Terminal. It is free for early users today. Below it, a slider where a visitor sets the
+// monthly price they would pay when paid plans open, anywhere in PRICE_RANGE. Then how it works, and a folded status
+// box. The site never names other plans, future tools or apps.
+// Nothing can be bought yet, so there is no buy button. The chosen price goes to the early access form once
+// WAITLIST_URL is set; until then a plain status line says so.
 import {
-  CONTACT_URL,
-  DEV_PASS_FREE_MONTHS,
-  FOUNDING_SEATS,
   PAYMENT_PROVIDER,
-  PRICE_LIFETIME,
-  PRICE_MONTHLY,
-  PRICE_YEARLY,
-  PRO_DEVICES,
-  PRO_MONTHLY,
-  PRO_YEARLY,
+  PRICE_RANGE,
+  PROOF,
   REFUND_DAYS,
-  STUDENT_DISCOUNT,
-  TEAM_MAX,
-  TEAM_MIN,
-  TEAM_MONTHLY,
-  TEAM_YEARLY_PER_MONTH,
-  TRIAL_DAYS,
+  STATUS_CHECKED,
+  TERMINAL,
+  TOOLS,
   WAITLIST_URL,
 } from '../data/site.js';
 
-// Plans and prices come from LICENSING_PLAN.md (private), sections 2, 2a and 2b. Never more than four plans here.
-const MONTHS = 12;
-const home = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
-const saving = (monthly: number, yearly: number) => Math.round((1 - yearly / (monthly * MONTHS)) * 100);
+const toolNames = TOOLS.map((t) => t.name);
+const list = (items: string[]) =>
+  items.length < 2 ? items.join('') : `${items.slice(0, -1).join(', ')} and ${items[items.length - 1]}`;
 
-const PLANS = [
-  {
-    id: 'personal',
-    name: 'Personal',
-    for: 'One person, one computer, in the terminal. Developers included.',
-    monthly: { price: `$${PRICE_MONTHLY}`, per: 'a month' },
-    yearly: { price: `$${PRICE_YEARLY}`, per: 'a year', note: `Save ${saving(PRICE_MONTHLY, PRICE_YEARLY)}%` },
-    points: ['Claude Code, Codex CLI, Gemini CLI', 'Secrets hidden, private sections', 'Health check, history and undo', 'Claude Code plugin', '1 device'],
-    status: 'launch',
-  },
-  {
-    id: 'pro',
-    name: 'Pro',
-    for: 'One person on several computers, every tool.',
-    monthly: { price: `$${PRO_MONTHLY}`, per: 'a month' },
-    yearly: { price: `$${PRO_YEARLY}`, per: 'a year', note: `Save ${saving(PRO_MONTHLY, PRO_YEARLY)}%` },
-    points: [
-      'Everything in Personal',
-      'Cursor, Antigravity, VS Code Copilot',
-      'Short version for ChatGPT and Claude.ai',
-      `Up to ${PRO_DEVICES} devices, kept in sync`,
-      'Profiles and the Mac app',
-    ],
-    status: 'soon',
-  },
-  {
-    id: 'team',
-    name: 'Team',
-    for: `Companies with ${TEAM_MIN} to ${TEAM_MAX} people.`,
-    monthly: { price: `$${TEAM_MONTHLY}`, per: 'per person, a month' },
-    yearly: { price: `$${TEAM_YEARLY_PER_MONTH}`, per: 'per person, a month', note: 'Billed yearly' },
-    points: ['Pro for everyone', 'Shared team rules in every tool', 'Rules members cannot edit', 'Add and remove people, change history'],
-    status: 'soon',
-  },
-  {
-    id: 'enterprise',
-    name: 'Enterprise',
-    for: `More than ${TEAM_MAX} people.`,
-    monthly: { price: 'Custom', per: 'yearly contract' },
-    yearly: { price: 'Custom', per: 'yearly contract' },
-    points: ['Everything in Team', 'Company login (SSO), user management', 'Audit log, self-hosted sync', 'Security review, invoices, priority support'],
-    status: 'contact',
-  },
+const free = [
+  list(toolNames),
+  'Secret redaction and private sections',
+  'Health check, history and undo',
+  'Claude Code plugin',
 ];
 
-function cta(status: string) {
-  if (status === 'contact') return { label: 'Contact us', href: CONTACT_URL || '#start' };
-  if (status === 'soon') return { label: 'Join the waitlist', href: WAITLIST_URL || '#start' };
-  return { label: `Start ${TRIAL_DAYS} days free`, href: WAITLIST_URL || '#start' };
-}
+// The early access form gets the choice as ?price=12 (Tally and most form tools read it into a hidden field).
+const pickUrl = (amount: number) =>
+  WAITLIST_URL ? `${WAITLIST_URL}${WAITLIST_URL.includes('?') ? '&' : '?'}price=${amount}` : '';
 
-const STATUS_LABEL: Record<string, string> = { launch: 'At launch', soon: 'Coming soon', contact: 'On request' };
+const { min, max, step, start } = PRICE_RANGE;
 
-const OFFERS = [
-  { title: 'Dev Pass', text: `${DEV_PASS_FREE_MONTHS} months free, then half price for the rest of your first year. We check your public GitHub.` },
-  { title: `${STUDENT_DISCOUNT}% off for students`, text: 'With a school email or the GitHub Student Pack.' },
-  { title: `${REFUND_DAYS} day refund`, text: `Not for you? Write within ${REFUND_DAYS} days of paying. Full refund, no questions.` },
-  { title: `Sold through ${PAYMENT_PROVIDER}`, text: 'They handle payment, tax and receipts. We never see your card.' },
+const steps = [
+  { title: 'Install', text: 'One command in your terminal.', code: 'npm install -g tellonce', soon: true },
+  { title: 'Use it free', text: `Everything in ${TERMINAL.name}. No card and no account.` },
+  {
+    title: 'Set your price',
+    text: `When paid plans open, early users pay what they set here, anywhere from $${min} to $${max} a month.`,
+    soon: true,
+  },
+  { title: 'Add your key', text: 'Checked once, then it works offline.', code: 'tellonce activate YOUR-KEY' },
 ];
 
-const FAQ = [
-  {
-    q: 'Can I buy it today?',
-    a: `Not yet. Join early access and you get one email when it is ready, with your ${TRIAL_DAYS} day trial. The prices on this page are the prices you will pay.`,
-  },
-  {
-    q: 'What does the free trial cover?',
-    a: `${TRIAL_DAYS} days in your terminal with Claude Code, Codex CLI and Gemini CLI, everything included, no card. Cursor, Antigravity, VS Code Copilot and the ChatGPT version are part of Pro.`,
-  },
-  {
-    q: 'What happens when the trial ends?',
-    a: 'Nothing breaks and nothing is deleted. Your tools keep what was already synced. Only new syncing pauses until you add a key. Removing Tell Once is never blocked.',
-  },
-  {
-    q: 'Does the licence need the internet?',
-    a: `Once, to check your key with ${PAYMENT_PROVIDER}. After that it works offline and checks again about once a week when you are online. Only the key is sent, never your file.`,
-  },
-  {
-    q: 'Personal or Pro?',
-    a: 'Personal is the terminal tools on one computer. Pick Pro if you use Cursor, Antigravity, VS Code Copilot or ChatGPT, work on more than one computer, or want the Mac app.',
-  },
-  {
-    q: 'Is tax included?',
-    a: `${PAYMENT_PROVIDER} adds sales tax or VAT where the law requires it. You see the final amount before you pay.`,
-  },
+const built = [
+  `The terminal tool (version ${PROOF.version}) for ${list(toolNames)}`,
+  'Health check, secret redaction, private sections and off the record mode',
+  'Backups, undo, unsync and the Claude Code plugin',
+  'Licence keys, ready for when paid plans open',
 ];
+const notYet = ['A public release. It is not on npm yet.', 'Paid plans. Nothing can be bought yet.'];
 ---
 
-<section id="pricing" class="section" aria-labelledby="pricing-title" data-pricing data-billing="yearly">
+<section class="section" id="pricing" aria-labelledby="pricing-title">
   <div class="wrap">
     <div class="head" data-reveal>
-      <div class="desk-head">
-        <h2 id="pricing-title">Every plan and every price. <em>Nothing hidden.</em></h2>
-        <p>
-          Free for {TRIAL_DAYS} days in your terminal: Claude Code, Codex CLI and Gemini CLI. Using Cursor, Antigravity,
-          VS Code Copilot or ChatGPT? That is Pro.
+      <p class="eyebrow">Pricing</p>
+      <h2 class="title" id="pricing-title">Free for early users.</h2>
+      <p class="lead">
+        {`${TERMINAL.name} is free for everyone who installs before paid plans open. ${list(toolNames)}, every feature, no card, no account.`}
+      </p>
+    </div>
+
+    <article class="trial" data-reveal>
+      <div class="trial-main">
+        <h3>{TERMINAL.name}</h3>
+        <p class="trial-price"><span class="amount">$0</span> <span class="per">for early users</span></p>
+      </div>
+      <p class="trial-who">Free until paid plans open. Then you pay the price you set below.</p>
+      <ul class="trial-list">
+        {free.map((f) => <li>{f}</li>)}
+      </ul>
+      <span class="pending">Free at launch</span>
+    </article>
+
+    <div class="setter" data-reveal data-setter>
+      <div class="setter-text">
+        <h3 class="setter-title">Later, you set the price.</h3>
+        <p class="setter-note">
+          {`Choose what ${TERMINAL.name} is worth to you, from $${min} to $${max} a month. You get the same thing at every price. It stays your price for as long as you subscribe.`}
         </p>
       </div>
-      <div class="billing" role="radiogroup" aria-label="Billing period">
-        <span class="billing-pill" aria-hidden="true"></span>
-        <button type="button" role="radio" aria-checked="false" data-billing-option="monthly">Monthly</button>
-        <button type="button" role="radio" aria-checked="true" data-billing-option="yearly">Yearly</button>
-      </div>
-    </div>
-
-    <div class="plans" data-reveal style="--stagger:1">
-      {
-        PLANS.map((plan) => {
-          const action = cta(plan.status);
-          return (
-            <article class:list={['plan', 'shine', `plan-${plan.status}`]} aria-labelledby={`plan-${plan.id}`}>
-              <div class="plan-top">
-                <p class="plan-name" id={`plan-${plan.id}`}>
-                  {plan.name}
-                </p>
-                <span class:list={['badge', `badge-${plan.status}`]}>{STATUS_LABEL[plan.status]}</span>
-              </div>
-              <p class="plan-for">{plan.for}</p>
-              <p class="price">
-                <span class="roll">
-                  <span class="amount m">{plan.monthly.price}</span>
-                  <span class="amount y">{plan.yearly.price}</span>
-                </span>
-                <span class="per m">{plan.monthly.per}</span>
-                <span class="per y">{plan.yearly.per}</span>
-              </p>
-              <p class="note">
-                <span class="y">{plan.yearly.note ?? ' '}</span>
-                <span class="m">{plan.status === 'contact' ? ' ' : 'Cancel any time'}</span>
-              </p>
-              <ul class="points">
-                {plan.points.map((point) => (
-                  <li>{point}</li>
-                ))}
-              </ul>
-              <a class:list={['btn', plan.status === 'launch' ? 'btn-primary' : 'btn-ghost']} href={action.href}>
-                {action.label}
-              </a>
-            </article>
-          );
-        })
-      }
-    </div>
-
-    <aside class="founding" data-reveal style="--stagger:2" aria-label="Founding offer">
-      <p class="founding-mark" aria-hidden="true"><i></i>Founding offer</p>
-      <p class="founding-text">
-        <strong>Personal for life, ${PRICE_LIFETIME} once.</strong> Only for the first {FOUNDING_SEATS} people, at launch.
-      </p>
-      <a class="founding-link" href={WAITLIST_URL || '#start'}>Get on the list <span aria-hidden="true">→</span></a>
-    </aside>
-
-    <ul class="offers" data-reveal style="--stagger:3">
-      {
-        OFFERS.map((item) => (
-          <li>
-            <p class="offer-title">{item.title}</p>
-            <p class="offer-text">{item.text}</p>
-          </li>
-        ))
-      }
-    </ul>
-
-    <div class="faq" data-reveal>
-      <h3>Questions about paying</h3>
-      <div class="faq-list">
+      <div class="setter-control">
+        <p class="setter-value" aria-hidden="true">
+          <span class="amount" data-price-out>${start}</span> <span class="per">a month</span>
+        </p>
+        <input
+          class="range"
+          type="range"
+          min={min}
+          max={max}
+          step={step}
+          value={start}
+          aria-label={`Your monthly price for ${TERMINAL.name}, in US dollars`}
+          aria-valuetext={`$${start} a month`}
+          data-price-in
+          style={`--fill:${((start - min) / (max - min)) * 100}%`}
+        />
+        <div class="range-ends" aria-hidden="true"><span>${min}</span><span>${max}</span></div>
         {
-          FAQ.map((item) => (
-            <details>
-              <summary>
-                {item.q}
-                <span class="plus" aria-hidden="true" />
-              </summary>
-              <p>{item.a}</p>
-            </details>
-          ))
+          WAITLIST_URL ? (
+            <a class="btn btn-primary" href={pickUrl(start)} data-price-link data-base={WAITLIST_URL}>
+              Save my price
+            </a>
+          ) : (
+            <span class="pending">Saving your price opens with early access</span>
+          )
         }
       </div>
-      <p class="terms">
-        The full details are in the <a class="link" href={`${home}terms/`}>terms</a> and the{' '}
-        <a class="link" href={`${home}privacy/`}>privacy policy</a>.
-      </p>
+    </div>
+
+    <div class="extras" data-reveal>
+      <details class="more" id="buy">
+        <summary class="more-line">
+          <span class="sub-h">How it works</span>
+          <span class="more-note">Free today, and what happens when paid plans open</span>
+          <span class="more-toggle"><span class="when-closed">Show</span><span class="when-open">Hide</span></span>
+        </summary>
+        <ol class="steps">
+        {
+          steps.map((st, i) => (
+            <li class="step">
+              <span class="step-n" aria-hidden="true">{i + 1}</span>
+              <p class="step-title">
+                {st.title}
+                {st.soon && <span class="badge soon">Later</span>}
+              </p>
+              <p class="step-text">{st.text}</p>
+              {st.code && <code class="step-code">{st.code}</code>}
+            </li>
+          ))
+        }
+      </ol>
+        <p class="offers-note">
+          {`Paid plans are sold through ${PAYMENT_PROVIDER}, who handle payment, tax and receipts. Full refund within ${REFUND_DAYS} days of any payment.`}
+        </p>
+      </details>
+
+      <details class="status" id="status">
+        <summary class="status-line">
+          <span class="status-q">What is built today, and what is still coming</span>
+          <span class="status-more"><span class="when-closed">Show the list</span><span class="when-open">Hide the list</span></span>
+        </summary>
+        <p class="status-date">Checked on {STATUS_CHECKED}.</p>
+        <div class="status-cols">
+          <div>
+            <h4 class="status-h">Built</h4>
+            <ul>{built.map((b) => <li>{b}</li>)}</ul>
+          </div>
+          <div>
+            <h4 class="status-h">Not yet</h4>
+            <ul>{notYet.map((b) => <li>{b}</li>)}</ul>
+          </div>
+        </div>
+        <p class="proof">
+          {PROOF.tests} automated tests passing on {PROOF.platforms} · {PROOF.dependencies} runtime dependencies · no
+          servers, accounts or analytics
+        </p>
+      </details>
     </div>
   </div>
 </section>
 
 <script>
-  // Monthly / Yearly: the pill slides and every price rolls to the other value.
-  const root = document.querySelector<HTMLElement>('[data-pricing]');
-  const options = [...(root?.querySelectorAll<HTMLButtonElement>('[data-billing-option]') ?? [])];
-  for (const option of options) {
-    option.addEventListener('click', () => {
-      root?.setAttribute('data-billing', option.dataset.billingOption ?? 'yearly');
-      for (const o of options) o.setAttribute('aria-checked', String(o === option));
-    });
-  }
+  // The price setter: keep the big number, the filled track and the form link in step with the slider.
+  document.querySelectorAll<HTMLElement>('[data-setter]').forEach((box) => {
+    const input = box.querySelector<HTMLInputElement>('[data-price-in]')!;
+    const out = box.querySelector('[data-price-out]')!;
+    const link = box.querySelector<HTMLAnchorElement>('[data-price-link]');
+    const update = () => {
+      const v = Number(input.value);
+      const min = Number(input.min);
+      const max = Number(input.max);
+      out.textContent = `$${v}`;
+      input.setAttribute('aria-valuetext', `$${v} a month`);
+      input.style.setProperty('--fill', `${((v - min) / (max - min)) * 100}%`);
+      if (link?.dataset.base) {
+        const url = new URL(link.dataset.base);
+        url.searchParams.set('price', String(v));
+        link.href = url.toString();
+      }
+    };
+    input.addEventListener('input', update);
+  });
+
+  // Links to #buy (hero, closing note) and #status (footer) open their folded box, on load or on click.
+  const openFolded = (hash: string) => {
+    const box = document.getElementById(hash.slice(1));
+    if (box instanceof HTMLDetailsElement && (hash === '#buy' || hash === '#status')) box.open = true;
+  };
+  openFolded(location.hash);
+  window.addEventListener('hashchange', () => openFolded(location.hash));
+  // A second click on the same link does not change the hash, so listen to the clicks too.
+  document.addEventListener('click', (e) => {
+    const a = (e.target as Element).closest?.('a[href$="#buy"], a[href$="#status"]');
+    if (a) openFolded(new URL((a as HTMLAnchorElement).href).hash);
+  });
 </script>
 
 <style>
-  .head {
+  .setter {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) minmax(0, 26rem);
+    align-items: center;
+    gap: 2rem 4rem;
+    margin-top: 1.5rem;
+    padding: 2.5rem;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-xl);
+    background: var(--surface);
+  }
+  .setter-title {
+    margin: 0 0 0.75rem;
+    color: var(--ink);
+    font-family: var(--font-display);
+    font-size: var(--fs-heading);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--track-heading);
+  }
+  .setter-note {
+    margin: 0;
+    color: var(--mute);
+  }
+  .setter-control {
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+  .setter-value {
+    margin: 0;
+    color: var(--ink);
+  }
+  .setter-value .amount {
+    font-variant-numeric: tabular-nums;
+  }
+  .range {
+    --fill: 33%;
+    width: 100%;
+    height: 44px;
+    margin: 0;
+    background: transparent;
+    cursor: pointer;
+    appearance: none;
+  }
+  .range::-webkit-slider-runnable-track {
+    height: 6px;
+    border-radius: var(--r-pill);
+    background: linear-gradient(to right, var(--accent) var(--fill), var(--surface-3) var(--fill));
+  }
+  .range::-moz-range-track {
+    height: 6px;
+    border-radius: var(--r-pill);
+    background: var(--surface-3);
+  }
+  .range::-moz-range-progress {
+    height: 6px;
+    border-radius: var(--r-pill);
+    background: var(--accent);
+  }
+  .range::-webkit-slider-thumb {
+    width: 28px;
+    height: 28px;
+    margin-top: -11px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--hairline-strong), 0 4px 12px rgb(0 0 0 / 0.18);
+    appearance: none;
+    transition: transform var(--press) var(--ease);
+  }
+  .range::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+    border: 0;
+    border-radius: 50%;
+    background: var(--surface);
+    box-shadow: 0 0 0 1px var(--hairline-strong), 0 4px 12px rgb(0 0 0 / 0.18);
+  }
+  .range:active::-webkit-slider-thumb {
+    transform: scale(1.08);
+  }
+  .range:focus-visible {
+    outline: 2px solid var(--accent-text);
+    outline-offset: 4px;
+    border-radius: var(--r-sm);
+  }
+  .range-ends {
+    display: flex;
+    justify-content: space-between;
+    margin-top: -0.5rem;
+    color: var(--mute);
+    font-size: var(--fs-small);
+  }
+  .setter-control .btn,
+  .setter-control .pending {
+    align-self: flex-start;
+    margin-top: 0.5rem;
+  }
+  @media (max-width: 56rem) {
+    .setter {
+      grid-template-columns: minmax(0, 1fr);
+      padding: 1.75rem;
+    }
+  }
+
+  /* The trial: one wide band above the plans, because every plan starts with it. */
+  .trial {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) auto;
+    grid-template-areas:
+      'main who cta'
+      'main list cta';
+    align-items: center;
+    gap: 0.5rem 3rem;
+    margin-top: 3.5rem;
+    padding: 1.5rem 2rem;
+    border: 1px solid var(--accent-line);
+    border-radius: var(--r-xl);
+    background: var(--surface);
+    box-shadow: 0 24px 60px -32px var(--accent-glow);
+  }
+
+  .trial-main {
+    grid-area: main;
+  }
+
+  .trial-price {
+    margin-top: 0.125rem;
+    color: var(--ink);
+  }
+
+  .trial-who {
+    grid-area: who;
+    color: var(--body);
+    font-size: var(--fs-small);
+  }
+
+  .trial-list {
+    grid-area: list;
     display: flex;
     flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 1rem 2rem;
+    gap: 0.25rem 1.25rem;
+    padding: 0;
+    list-style: none;
+    color: var(--mute);
+    font-size: var(--fs-caption);
   }
 
-  .billing {
-    position: relative;
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    margin-bottom: clamp(1.75rem, 4vw, 2.5rem);
-    padding: 3px;
-    border: 1px solid var(--line);
-    border-radius: 999px;
-    background: var(--win);
+  .trial-list li::before {
+    content: '✓';
+    margin-right: 0.375rem;
+    color: var(--green);
   }
 
-  .billing button {
-    position: relative;
-    z-index: 1;
-    min-width: 6rem;
-    min-height: 2.4rem;
-    border: 0;
-    background: none;
-    font: inherit;
-    font-size: 0.86rem;
-    font-weight: 500;
-    color: var(--muted);
-    cursor: pointer;
-    transition: color 0.25s;
+  .trial .pending {
+    grid-area: cta;
   }
 
-  .billing button[aria-checked='true'] {
-    color: #fff;
-  }
-
-  .billing-pill {
-    position: absolute;
-    inset: 3px auto 3px 3px;
-    width: calc(50% - 3px);
-    border-radius: 999px;
-    background: var(--ink);
-    translate: 100% 0;
-    transition: translate 0.45s var(--ease-spring);
-  }
-
-  [data-billing='monthly'] .billing-pill {
-    translate: 0 0;
-  }
-
+  /* The paid plans: one bordered table, columns divided by hairlines, like a file split into sections. */
   .plans {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 0.75rem;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    margin-top: 1rem;
+    overflow: hidden;
+    border: 1px solid var(--hairline);
+    border-radius: var(--r-xl);
+    background: var(--surface);
   }
 
   .plan {
-    position: relative;
     display: flex;
     flex-direction: column;
-    gap: 0.5rem;
-    padding: 1.5rem 1.4rem;
-    border-radius: var(--radius);
-    background: var(--win);
-    box-shadow: var(--shadow-win);
+    padding: 2rem;
   }
 
-  .plan-launch {
-    box-shadow:
-      0 0 0 1.5px var(--ink),
-      var(--shadow-win);
+  .plan + .plan {
+    border-left: 1px solid var(--hairline);
   }
 
   .plan-top {
     display: flex;
+    flex-wrap: wrap;
     align-items: center;
-    justify-content: space-between;
-    gap: 0.5rem;
+    gap: 0.5rem 0.75rem;
   }
 
-  .plan-name {
-    font-weight: 600;
-    font-size: 1.05rem;
-    letter-spacing: -0.02em;
+  .plan h3,
+  .trial h3 {
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    letter-spacing: -0.01em;
   }
 
-  .badge {
-    padding: 0.12rem 0.5rem;
-    border-radius: 999px;
-    font-size: 0.7rem;
-    font-weight: 500;
-    white-space: nowrap;
+
+  .pick {
+    background: var(--accent-soft);
+    color: var(--accent-text);
   }
 
-  .badge-launch {
-    background: var(--ink);
-    color: #fff;
-  }
-
-  .badge-soon,
-  .badge-contact {
-    border: 1px solid var(--line);
-    color: var(--muted);
-  }
-
-  .plan-for {
-    min-height: 2.6em;
-    font-size: 0.86rem;
-    color: var(--muted);
+  .who {
+    margin-top: 0.5rem;
+    min-height: 3em;
+    color: var(--mute);
+    font-size: var(--fs-small);
   }
 
   .price {
     display: flex;
     align-items: baseline;
-    gap: 0.4rem;
-    margin-top: 0.5rem;
-  }
-
-  /* Both prices sit in one slot; the active one rolls in. */
-  .roll {
-    position: relative;
-    display: inline-grid;
-    overflow: hidden;
+    gap: 0.375rem;
+    margin-top: 1.25rem;
+    color: var(--ink);
   }
 
   .amount {
-    grid-area: 1 / 1;
-    font-size: clamp(2rem, 3.2vw, 2.6rem);
-    font-weight: 600;
-    letter-spacing: -0.05em;
-    line-height: 1.05;
-    font-variant-numeric: tabular-nums;
-    transition:
-      translate 0.5s var(--ease-out),
-      opacity 0.3s;
+    font-family: var(--font-display);
+    font-size: 3rem;
+    font-weight: var(--weight-bold);
+    line-height: 1;
+    letter-spacing: var(--track-title);
   }
 
-  .per,
-  .note > span {
-    font-size: 0.84rem;
-    color: var(--muted);
+  .trial .amount {
+    font-size: 2.25rem;
   }
 
-  .note {
+  .amount-word {
+    font-size: 2.5rem;
+  }
+
+  .per {
+    color: var(--mute);
+    font-size: var(--fs-small);
+  }
+
+  .sub {
+    margin-top: 0.5rem;
+    min-height: 1.5em;
+    color: var(--ash);
+    font-size: var(--fs-caption);
+  }
+
+  .plan .btn,
+  .plan .pending {
+    align-self: flex-start;
+    margin-top: 1.5rem;
+  }
+
+  .plan ul {
     display: grid;
-    min-height: 1.3em;
+    gap: 0.75rem;
+    margin-top: 1.75rem;
+    padding: 1.75rem 0 0;
+    border-top: 1px solid var(--hairline);
+    list-style: none;
+    font-size: var(--fs-small);
   }
 
-  .note > span {
-    grid-area: 1 / 1;
-    transition: opacity 0.3s;
+  .plan li {
+    display: grid;
+    grid-template-columns: 1rem minmax(0, 1fr);
+    gap: 0.625rem;
+    color: var(--body);
   }
 
-  .note .y {
-    color: var(--ok);
-    font-weight: 500;
+  .tick {
+    margin-top: 0.3em;
+    fill: none;
+    stroke: var(--green);
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
   }
 
-  [data-billing='yearly'] .m,
-  [data-billing='monthly'] .y {
-    opacity: 0;
+  .is-soon {
+    color: var(--mute);
   }
 
-  [data-billing='yearly'] .per.m,
-  [data-billing='monthly'] .per.y {
+  .is-soon .tick {
+    stroke: var(--ash);
+  }
+
+  .soon {
+    margin-left: 0.375rem;
+    vertical-align: 0.1em;
+  }
+
+  /* Buying details: one folded box with the four steps (numbered, because they are a sequence) and the offers. */
+  .more-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 0.25rem 1rem;
+    cursor: pointer;
+    list-style: none;
+    -webkit-tap-highlight-color: transparent;
+  }
+
+  .more-line::-webkit-details-marker {
     display: none;
   }
 
-  [data-billing='yearly'] .amount.m {
-    translate: 0 -100%;
-  }
-
-  [data-billing='monthly'] .amount.y {
-    translate: 0 100%;
-  }
-
-  .points {
-    display: grid;
-    gap: 0.45rem;
-    margin: 0.75rem 0 1.25rem;
-    padding: 0.9rem 0 0;
-    list-style: none;
-    border-top: 1px solid var(--line-soft);
-    font-size: 0.86rem;
-    color: var(--ink-2);
-  }
-
-  .points li {
-    display: flex;
-    gap: 0.5rem;
-  }
-
-  .points li::before {
-    content: '';
-    flex: none;
-    width: 14px;
-    height: 14px;
-    margin-top: 0.18rem;
-    background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='m3.5 8.5 3 3 6-7' fill='none' stroke='%230c0c0d' stroke-width='1.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center / contain no-repeat;
-  }
-
-  .plan .btn {
-    margin-top: auto;
-    width: 100%;
-  }
-
-  .founding {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 0.75rem 1.5rem;
-    margin-top: 0.75rem;
-    padding: 1rem 1.25rem;
-    border-radius: var(--radius);
-    background:
-      repeating-linear-gradient(-45deg, rgb(12 12 13 / 0.045) 0 1px, transparent 1px 7px),
-      var(--win);
-    box-shadow: 0 0 0 1px var(--line);
-  }
-
-  .founding-mark {
-    display: inline-flex;
-    align-items: center;
-    gap: 0.45rem;
-    padding: 0.2rem 0.6rem;
-    border-radius: 999px;
-    background: var(--ink);
-    color: #fff;
-    font-size: 0.74rem;
-    font-weight: 500;
-  }
-
-  .founding-mark i {
-    width: 6px;
-    height: 6px;
-    border-radius: 50%;
-    background: var(--signal);
-  }
-
-  .founding-text {
-    flex: 1;
-    min-width: 16rem;
-    font-size: 0.92rem;
-    color: var(--muted);
-  }
-
-  .founding-text strong {
+  .more-line .sub-h {
     color: var(--ink);
-    font-weight: 600;
   }
 
-  .founding-link {
-    font-size: 0.9rem;
-    font-weight: 500;
+  .more-note {
+    color: var(--mute);
+    font-size: var(--fs-small);
   }
 
-  .founding-link span {
-    display: inline-block;
-    transition: translate 0.25s var(--ease-out);
+  .more-toggle {
+    margin-left: auto;
+    color: var(--accent-text);
+    font-size: var(--fs-small);
+    font-weight: var(--weight-medium);
   }
 
-  .founding-link:hover span {
-    translate: 3px 0;
+  .more[open] .when-closed,
+  .more:not([open]) .when-open {
+    display: none;
   }
 
-  .offers {
+  /* Sub headings inside Pricing: the same style as the plan names. */
+  .sub-h,
+  .offers-title,
+  .status-q {
+    font-family: var(--font-display);
+    font-size: 1.1875rem;
+    font-weight: var(--weight-semibold);
+    letter-spacing: -0.01em;
+  }
+
+
+  .buy-note {
+    margin-top: 1.25rem;
+    color: var(--mute);
+    font-size: var(--fs-small);
+  }
+
+  .steps {
     display: grid;
     grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 1.5rem;
-    margin: clamp(2.5rem, 5vw, 3.5rem) 0 0;
+    gap: 1.25rem;
+    margin-top: 1.5rem;
     padding: 0;
     list-style: none;
   }
 
-  .offers li {
-    padding-top: 1rem;
-    border-top: 1px solid var(--line);
+  .step {
+    padding: 1.25rem;
+    border-radius: var(--r-lg);
+    background: var(--surface-2);
   }
 
-  .offer-title {
-    font-weight: 600;
-    font-size: 0.95rem;
-  }
-
-  .offer-text {
-    margin-top: 0.3rem;
-    font-size: 0.88rem;
-    color: var(--muted);
-  }
-
-  .faq {
+  .step-n {
     display: grid;
-    grid-template-columns: minmax(0, 0.6fr) minmax(0, 1.4fr);
-    gap: 1rem 3rem;
-    margin-top: clamp(3.5rem, 7vw, 5rem);
+    place-items: center;
+    width: 1.75rem;
+    height: 1.75rem;
+    border-radius: 50%;
+    background: var(--surface);
+    color: var(--ink);
+    font-family: var(--font-rounded);
+    font-size: var(--fs-caption);
+    font-weight: var(--weight-semibold);
   }
 
-  .faq h3 {
-    font-size: 1.35rem;
-    letter-spacing: -0.03em;
+  .step-title {
+    margin-top: 1rem;
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
   }
 
-  .faq-list {
-    border-top: 1px solid var(--line);
+  .step-title .badge {
+    margin-left: 0.375rem;
   }
 
-  details {
-    border-bottom: 1px solid var(--line);
+  .step-text {
+    margin-top: 0.375rem;
+    color: var(--mute);
+    font-size: var(--fs-small);
   }
 
-  summary {
+  .step-code {
+    display: inline-block;
+    max-width: 100%;
+    overflow-x: auto;
+    white-space: nowrap;
+    margin-top: 0.875rem;
+    padding: 0.3125rem 0.625rem;
+    border-radius: var(--r-sm);
+    background: var(--surface);
+    color: var(--ink);
+    font-size: var(--fs-caption);
+  }
+
+  /* The small print: launch offers, then the folded status box, full width. */
+  .extras {
+    display: grid;
+    gap: 1.25rem;
+    margin-top: 1.25rem;
+  }
+
+  .more,
+  .status {
+    padding: 1.75rem;
+    border-radius: var(--r-lg);
+    background: var(--surface);
+    box-shadow: var(--shadow-card);
+  }
+
+  .offers-title {
+    margin-top: 2rem;
     display: flex;
-    justify-content: space-between;
+    flex-wrap: wrap;
     align-items: center;
-    gap: 1rem;
-    min-height: 3.5rem;
-    font-weight: 500;
+    gap: 0.625rem;
+  }
+
+  .offers-note {
+    margin-top: 0.25rem;
+    color: var(--ash);
+    font-size: var(--fs-caption);
+  }
+
+  .offers {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem 2.5rem;
+    margin-top: 1.25rem;
+    padding: 0;
+    list-style: none;
+    color: var(--mute);
+    font-size: var(--fs-small);
+  }
+
+  .offers strong {
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
+  }
+
+  .status-line {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.5rem 1rem;
     cursor: pointer;
     list-style: none;
+    -webkit-tap-highlight-color: transparent;
   }
 
-  summary::-webkit-details-marker {
+  .status-line::-webkit-details-marker {
     display: none;
   }
 
-  .plus {
-    position: relative;
-    flex: none;
-    width: 12px;
-    height: 12px;
+  .status-q {
+    color: var(--ink);
   }
 
-  .plus::before,
-  .plus::after {
-    content: '';
-    position: absolute;
-    inset: 5px 0 auto;
-    height: 1.5px;
-    border-radius: 1px;
-    background: var(--muted);
-    transition: rotate 0.3s var(--ease-out);
+  .status-more {
+    color: var(--accent-text);
+    font-size: var(--fs-small);
+    font-weight: var(--weight-medium);
   }
 
-  .plus::after {
-    rotate: 90deg;
+  .status[open] .when-closed,
+  .status:not([open]) .when-open {
+    display: none;
   }
 
-  details[open] .plus::after {
-    rotate: 0deg;
+  /* Folded boxes unfold downwards and fold back up the same way, in browsers that can animate to auto height.
+     Elsewhere they simply open. */
+  details::details-content {
+    block-size: 0;
+    overflow: clip;
+    transition:
+      block-size 0.45s var(--spring),
+      content-visibility 0.45s allow-discrete;
   }
 
-  details p {
-    padding-bottom: 1.1rem;
-    max-width: 38rem;
-    color: var(--muted);
+  details[open]::details-content {
+    block-size: auto;
   }
 
-  details[open] p {
-    animation: open 0.4s var(--ease-out);
+  .status-date {
+    margin-top: 1rem;
+    color: var(--ash);
+    font-size: var(--fs-caption);
   }
 
-  @keyframes open {
-    from {
-      opacity: 0;
-      translate: 0 -4px;
-    }
+  .status-cols {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1.25rem 2rem;
+    margin-top: 1rem;
   }
 
-  .terms {
-    grid-column: 2;
-    font-size: 0.85rem;
-    color: var(--muted);
+  .status-h {
+    color: var(--mute);
+    font-size: var(--fs-caption);
+    font-weight: var(--weight-semibold);
+  }
+
+  .status ul {
+    display: grid;
+    gap: 0.375rem;
+    margin-top: 0.5rem;
+    padding-left: 1.1rem;
+    color: var(--body);
+    font-size: var(--fs-small);
+  }
+
+  .proof {
+    margin-top: 1.25rem;
+    padding-top: 1rem;
+    border-top: 1px solid var(--hairline);
+    color: var(--ash);
+    font-size: var(--fs-caption);
   }
 
   @media (max-width: 64rem) {
-    .plans,
-    .offers {
+    .plans {
+      grid-template-columns: 1fr;
+      max-width: 34rem;
+    }
+
+    .plan + .plan {
+      border-left: 0;
+      border-top: 1px solid var(--hairline);
+    }
+
+    .trial {
+      grid-template-columns: 1fr;
+      grid-template-areas: 'main' 'who' 'list' 'cta';
+      max-width: 34rem;
+      gap: 0.75rem;
+    }
+
+    .who,
+    .sub {
+      min-height: 0;
+    }
+
+    .steps {
       grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
   }
 
-  @media (max-width: 52rem) {
-    .faq {
-      grid-template-columns: minmax(0, 1fr);
+  @media (max-width: 40rem) {
+    .steps,
+    .offers,
+    .status-cols {
+      grid-template-columns: 1fr;
     }
-    .terms {
-      grid-column: 1;
-    }
-  }
 
-  @media (max-width: 34rem) {
-    .plans,
-    .offers {
-      grid-template-columns: minmax(0, 1fr);
+    .plan,
+    .trial {
+      padding: 1.5rem;
     }
   }
 </style>

@@ -1,0 +1,480 @@
+---
+// The demo's Terminal mode: runs tellonce commands on the same file as the editor (Try.astro), in the browser.
+// Messages follow the CLI's own templates and come from the same copied code (src/scripts/cli/).
+const chips = [
+  'status',
+  'add rules "Reply in British English"',
+  'add about "Stripe key: sk_live_51Hx9f2AkQ8vT3"',
+  'check',
+  'unsync',
+  'sync',
+];
+---
+
+<div class="term" data-term>
+  <div class="screen mono" data-screen>
+    <div class="lines" data-lines role="log" aria-live="polite" aria-label="Terminal output"></div>
+    <form class="prompt" data-form>
+      <label class="ps" for="term-input">~ $</label>
+      <input id="term-input" data-input autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="tellonce help" />
+    </form>
+  </div>
+  <div class="chips" aria-label="Commands to try">
+    {
+      chips.map((c) => (
+        <button class="chip mono" type="button" data-cmd={`tellonce ${c}`}>
+          {c}
+        </button>
+      ))
+    }
+    <button class="clear" type="button" data-clear>Clear <kbd class="key">^L</kbd></button>
+  </div>
+</div>
+
+<script>
+  import { render } from '../scripts/cli/render.js';
+  import { addBullet, contentLines, normFact, parse, resolveSection, SECTIONS, serialize } from '../scripts/cli/context.js';
+  import { check } from '../scripts/cli/check.js';
+  import { mask, scanLine } from '../scripts/cli/secrets.js';
+  import { estimateTokens } from '../scripts/cli/util.js';
+  import { CLI_VERSION, HELP } from '../data/help.js';
+
+  type Tone = '' | 'dim' | 'ok' | 'warn' | 'bad' | 'b' | 'ps' | 'info' | 'note';
+  type Seg = [string, Tone?];
+  type Line = Seg[];
+  type Finding = { type: string; level: 'error' | 'warn' | 'info'; line?: number; message: string };
+
+  const CONTEXT = '~/.tellonce/context.md';
+  const TOOLS = [
+    { label: 'Claude Code', file: '~/.claude/CLAUDE.md', own: true },
+    { label: 'Codex', file: '~/.codex/AGENTS.md', own: false },
+    { label: 'Gemini CLI', file: '~/.gemini/GEMINI.md', own: false },
+  ];
+  const SECTION_KEYS = SECTIONS.map((s: { key: string }) => s.key).join(', ');
+  const NOT_HERE = new Set([
+    'init', 'import', 'replace', 'remove', 'edit', 'export', 'projects', 'session',
+    'private', 'restore', 'targets', 'license', 'activate', 'deactivate',
+  ]);
+  const MAX_LINES = 400;
+
+  const root = document.querySelector<HTMLElement>('[data-term]');
+
+  if (root) {
+    const screen = root.querySelector<HTMLElement>('[data-screen]')!;
+    const linesEl = root.querySelector<HTMLElement>('[data-lines]')!;
+    const form = root.querySelector<HTMLFormElement>('[data-form]')!;
+    const input = root.querySelector<HTMLInputElement>('[data-input]')!;
+
+    // Mirror of the demo's file. The demo owns it; we send it changes.
+    let text = document.querySelector<HTMLTextAreaElement>('[data-src]')?.value ?? '';
+    let linked = true;
+    const typed: string[] = [];
+    let back = 0;
+
+    document.addEventListener('tellonce:state', (e) => {
+      const d = (e as CustomEvent<{ text: string; linked: boolean }>).detail;
+      text = d.text;
+      linked = d.linked;
+    });
+    const send = (detail: { text?: string; linked?: boolean }) =>
+      document.dispatchEvent(new CustomEvent('tellonce:command', { detail }));
+    send({});
+
+    const plain = (s: string, tone: Tone = ''): Line[] => s.replace(/\n$/, '').split('\n').map((l) => [[l, tone]]);
+    const count = (f: Finding[], level: string) => f.filter((x) => x.level === level).length;
+    const summary = (f: Finding[]) => `${count(f, 'error')} to fix, ${count(f, 'warn')} warnings, ${count(f, 'info')} notes`;
+
+    const findingsLines = (findings: Finding[]): Line[] => {
+      if (!findings.length) return [[['✓ Healthy. Nothing to fix.', 'ok']]];
+      const icon: Record<string, Seg> = { error: ['✗', 'bad'], warn: ['!', 'warn'], info: ['i', 'info'] };
+      return [
+        ...findings.map((f): Line => [icon[f.level], [' '], [f.line ? `line ${f.line}: ` : '', 'dim'], [f.message]]),
+        [['']],
+        [[summary(findings), 'dim']],
+      ];
+    };
+
+    // What doSync prints. Before the first sync (or after unsync) files are added or created.
+    const syncLines = (before: string, next: string, wasLinked: boolean): Line[] => {
+      const old = render(before).text;
+      const r = render(next);
+      const rows = TOOLS.map((t): Line => {
+        const status = !wasLinked
+          ? t.own
+            ? 'added (your existing text kept below)'
+            : 'created'
+          : old === r.text
+            ? 'unchanged'
+            : 'updated';
+        const mark: Seg = status === 'unchanged' ? ['=', 'dim'] : ['→', 'ok'];
+        return [['  '], mark, [` ${t.label.padEnd(18)} ${t.file} `], [status, 'dim']];
+      });
+      const done: Line = [['Synced', 'ok'], [` ${r.lines} lines (about ${estimateTokens(r.text)} tokens)`]];
+      if (r.redactions) done.push([', '], [`${r.redactions} secret/personal value(s) redacted`, 'warn']);
+      return [...rows, done];
+    };
+
+    const conflictsOf = (t: string) =>
+      (check(t).findings as Finding[]).filter((f) => f.type === 'conflict');
+
+    const add = (args: string[], flags: Record<string, string | boolean>): Line[] => {
+      const [key, ...rest] = args;
+      const fact = rest.join(' ').trim();
+      if (!key || !fact)
+        return plain(
+          `Usage: tellonce add <section> "<fact>"\nSections: ${SECTION_KEYS} (or the title of a section you already have)`,
+          'bad',
+        );
+      if (/^#{1,6}\s/.test(fact) || /^\s*<!--/.test(fact)) return plain('A fact cannot be a heading or a comment.', 'bad');
+      const hits = scanLine(fact).filter((h: { kind: string }) => h.kind === 'secret');
+      if (hits.length && !flags.force)
+        return plain(
+          `That looks like a secret (${hits.map((h: { name: string; value: string }) => `${h.name}: ${mask(h.value)}`).join(', ')}). Not saved. Use --force to save it anyway.`,
+          'bad',
+        );
+      const doc = parse(text);
+      const section = resolveSection(doc, key);
+      if (!section)
+        return plain(
+          `Unknown section "${key}". Use one of: ${SECTION_KEYS}, or the exact title of a section in your file.`,
+          'bad',
+        );
+      const n = normFact(fact);
+      const dup = contentLines(text).find((l: { text: string }) => normFact(l.text) === n);
+      if (dup) return plain(`Already in your context (line ${dup.line}). Nothing changed.`, 'dim');
+      const added = addBullet(doc, section, fact);
+      const next = serialize(doc);
+      const sig = (f: Finding) => f.message.replace(/line \d+/g, '');
+      const old = new Set(conflictsOf(text).map(sig));
+      const conflicts = conflictsOf(next).filter((f) => !old.has(sig(f)));
+      const out = syncLines(text, next, linked);
+      send({ text: next, linked: true });
+      return [
+        ...out,
+        [['+', 'ok'], [' Saved to '], [added.title, 'b'], [`: ${fact}`]],
+        ...conflicts.map((f): Line => [['!', 'warn'], [` ${f.message}`]]),
+      ];
+    };
+
+    const status = (): Line[] => {
+      const h = check(text);
+      const f = h.findings as Finding[];
+      return [
+        [['Context', 'b'], [`   ${CONTEXT}`]],
+        ...TOOLS.map((t): Line => [
+          ['  '],
+          linked ? ['✓', 'ok'] : ['·', 'warn'],
+          [` ${t.label.padEnd(12)} ${t.file} `],
+          [linked ? 'synced' : 'not synced yet', 'dim'],
+        ]),
+        [['Private', 'b'], ['   off']],
+        [['Sync', 'b'], ['      '], linked ? ['up to date', 'ok'] : ['changes not synced yet: run tellonce sync', 'warn']],
+        [['Size', 'b'], [`      ${h.renderedLines} lines, about ${h.tokens} tokens per session`]],
+        [['Health', 'b'], [`    ${summary(f)} `], ['(tellonce check)', 'dim']],
+      ];
+    };
+
+    const runCheck = (): Line[] => {
+      const h = check(text);
+      return [
+        [[`${CONTEXT}: ${h.renderedLines} lines, about ${h.tokens} tokens reach your AI tools`, 'dim']],
+        [['']],
+        ...findingsLines(h.findings as Finding[]),
+      ];
+    };
+
+    const sync = (): Line[] => {
+      const secrets = (check(text).findings as Finding[]).filter((f) => f.type === 'secret' && f.level === 'error');
+      const head: Line[] = secrets.length
+        ? plain(
+            `! ${secrets.length} secret(s) found. They are redacted in what your tools see. Run \`tellonce check\` to see where.`,
+            'warn',
+          )
+        : [];
+      const out = syncLines(text, text, linked);
+      send({ linked: true });
+      return [...head, ...out];
+    };
+
+    const unsync = (): Line[] => {
+      if (!linked) return plain('Nothing to undo: no tool files contain a Tell Once block.');
+      send({ linked: false });
+      return [
+        ...TOOLS.map((t): Line => [
+          ['  '],
+          ['←', 'ok'],
+          [` ${t.label.padEnd(18)} ${t.file} `],
+          [t.own ? 'block removed, your own text kept' : 'deleted (Tell Once created it)', 'dim'],
+        ]),
+        [[`Your context file is untouched: ${CONTEXT}. Run `], ['tellonce sync', 'b'], [' to turn it back on.']],
+      ];
+    };
+
+    // Shell style words: "double" and 'single' quotes group words, like zsh.
+    const words = (line: string) => [...line.matchAll(/"([^"]*)"|'([^']*)'|(\S+)/g)].map((m) => m[1] ?? m[2] ?? m[3]);
+
+    const argv = (list: string[]) => {
+      const args: string[] = [];
+      const flags: Record<string, string | boolean> = {};
+      for (const a of list) {
+        if (a === '-h') flags.help = true;
+        else if (a === '-v') flags.version = true;
+        else if (!a.startsWith('--') || a.length <= 2 || /\s/.test(a)) args.push(a);
+        else {
+          const eq = a.indexOf('=');
+          if (eq === -1) flags[a.slice(2)] = true;
+          else flags[a.slice(2, eq)] = a.slice(eq + 1);
+        }
+      }
+      return { args, flags };
+    };
+
+    const run = (raw: string): Line[] => {
+      const list = words(raw);
+      if (list[0] === 'tellonce') list.shift();
+      const { args, flags } = argv(list);
+      const [cmd, ...rest] = args;
+      if (flags.version || cmd === 'version') return plain(CLI_VERSION);
+      if (flags.help || !cmd || cmd === 'help') return plain(HELP, 'pre');
+      switch (cmd) {
+        case 'status':
+          return status();
+        case 'check':
+          return runCheck();
+        case 'show':
+          return plain(flags.synced ? render(text).text : text);
+        case 'path':
+          return plain(CONTEXT);
+        case 'add':
+          return add(rest, flags);
+        case 'sync':
+          return sync();
+        case 'unsync':
+          return unsync();
+      }
+      if (NOT_HERE.has(cmd))
+        return [
+          [
+            [
+              `Demo note: tellonce ${cmd} works on your own computer, so it only runs in the real terminal. Here you can try status, add, check, show, sync, unsync and help.`,
+              'note',
+            ],
+          ],
+        ];
+      return [[[`Unknown command "${cmd}".`, 'bad'], [' Run '], ['tellonce help', 'b'], ['.']]];
+    };
+
+    const print = (lines: Line[]) => {
+      const frag = document.createDocumentFragment();
+      for (const line of lines) {
+        const div = document.createElement('div');
+        div.className = 'ln';
+        for (const [t, tone] of line) {
+          if (!tone) div.append(t);
+          else {
+            const s = document.createElement('span');
+            s.className = tone;
+            s.textContent = t;
+            div.append(s);
+          }
+        }
+        if (!div.textContent) div.append(' ');
+        frag.append(div);
+      }
+      linesEl.append(frag);
+      while (linesEl.childElementCount > MAX_LINES) linesEl.firstElementChild?.remove();
+      screen.scrollTop = screen.scrollHeight;
+    };
+
+    const exec = (raw: string) => {
+      const cmd = raw.trim();
+      if (!cmd) return print([[['~ $', 'ps']]]);
+      typed.push(cmd);
+      back = typed.length;
+      if (cmd === 'clear') {
+        linesEl.replaceChildren();
+        return;
+      }
+      print([[['~ $ ', 'ps'], [cmd]], ...run(cmd)]);
+    };
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      exec(input.value);
+      input.value = '';
+    });
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'l' && e.ctrlKey) {
+        e.preventDefault();
+        linesEl.replaceChildren();
+      } else if (e.key === 'ArrowUp' && back > 0) {
+        e.preventDefault();
+        input.value = typed[--back];
+      } else if (e.key === 'ArrowDown') {
+        e.preventDefault();
+        back = Math.min(back + 1, typed.length);
+        input.value = typed[back] ?? '';
+      }
+    });
+
+    root.querySelector('[data-clear]')?.addEventListener('click', () => {
+      linesEl.replaceChildren();
+      input.focus();
+    });
+    screen.addEventListener('click', () => {
+      if (!getSelection()?.toString()) input.focus({ preventScroll: true });
+    });
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-cmd]')) {
+      b.addEventListener('click', () => exec(b.dataset.cmd ?? ''));
+    }
+
+    // Open on a real answer, not an empty screen.
+    print([[['~ $ ', 'ps'], ['tellonce status']], ...status()]);
+  }
+</script>
+
+<style>
+  .term {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+    margin-top: 1rem;
+  }
+
+  .screen {
+    display: flex;
+    flex-direction: column;
+    height: 21rem;
+    overflow: auto;
+    font-size: 0.875rem;
+    line-height: 1.7;
+    cursor: text;
+  }
+
+  .lines {
+    margin-top: auto;
+  }
+
+  .lines :global(.ln) {
+    color: var(--body);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .lines :global(.ln .pre) {
+    white-space: pre;
+  }
+
+  .lines :global(.ln .dim),
+  .lines :global(.ln .ps) {
+    color: var(--ash);
+  }
+
+  .lines :global(.ln .ok) {
+    color: var(--green);
+  }
+
+  .lines :global(.ln .warn) {
+    color: var(--yellow);
+  }
+
+  .lines :global(.ln .bad) {
+    color: var(--red);
+  }
+
+  .lines :global(.ln .info) {
+    color: var(--blue);
+  }
+
+  .lines :global(.ln .b) {
+    color: var(--ink);
+    font-weight: 600;
+  }
+
+  .lines :global(.ln .note) {
+    color: var(--mute);
+    font-family: var(--font);
+  }
+
+  .prompt {
+    display: flex;
+    gap: 0.625rem;
+    align-items: center;
+  }
+
+  .ps {
+    color: var(--ash);
+  }
+
+  .prompt input {
+    flex: 1;
+    min-width: 0;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+    font: inherit;
+    caret-color: var(--ink);
+  }
+
+  .prompt input::placeholder {
+    color: var(--ash);
+    opacity: 0.6;
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 1rem;
+  }
+
+  .chip {
+    min-height: 2.25rem;
+    padding: 0.375rem 0.75rem;
+    border: 0;
+    border-radius: var(--r-md);
+    background: var(--surface-3);
+    color: var(--ink);
+    font-size: var(--fs-caption);
+    text-align: left;
+    cursor: pointer;
+  }
+
+  .chip:hover {
+    background: var(--surface-4);
+  }
+
+  .clear {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    min-height: 2.25rem;
+    padding: 0 0.5rem;
+    border: 0;
+    border-radius: var(--r-md);
+    background: transparent;
+    color: var(--mute);
+    font-size: var(--fs-caption);
+    cursor: pointer;
+  }
+
+  .clear:hover {
+    color: var(--ink);
+  }
+
+  @media (max-width: 40rem) {
+    .screen {
+      height: 20rem;
+      font-size: var(--fs-caption);
+    }
+
+    /* 16px stops iOS Safari zooming in when the input is tapped. */
+    .prompt input {
+      font-size: 1rem;
+    }
+  }
+</style>

@@ -1,0 +1,967 @@
+---
+// The live demo, right under the hero: edit a context file (or type commands) and see the exact file
+// each tool would read.
+// Runs unchanged copies of the CLI's render.js, context.js and secrets.js, plus its block functions
+// (src/scripts/cli). The first render below is done at build time with the same code.
+import { render } from '../scripts/cli/render.js';
+import { upsertBlock } from '../scripts/cli/files.js';
+import Terminal from './Terminal.astro';
+
+const START_TEXT = `# About me
+- Backend engineer. TypeScript and Go, on macOS.
+
+# My rules
+- Use pnpm, not npm
+- Run the tests before you say it works
+- Ask before running migrations
+- Stripe key: sk_live_51Hx9f2AkQ8vT3
+
+# Job search (private)
+- Talking to two companies. Keep this to myself.
+`;
+// Text the user already had in ~/.claude/CLAUDE.md before Tell Once. It stays below the block.
+const OWN_NOTES = `# Notes I wrote myself
+- Run the tests before every commit
+`;
+
+const tabs = [
+  { id: 'claude', file: 'CLAUDE.md', path: '~/.claude/CLAUDE.md', tool: 'Claude Code' },
+  { id: 'codex', file: 'AGENTS.md', path: '~/.codex/AGENTS.md', tool: 'Codex' },
+  { id: 'gemini', file: 'GEMINI.md', path: '~/.gemini/GEMINI.md', tool: 'Gemini CLI' },
+];
+
+const first = render(START_TEXT).text;
+const initial = upsertBlock(OWN_NOTES, first);
+---
+
+<section class="section demo" id="try" aria-labelledby="try-title">
+  <div class="wrap">
+    <div class="head" data-reveal>
+      <p class="eyebrow">Try it</p>
+      <h2 class="title" id="try-title">See it work. Right here.</h2>
+      <p class="lead">
+        This is a sample context file. Change a rule in it and watch the file each AI tool reads update with it.
+        Nothing leaves your browser.
+      </p>
+      <button class="btn btn-secondary btn-sm add-open" type="button" data-add-open>
+        Type a new rule <span class="key">/</span>
+      </button>
+    </div>
+
+    <div class="app" data-try data-start={START_TEXT} data-own={OWN_NOTES}>
+      <div class="titlebar">
+        <span>Tell Once</span>
+        <span class="synced"><span class="ok-dot" aria-hidden="true"></span><span data-synced>Synced</span></span>
+      </div>
+
+      <div class="panes">
+        <div class="pane left">
+          <div class="modes" role="tablist" aria-label="How you change the file">
+            <button type="button" role="tab" class="mode" id="mode-edit" aria-selected="true" aria-controls="panel-edit" data-mode="edit">
+              <span class="mono">context.md</span>
+            </button>
+            <button type="button" role="tab" class="mode" id="mode-term" aria-selected="false" aria-controls="panel-term" tabindex="-1" data-mode="term">
+              Terminal
+            </button>
+            <span class="hint">Click the file and change a rule</span>
+          </div>
+
+          <div class="panel" id="panel-edit" role="tabpanel" aria-labelledby="mode-edit" data-panel="edit">
+            <label class="sr" for="try-src">~/.tellonce/context.md</label>
+            <textarea id="try-src" class="src mono" data-src spellcheck="false" autocomplete="off">{START_TEXT}</textarea>
+
+            <form class="add" data-add hidden>
+              <label class="sr" for="try-add">New rule for My rules</label>
+              <span class="mono dim" aria-hidden="true">$ tellonce add rules</span>
+              <input id="try-add" class="mono" data-add-input type="text" maxlength="160" autocomplete="off" spellcheck="false" placeholder="a new rule" />
+              <button type="submit" class="key" aria-label="Add rule">↵</button>
+            </form>
+            <p class="msg mono" data-msg role="status" aria-live="polite"></p>
+
+            <div class="chips">
+              <button type="button" class="chip" data-act="key">Paste a fake key</button>
+              <button type="button" class="chip" data-act="password">Type a password</button>
+              <button type="button" class="chip" data-act="private">Make About me private</button>
+              <button type="button" class="chip ghost" data-act="reset">Start over</button>
+            </div>
+          </div>
+
+          <div class="panel" id="panel-term" role="tabpanel" aria-labelledby="mode-term" data-panel="term" hidden>
+            <Terminal />
+          </div>
+        </div>
+
+        <div class="pane right">
+          <div class="tabs" role="tablist" aria-label="Tool files" data-tabs>
+            <span class="thumb" aria-hidden="true" data-thumb></span>
+            {
+              tabs.map((t, i) => (
+                <button
+                  type="button"
+                  role="tab"
+                  class="tab mono"
+                  id={`tab-${t.id}`}
+                  aria-selected={i === 0 ? 'true' : 'false'}
+                  aria-controls="try-out"
+                  tabindex={i === 0 ? 0 : -1}
+                  data-tab={t.id}
+                  data-path={t.path}
+                  data-tool={t.tool}
+                >
+                  {t.file}
+                </button>
+              ))
+            }
+          </div>
+          <p class="path mono" data-path-line>~/.claude/CLAUDE.md · read by Claude Code</p>
+          <div class="out mono" id="try-out" role="tabpanel" aria-labelledby="tab-claude" tabindex="0" data-out>
+            {initial.split('\n').map((l) => <div class="ln">{l || ' '}</div>)}
+          </div>
+        </div>
+      </div>
+
+      <div class="statusbar">
+        <div class="stats">
+          <span data-stat-files>3 files updated</span>
+          <span class="dim" data-stat-private>1 private section kept out</span>
+          <span class="warn" data-stat-redacted>1 value redacted</span>
+        </div>
+        <button type="button" class="undo" data-undo disabled>Undo <span class="key">⌘Z</span></button>
+      </div>
+    </div>
+
+    <p class="foot">
+      This runs the same code the terminal tool uses to write each file. In the terminal, files update when you run{' '}
+      <code>tellonce sync</code>, or straight away with <code>tellonce add</code>.
+    </p>
+  </div>
+</section>
+
+<script>
+  import { render } from '../scripts/cli/render.js';
+  import { addBullet, parse, PRIVATE_HEADING, serialize } from '../scripts/cli/context.js';
+  import { mask, scanLine } from '../scripts/cli/secrets.js';
+  import { cursorFile, END, START, upsertBlock } from '../scripts/cli/files.js';
+
+  type Tab = 'claude' | 'codex' | 'gemini' | 'cursor';
+  const root = document.querySelector<HTMLElement>('[data-try]');
+
+  if (root) {
+    const START_TEXT = root.dataset.start ?? '';
+    const OWN = root.dataset.own ?? '';
+    const src = root.querySelector<HTMLTextAreaElement>('[data-src]')!;
+    const out = root.querySelector<HTMLElement>('[data-out]')!;
+    const pathLine = root.querySelector<HTMLElement>('[data-path-line]')!;
+    const tabs = [...root.querySelectorAll<HTMLButtonElement>('[data-tab]')];
+    const msg = root.querySelector<HTMLElement>('[data-msg]')!;
+    const addForm = root.querySelector<HTMLFormElement>('[data-add]')!;
+    const addInput = root.querySelector<HTMLInputElement>('[data-add-input]')!;
+    const undoBtn = root.querySelector<HTMLButtonElement>('[data-undo]')!;
+    const synced = root.querySelector<HTMLElement>('[data-synced]')!;
+    const stat = {
+      files: root.querySelector<HTMLElement>('[data-stat-files]')!,
+      priv: root.querySelector<HTMLElement>('[data-stat-private]')!,
+      red: root.querySelector<HTMLElement>('[data-stat-redacted]')!,
+    };
+
+    let current: Tab = 'claude';
+    let history: string[] = [];
+    let lastText = src.value;
+    let previous: Record<Tab, string> | null = null;
+    let timer = 0;
+    // Off after `tellonce unsync` in the terminal below: tool files hold no block until the next sync.
+    let linked = true;
+
+    const files = (text: string): Record<Tab, string> & { redactions: number } => {
+      if (!linked) return { claude: OWN, codex: '', gemini: '', cursor: '', redactions: 0 };
+      const r = render(text);
+      return {
+        claude: upsertBlock(OWN, r.text),
+        codex: upsertBlock(null, r.text),
+        gemini: upsertBlock(null, r.text),
+        cursor: cursorFile(r.text),
+        redactions: r.redactions,
+      };
+    };
+
+    const privateCount = (text: string) =>
+      text.split('\n').filter((l) => PRIVATE_HEADING.test(l)).length + (text.match(/<!--\s*private\s*-->/gi) ?? []).length;
+
+    const say = (text: string, tone: 'bad' | 'ok' | '') => {
+      msg.textContent = text;
+      msg.className = `msg mono ${tone}`;
+    };
+
+    // Lines are built as text, never HTML. The managed block is tinted and [redacted] is marked.
+    // Lines that were not there on the last paint of the same tab glow briefly, so an edit on the left
+    // visibly lands on the right.
+    const seen: Partial<Record<Tab, Set<string>>> = {};
+    const paint = (text: string) => {
+      const before = seen[current];
+      seen[current] = new Set(text.split('\n'));
+      if (!text) {
+        const gone = document.createElement('div');
+        gone.className = 'ln gone';
+        gone.textContent = 'No file here. Tell Once created it, so unsync deleted it.';
+        out.replaceChildren(gone);
+        return;
+      }
+      const frag = document.createDocumentFragment();
+      let inBlock = false;
+      for (const l of text.replace(/\n$/, '').split('\n')) {
+        const div = document.createElement('div');
+        div.className = 'ln';
+        if (l === START) inBlock = true;
+        if (inBlock) div.classList.add('in');
+        if (l === START) {
+          const tag = document.createElement('span');
+          tag.className = 'tag';
+          tag.textContent = 'Tell Once writes from here';
+          div.append(tag);
+        }
+        const parts = l.split('[redacted]');
+        parts.forEach((p, i) => {
+          div.append(p);
+          if (i < parts.length - 1) {
+            const b = document.createElement('mark');
+            b.textContent = '[redacted]';
+            div.append(b);
+          }
+        });
+        if (!l) div.append(' ');
+        if (before && l.trim() && !before.has(l)) div.classList.add('new');
+        if (l === END) inBlock = false;
+        frag.append(div);
+      }
+      if (current === 'claude') {
+        const own = document.createElement('div');
+        own.className = 'ln own-tag';
+        own.textContent = '↑ Your own notes, left as you wrote them';
+        frag.append(own);
+      }
+      out.replaceChildren(frag);
+    };
+
+    const show = () => {
+      const tab = tabs.find((t) => t.dataset.tab === current)!;
+      pathLine.textContent = `${tab.dataset.path} · read by ${tab.dataset.tool}`;
+      paint(files(src.value)[current]);
+    };
+
+    const emit = () =>
+      document.dispatchEvent(new CustomEvent('tellonce:state', { detail: { text: src.value, linked } }));
+
+    const sync = () => {
+      if (!linked) {
+        previous = null;
+        stat.files.textContent = 'Not in any tool: run tellonce sync';
+        stat.red.textContent = '0 values redacted';
+        stat.red.classList.remove('warn');
+        synced.textContent = 'Not synced';
+        show();
+        emit();
+        return;
+      }
+      const f = files(src.value);
+      const terminal: Tab[] = ['claude', 'codex', 'gemini'];
+      const changed = previous ? terminal.filter((t) => f[t] !== previous![t]).length : 3;
+      previous = { claude: f.claude, codex: f.codex, gemini: f.gemini, cursor: f.cursor };
+      stat.files.textContent = changed ? `${changed} file${changed === 1 ? '' : 's'} updated` : 'No tool file changed';
+      const p = privateCount(src.value);
+      stat.priv.textContent = `${p} private section${p === 1 ? '' : 's'} kept out`;
+      stat.red.textContent = `${f.redactions} value${f.redactions === 1 ? '' : 's'} redacted`;
+      stat.red.classList.toggle('warn', f.redactions > 0);
+      synced.textContent = `Synced at ${new Date().toLocaleTimeString([], { hour12: false })}`;
+      show();
+      emit();
+    };
+
+    // Typing that has not reached the undo history yet becomes one step now.
+    let pending: string | null = null;
+    const flush = () => {
+      if (pending === null) return;
+      window.clearTimeout(timer);
+      if (src.value !== pending) {
+        history.push(pending);
+        if (history.length > 50) history.shift();
+        lastText = src.value;
+        undoBtn.disabled = false;
+      }
+      pending = null;
+    };
+
+    const commit = (next: string) => {
+      if (next === lastText) return;
+      history.push(lastText);
+      if (history.length > 50) history.shift();
+      lastText = next;
+      undoBtn.disabled = false;
+      sync();
+    };
+
+    const setText = (next: string) => {
+      flush();
+      src.value = next;
+      commit(next);
+    };
+
+    const undo = () => {
+      flush();
+      const prev = history.pop();
+      if (prev === undefined) return;
+      src.value = prev;
+      lastText = prev;
+      undoBtn.disabled = history.length === 0;
+      say('Undone. In the terminal, tellonce restore does this for any of the last 20 changes.', 'ok');
+      sync();
+    };
+
+    const appendRule = (text: string, line: string) => {
+      const doc = parse(text);
+      addBullet(doc, 'rules', line);
+      return serialize(doc);
+    };
+
+    const rand = (n: number) => {
+      const abc = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789';
+      return Array.from(crypto.getRandomValues(new Uint8Array(n)), (b) => abc[b % abc.length]).join('');
+    };
+
+    const actions: Record<string, () => void> = {
+      key: () => {
+        setText(appendRule(src.value, `GitHub token ghp_${rand(36)}`));
+        say('Pasted straight into the file. Every tool gets [redacted] instead.', 'ok');
+      },
+      password: () => {
+        setText(appendRule(src.value, 'Staging database password: hunter2-staging'));
+        say('Labelled passwords are caught too. Look for [redacted].', 'ok');
+      },
+      private: () => {
+        const on = /^# About me \(private\)$/m.test(src.value);
+        setText(
+          on
+            ? src.value.replace(/^# About me \(private\)$/m, '# About me')
+            : src.value.replace(/^# About me$/m, '# About me (private)'),
+        );
+        say(on ? 'About me is back in every tool.' : 'About me now stays in your file only.', 'ok');
+      },
+      reset: () => {
+        setText(START_TEXT);
+        say('', '');
+      },
+    };
+
+    for (const b of root.querySelectorAll<HTMLButtonElement>('[data-act]')) {
+      b.addEventListener('click', () => actions[b.dataset.act ?? '']?.());
+    }
+
+    // Every keystroke shows up in the tool files at once. Only the undo history waits for a pause,
+    // so one undo takes back a burst of typing rather than a single letter.
+    src.addEventListener('input', () => {
+      if (pending === null) pending = lastText;
+      sync();
+      window.clearTimeout(timer);
+      timer = window.setTimeout(flush, 600);
+    });
+
+    // Same rules as `tellonce add`: headings and comments are not facts, secrets are refused.
+    addForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const fact = addInput.value.trim();
+      if (!fact) return;
+      if (/^#/.test(fact) || /<!--/.test(fact)) {
+        say('A fact cannot be a heading or a comment.', 'bad');
+        return;
+      }
+      const hits = scanLine(fact).filter((h) => h.kind === 'secret');
+      addInput.value = '';
+      if (hits.length) {
+        say(`That looks like a secret (${hits.map((h) => `${h.name}: ${mask(h.value)}`).join(', ')}). Not saved.`, 'bad');
+        return;
+      }
+      setText(appendRule(src.value, fact));
+      say(`+ Saved to My rules: ${fact}`, 'ok');
+    });
+
+    // Left pane: edit the file directly, or change it with commands in the terminal.
+    const modes = [...root.querySelectorAll<HTMLButtonElement>('[data-mode]')];
+    const panels = [...root.querySelectorAll<HTMLElement>('[data-panel]')];
+    const hint = root.querySelector<HTMLElement>('.modes .hint');
+    const setMode = (mode: string, focus: boolean) => {
+      modes.forEach((b) => {
+        const on = b.dataset.mode === mode;
+        b.setAttribute('aria-selected', String(on));
+        b.tabIndex = on ? 0 : -1;
+      });
+      panels.forEach((p) => (p.hidden = p.dataset.panel !== mode));
+      if (hint) hint.textContent = mode === 'term' ? 'Same file, changed by commands' : 'Click the file and change a rule';
+      if (focus && mode === 'term') root.querySelector<HTMLInputElement>('#term-input')?.focus({ preventScroll: true });
+    };
+    modes.forEach((b, i) => {
+      b.addEventListener('click', () => setMode(b.dataset.mode ?? 'edit', true));
+      b.addEventListener('keydown', (e) => {
+        if (e.key !== 'ArrowRight' && e.key !== 'ArrowLeft') return;
+        const next = modes[(i + 1) % modes.length];
+        next.focus();
+        setMode(next.dataset.mode ?? 'edit', false);
+      });
+    });
+
+    const openAdd = () => {
+      setMode('edit', false);
+      addForm.hidden = false;
+      addInput.focus();
+    };
+    document.querySelector('[data-add-open]')?.addEventListener('click', openAdd);
+    undoBtn.addEventListener('click', undo);
+
+    document.addEventListener('keydown', (e) => {
+      const typing = e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement;
+      const visible = root.getBoundingClientRect().top < innerHeight && root.getBoundingClientRect().bottom > 0;
+      if (!visible || typing) return;
+      if (e.key === '/') {
+        e.preventDefault();
+        openAdd();
+      } else if (e.key.toLowerCase() === 'z' && (e.metaKey || e.ctrlKey) && !e.shiftKey && history.length) {
+        e.preventDefault();
+        undo();
+      }
+    });
+
+    // The selected pill slides from tab to tab. A CSS transition on transform starts from wherever the
+    // pill is on screen, so quick clicks redirect it mid-way instead of making it jump.
+    const thumb = root.querySelector<HTMLElement>('[data-thumb]')!;
+    const tabList = root.querySelector<HTMLElement>('[data-tabs]')!;
+    const place = (t: HTMLElement) => {
+      const box = tabList.getBoundingClientRect();
+      const r = t.getBoundingClientRect();
+      thumb.style.setProperty('--x', `${r.left - box.left}px`);
+      thumb.style.setProperty('--y', `${r.top - box.top}px`);
+      thumb.style.setProperty('--w', `${r.width}px`);
+      thumb.style.setProperty('--h', `${r.height}px`);
+    };
+    const selected = () => tabs.find((t) => t.getAttribute('aria-selected') === 'true') ?? tabs[0];
+    place(selected());
+    requestAnimationFrame(() => tabList.classList.add('ready'));
+    new ResizeObserver(() => place(selected())).observe(tabList);
+
+    tabs.forEach((t, i) => {
+      t.addEventListener('click', () => {
+        place(t);
+        current = t.dataset.tab as Tab;
+        tabs.forEach((x) => {
+          const on = x === t;
+          x.setAttribute('aria-selected', String(on));
+          x.tabIndex = on ? 0 : -1;
+        });
+        out.setAttribute('aria-labelledby', t.id);
+        show();
+      });
+      t.addEventListener('keydown', (e) => {
+        const step = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0;
+        if (!step) return;
+        const next = tabs[(i + step + tabs.length) % tabs.length];
+        next.focus();
+        next.click();
+      });
+    });
+
+    // The safety section's buttons run the same actions here, then bring the demo into view so the change shows.
+    document.addEventListener('tellonce:demo', (e) => {
+      const act = (e as CustomEvent<{ act?: string }>).detail?.act ?? '';
+      setMode('edit', false);
+      actions[act]?.();
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      root.scrollIntoView({ behavior: still ? 'auto' : 'smooth', block: 'center' });
+    });
+
+    // The terminal below sends new text (after `add`) or switches the tools on and off (`sync`, `unsync`).
+    document.addEventListener('tellonce:command', (e) => {
+      const d = (e as CustomEvent<{ text?: string; linked?: boolean }>).detail ?? {};
+      const relink = d.linked !== undefined && d.linked !== linked;
+      if (d.linked !== undefined) linked = d.linked;
+      if (relink) previous = null;
+      if (typeof d.text === 'string' && d.text !== src.value) setText(d.text);
+      else if (relink) sync();
+      else emit();
+    });
+
+    sync();
+  }
+</script>
+
+<style>
+  .demo {
+    padding-top: clamp(1.5rem, 3vw, 2.5rem);
+  }
+
+  .add-open {
+    margin-top: 1.75rem;
+    gap: 0.625rem;
+  }
+
+  .app {
+    margin-top: 3rem;
+    overflow: hidden;
+    border-radius: var(--r-xl);
+    background: var(--surface);
+    box-shadow: var(--shadow-float);
+  }
+
+  .titlebar {
+    display: flex;
+    justify-content: space-between;
+    padding: 0.875rem 1.5rem;
+    border-bottom: 1px solid var(--hairline);
+    color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--weight-semibold);
+  }
+
+  .synced {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--mute);
+    font-size: var(--fs-caption);
+    font-weight: var(--weight-regular);
+  }
+
+  .ok-dot {
+    width: 7px;
+    height: 7px;
+    border-radius: 50%;
+    background: var(--green);
+  }
+
+  .panes {
+    display: grid;
+    grid-template-columns: 1fr 1.15fr;
+    min-height: 34rem;
+  }
+
+  .pane {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+    padding: 1.25rem 1.5rem 1.5rem;
+  }
+
+  .left {
+    border-right: 1px solid var(--hairline);
+  }
+
+  .modes {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+  }
+
+  .mode {
+    height: 1.875rem;
+    padding: 0 0.75rem;
+    border: 0;
+    border-radius: var(--r-md);
+    background: transparent;
+    color: var(--mute);
+    font-size: var(--fs-caption);
+    font-weight: 500;
+    cursor: pointer;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease,
+      transform 0.3s var(--spring);
+  }
+
+  /* Every control in the demo answers on press, before the click lands. */
+  .mode:active,
+  .tab:active,
+  .chip:active,
+  .undo:active:not(:disabled),
+  .add .key:active {
+    transform: scale(0.96);
+    transition-duration: var(--press);
+  }
+
+  .mode:hover {
+    color: var(--ink);
+  }
+
+  .mode[aria-selected='true'] {
+    background: var(--surface-3);
+    color: var(--ink);
+  }
+
+  /* The one prompt a first time visitor needs: where to start. */
+  .hint {
+    margin-left: auto;
+    color: var(--ink);
+    font-size: var(--fs-caption);
+    font-weight: var(--weight-medium);
+  }
+
+  .hint::after {
+    content: ' \2193';
+    color: var(--accent-text);
+  }
+
+  .panel {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    min-height: 0;
+  }
+
+  .panel[hidden] {
+    display: none;
+  }
+
+  .src {
+    flex: 1;
+    min-height: 20rem;
+    margin-top: 1rem;
+    padding: 0;
+    border: 0;
+    outline: 0;
+    resize: none;
+    background: transparent;
+    color: var(--body);
+    font-size: 0.9375rem;
+    line-height: 1.75;
+  }
+
+  .src:focus-visible {
+    box-shadow: inset 2px 0 0 var(--accent);
+    padding-left: 0.75rem;
+  }
+
+  .add {
+    display: flex;
+    align-items: center;
+    gap: 0.625rem;
+    margin-top: 1rem;
+    padding: 0.375rem 0.375rem 0.375rem 0.75rem;
+    border: 1px solid var(--hairline-strong);
+    border-radius: var(--r-md);
+    background: var(--surface-2);
+    font-size: var(--fs-caption);
+  }
+
+  .add[hidden] {
+    display: none;
+  }
+
+  /* The field and the message ease in where they appear, rather than popping in. */
+  @media (prefers-reduced-motion: no-preference) {
+    .add:not([hidden]) {
+      animation: appear 0.35s var(--spring) both;
+    }
+
+    .msg:not(:empty) {
+      animation: appear 0.3s var(--spring) both;
+    }
+  }
+
+  @keyframes appear {
+    from {
+      opacity: 0;
+      transform: translateY(-4px);
+    }
+  }
+
+  .add input {
+    flex: 1;
+    min-width: 0;
+    border: 0;
+    outline: 0;
+    background: transparent;
+    color: var(--ink);
+    font-size: var(--fs-small);
+  }
+
+  .add .key {
+    cursor: pointer;
+    transition: transform 0.3s var(--spring);
+  }
+
+  .msg {
+    min-height: 1.25rem;
+    margin-top: 0.75rem;
+    font-size: var(--fs-caption);
+  }
+
+  .msg.bad {
+    color: var(--red);
+  }
+
+  .msg.ok {
+    color: var(--green);
+  }
+
+  .chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+  }
+
+  .chip {
+    padding: 0.4375rem 0.875rem;
+    border: 0;
+    border-radius: var(--r-md);
+    background: var(--surface-3);
+    color: var(--ink);
+    font: inherit;
+    font-size: var(--fs-caption);
+    font-weight: var(--weight-medium);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color 0.15s ease,
+      background-color 0.15s ease,
+      transform 0.3s var(--spring);
+  }
+
+  .chip:hover {
+    background: var(--surface-4);
+  }
+
+  .chip.ghost {
+    border-color: transparent;
+    background: transparent;
+    color: var(--mute);
+  }
+
+  .right {
+    padding: 1rem 0 0;
+    background: var(--surface-2);
+  }
+
+  .tabs {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 0.25rem;
+    margin: 0 1rem;
+    padding: 0.25rem;
+    border-radius: var(--r-md);
+    background: var(--surface-3);
+  }
+
+  /* One pill that travels between tabs, instead of each tab switching its own background on and off. */
+  .thumb {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--w, 0);
+    height: var(--h, 0);
+    border-radius: var(--r-md);
+    background: var(--surface);
+    box-shadow: 0 1px 3px rgb(0 0 0 / 0.12);
+    transform: translate(var(--x, 0), var(--y, 0));
+  }
+
+  .tabs:global(.ready) .thumb {
+    transition:
+      transform 0.4s var(--spring),
+      width 0.4s var(--spring);
+  }
+
+  .tab {
+    position: relative;
+    padding: 0.5rem 0.5rem;
+    border: 0;
+    border-radius: var(--r-md);
+    background: transparent;
+    color: var(--mute);
+    font-size: var(--fs-caption);
+    cursor: pointer;
+    white-space: nowrap;
+    -webkit-tap-highlight-color: transparent;
+    transition:
+      color 0.2s ease,
+      transform 0.3s var(--spring);
+  }
+
+  .tab:hover {
+    color: var(--body);
+  }
+
+  .tab[aria-selected='true'] {
+    color: var(--ink);
+  }
+
+  .path {
+    margin: 1rem 1.5rem 0.75rem;
+    color: var(--ash);
+    font-size: var(--fs-caption);
+  }
+
+  .out {
+    flex: 1;
+    overflow: auto;
+    max-height: 30rem;
+    padding-bottom: 1rem;
+    font-size: 0.875rem;
+    line-height: 1.7;
+    outline: 0;
+  }
+
+  .out :global(.ln) {
+    position: relative;
+    padding: 0 1.5rem;
+    color: var(--body);
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+  }
+
+  .out :global(.ln.in) {
+    background: var(--surface);
+    color: var(--ink);
+  }
+
+  /* A line that just arrived: a soft blue wash that fades out, since it came from your file. */
+  @media (prefers-reduced-motion: no-preference) {
+    .out :global(.ln.new) {
+      animation: arrive 1.4s ease-out both;
+    }
+  }
+
+  @keyframes arrive {
+    from {
+      background-color: rgb(54 94 166 / 0.18);
+    }
+  }
+
+  .out :global(.tag) {
+    float: right;
+    color: var(--mute);
+    font-family: var(--font-text);
+    font-size: var(--fs-caption);
+  }
+
+  .out :global(.gone) {
+    padding-top: 0.5rem;
+    color: var(--ash);
+  }
+
+  .out :global(.own-tag) {
+    margin-top: 0.5rem;
+    color: var(--ash);
+    font-size: var(--fs-caption);
+  }
+
+  .out :global(mark) {
+    padding: 0 0.25rem;
+    border-radius: var(--r-xs);
+    background: var(--yellow-soft);
+    color: var(--yellow);
+  }
+
+  .statusbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 1rem 0.75rem 1.5rem;
+    border-top: 1px solid var(--hairline);
+    background: var(--surface);
+    font-size: var(--fs-caption);
+  }
+
+  .stats {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 1.75rem;
+    color: var(--ink);
+  }
+
+  .dim {
+    color: var(--ash);
+  }
+
+  .warn {
+    color: var(--yellow);
+  }
+
+  .undo {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.375rem 0.5rem 0.375rem 0.875rem;
+    border: 0;
+    border-radius: var(--r-md);
+    background: var(--surface-3);
+    color: var(--ink);
+    font: inherit;
+    cursor: pointer;
+    transition:
+      transform 0.3s var(--spring),
+      opacity 0.2s ease;
+  }
+
+  .undo:disabled {
+    opacity: 0.45;
+    cursor: default;
+  }
+
+  .foot {
+    max-width: 44rem;
+    margin-top: 1.25rem;
+    color: var(--mute);
+    font-size: var(--fs-small);
+  }
+
+  .sr {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+
+  @media (max-width: 64rem) {
+    .add-open {
+      display: none;
+    }
+
+    .panes {
+      grid-template-columns: 1fr;
+    }
+
+    .left {
+      border-right: 0;
+      border-bottom: 1px solid var(--hairline);
+    }
+
+    .src {
+      min-height: 18rem;
+      font-size: 0.8125rem;
+    }
+  }
+
+  @media (max-width: 30rem) {
+    .tabs {
+      grid-template-columns: repeat(2, 1fr);
+    }
+
+    .out :global(.tag) {
+      display: none;
+    }
+
+    .hint {
+      flex-basis: 100%;
+      margin: 0.5rem 0 0;
+    }
+  }
+
+  /* 16px stops iOS Safari zooming in when a demo field is tapped. */
+  @media (max-width: 40rem) {
+    .src,
+    .add input {
+      font-size: 1rem;
+    }
+  }
+</style>

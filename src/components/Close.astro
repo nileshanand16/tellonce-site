@@ -1,0 +1,79 @@
+---
+// Get started: a short note from the maker, what a visitor can do today (nothing to install yet),
+// and what launch looks like. The note is in the maker's own voice. Keep every sentence true, and do not repeat
+// what the hero and pricing already say (one file, keys kept out, free for early users).
+import { LEGAL, WAITLIST_URL } from '../data/site.js';
+
+---
+
+<section class="section close" id="start" aria-labelledby="start-title">
+  <div class="wrap">
+    <div class="panel" data-reveal>
+      <p class="eyebrow">Why I built this</p>
+      <h2 class="title" id="start-title">I got tired of repeating myself.</h2>
+      <blockquote class="note">
+        <p>
+          I use Claude Code, Codex and Gemini CLI, and I kept telling each of them the same things. Tell Once is the
+          tool I wanted for that. It is just me building it, and it is not out yet.
+        </p>
+        <footer class="sign">{LEGAL.owner}, maker of Tell Once</footer>
+      </blockquote>
+      <div class="ctas">
+        {
+          WAITLIST_URL ? (
+            <a class="btn btn-primary" href={WAITLIST_URL}>
+              Join early access
+            </a>
+          ) : (
+            <span class="pending">Early access opens soon</span>
+          )
+        }
+        <a class="btn btn-secondary" href="#pricing">See what is free</a>
+      </div>
+      <p class="nondev">Not a developer? Tell Once needs a terminal today.</p>
+    </div>
+  </div>
+</section>
+
+<style>
+  .close {
+    padding-top: 0;
+  }
+
+  /* The closing note: the maker's own words, left aligned, after a rule. */
+  .panel {
+    max-width: 46rem;
+    padding-top: var(--section);
+    border-top: 1px solid var(--hairline);
+  }
+
+  .note {
+    margin: 1.5rem 0 0;
+  }
+
+  .note p {
+    color: var(--body);
+    font-size: var(--fs-lead);
+    line-height: 1.55;
+  }
+
+  .sign {
+    margin-top: 1rem;
+    color: var(--mute);
+    font-size: var(--fs-small);
+  }
+
+  .ctas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.75rem 1.5rem;
+    margin-top: 2rem;
+  }
+
+  .nondev {
+    margin-top: 1.25rem;
+    color: var(--ash);
+    font-size: var(--fs-caption);
+  }
+</style>

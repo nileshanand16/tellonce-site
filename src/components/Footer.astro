@@ -1,245 +1,146 @@
 ---
+// Footer: wordmark, link columns, and the site's own privacy promise.
 import Logo from './Logo.astro';
-import { TRIAL_DAYS, WAITLIST_URL } from '../data/site.js';
+import { LEGAL } from '../data/site.js';
 
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const home = `${base}/`;
 const year = new Date().getFullYear();
-const home = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
-
-const COLUMNS = [
+const columns = [
   {
     title: 'Product',
     links: [
-      { label: 'How it works', href: `${home}#how` },
-      { label: 'Features', href: `${home}#features` },
-      { label: 'Pricing', href: `${home}#pricing` },
+      { href: `${home}#try`, label: 'Demo' },
+      { href: `${home}#pricing`, label: 'Pricing' },
+      { href: `${home}#status`, label: 'What is built' },
     ],
   },
   {
     title: 'Trust',
     links: [
-      { label: 'What it never does', href: `${home}#privacy` },
-      { label: 'Privacy policy', href: `${home}privacy/` },
-      { label: 'Terms', href: `${home}terms/` },
+      { href: `${home}#safety`, label: 'Safety' },
+      { href: `${base}/privacy/#check`, label: 'Six promises' },
+      { href: `${base}/privacy/`, label: 'Privacy policy' },
+      { href: `${base}/terms/`, label: 'Terms' },
     ],
   },
 ];
 ---
 
 <footer class="footer">
-  <div class="wrap close" data-reveal>
-    <h2>Stop repeating yourself.<br /><em>Tell it once.</em></h2>
-    <div class="cmd">
-      <a class="btn btn-primary" href={WAITLIST_URL || `${home}#start`}>Join early access</a>
-      <p>{TRIAL_DAYS} days free. No card, no account.</p>
-    </div>
-  </div>
-
-  <div class="wrap base">
-    <div class="brand">
-      <a class="brand-link" href={`${home}#top`} aria-label="Tell Once, back to top">
-        <Logo size={26} />
+  <div class="wrap top">
+    <div class="brand-col">
+      <a class="brand" href={home}>
+        <Logo size={24} />
         <span>Tell Once</span>
       </a>
-      <p>One file about how you work. Every AI tool, in sync. It never leaves your laptop.</p>
+      <p>One file about how you work, kept in sync across your AI tools. Your file never leaves your computer.</p>
+      <p class="maker">Made by {LEGAL.owner} in {LEGAL.country}.</p>
     </div>
-    <nav class="cols" aria-label="Footer">
-      {
-        COLUMNS.map((col) => (
-          <div class="col">
-            <p class="col-title">{col.title}</p>
-            {col.links.map((link) => (
-              <a href={link.href}>{link.label}</a>
+    {
+      columns.map((c) => (
+        <nav aria-label={c.title}>
+          <p class="col-title">{c.title}</p>
+          <ul>
+            {c.links.map((l) => (
+              <li>
+                <a href={l.href}>{l.label}</a>
+              </li>
             ))}
-          </div>
-        ))
-      }
-    </nav>
+          </ul>
+        </nav>
+      ))
+    }
   </div>
-
-  <div class="wordmark" aria-hidden="true" data-wordmark>
-    <span>Tell Once</span>
-    <i class="trace"></i>
-  </div>
-
-  <p class="wrap legal">
+  <div class="wrap bottom">
     <span>© {year} Tell Once</span>
-    <span>No analytics. No cookies. No tracking.</span>
-  </p>
+    <span>This site has no analytics, no cookies and no tracking.</span>
+  </div>
 </footer>
-
-<script>
-  // The orange dot runs along the top of the wordmark once, the first time it comes into view.
-  const mark = document.querySelector<HTMLElement>('[data-wordmark]');
-  if (mark) {
-    const seen = new IntersectionObserver(
-      (entries) => {
-        if (!entries.some((e) => e.isIntersecting)) return;
-        mark.classList.add('in');
-        seen.disconnect();
-      },
-      { threshold: 0.4 },
-    );
-    seen.observe(mark);
-  }
-</script>
 
 <style>
   .footer {
-    padding-top: clamp(4rem, 9vw, 7rem);
-    border-top: 1px solid var(--line);
-    background: var(--win);
-    overflow: hidden;
+    border-top: 1px solid var(--hairline);
+    font-size: var(--fs-small);
   }
 
-  .close {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-end;
-    justify-content: space-between;
-    gap: 2rem;
-    padding-bottom: clamp(3.5rem, 7vw, 5rem);
-    border-bottom: 1px solid var(--line);
-  }
-
-  .close h2 {
-    font-size: clamp(2.4rem, 5.5vw, 4.25rem);
-  }
-
-  .cmd {
+  .top {
     display: grid;
-    justify-items: end;
-    gap: 0.6rem;
-  }
-
-  .cmd p {
-    font-size: 0.85rem;
-    color: var(--muted);
-  }
-
-  .base {
-    display: flex;
-    flex-wrap: wrap;
-    justify-content: space-between;
-    gap: 2.5rem;
-    padding-block: 3rem;
+    grid-template-columns: 2fr 1fr 1fr;
+    gap: 2rem;
+    padding-block: 4rem 3rem;
   }
 
   .brand {
-    display: grid;
-    gap: 0.9rem;
-    max-width: 20rem;
-  }
-
-  .brand-link {
     display: inline-flex;
     align-items: center;
-    gap: 0.6rem;
+    gap: 0.5rem;
+    color: var(--ink);
+    font-size: var(--fs-small);
     font-weight: 600;
-    font-size: 1.05rem;
-    letter-spacing: -0.02em;
   }
 
-  .brand p {
-    color: var(--muted);
-    font-size: 0.92rem;
+  .brand-col p {
+    max-width: 22rem;
+    margin-top: 1rem;
+    color: var(--mute);
   }
 
-  .cols {
-    display: flex;
-    gap: clamp(2rem, 6vw, 5rem);
-  }
-
-  .col {
-    display: grid;
-    align-content: start;
-    gap: 0.55rem;
-    font-size: 0.92rem;
+  .brand-col .maker {
+    margin-top: 0.5rem;
+    color: var(--ash);
+    font-size: var(--fs-caption);
   }
 
   .col-title {
-    margin-bottom: 0.25rem;
-    font-family: var(--font-mono);
-    font-size: 0.72rem;
-    letter-spacing: 0.04em;
-    text-transform: uppercase;
-    color: var(--faint);
+    color: var(--ink);
+    font-weight: var(--weight-semibold);
   }
 
-  .col a {
-    color: var(--ink-2);
-    transition: color 0.2s;
+  ul {
+    display: grid;
+    gap: 0;
+    margin-top: 0.5rem;
+    padding: 0;
+    list-style: none;
   }
 
-  .col a:hover {
-    color: var(--signal);
+  ul a {
+    display: inline-block;
+    padding-block: 0.5rem;
+    color: var(--mute);
+    -webkit-tap-highlight-color: transparent;
+    transition: color 0.15s ease;
   }
 
-  /* A wordmark as wide as the page, fading out at the bottom edge. */
-  .wordmark {
-    position: relative;
-    /* Sized so the word fills the content width exactly. */
-    width: fit-content;
-    margin-left: max(1.25rem, (100% - var(--measure)) / 2);
-    font-size: min(18.2rem, (100vw - 2.5rem) / 3.95);
-    font-weight: 700;
-    letter-spacing: -0.065em;
-    line-height: 0.82;
-    white-space: nowrap;
-    user-select: none;
+  ul a:hover {
+    color: var(--ink);
   }
 
-  .wordmark span {
-    display: block;
-    background: linear-gradient(to bottom, var(--ink) 25%, rgb(12 12 13 / 0.06));
-    -webkit-background-clip: text;
-    background-clip: text;
-    color: transparent;
+  /* Pressed links light up at once, before the page moves. */
+  ul a:active {
+    color: var(--ink);
+    transition-duration: 0s;
   }
 
-  .trace {
-    position: absolute;
-    left: 0;
-    top: -0.06em;
-    width: 0.07em;
-    height: 0.07em;
-    border-radius: 50%;
-    background: var(--signal);
-    box-shadow: 0 0 0 0.035em rgb(255 90 31 / 0.18);
-    opacity: 0;
-  }
-
-  .wordmark.in .trace {
-    animation: trace 2.4s var(--ease-out) 0.2s forwards;
-  }
-
-  @keyframes trace {
-    0% {
-      left: 0;
-      opacity: 0;
-    }
-    10% {
-      opacity: 1;
-    }
-    100% {
-      left: calc(100% - 0.1em);
-      opacity: 1;
-    }
-  }
-
-  .legal {
+  .bottom {
     display: flex;
     flex-wrap: wrap;
     justify-content: space-between;
-    gap: 0.5rem 1.5rem;
-    padding-block: 1.5rem 2rem;
-    border-top: 1px solid var(--line);
-    font-size: 0.8rem;
-    color: var(--muted);
+    gap: 0.5rem 2rem;
+    padding-block: 1.5rem 2.5rem;
+    border-top: 1px solid var(--hairline);
+    color: var(--ash);
+    font-size: 0.8125rem;
   }
 
   @media (max-width: 40rem) {
-    .cmd {
-      justify-items: start;
+    .top {
+      grid-template-columns: 1fr 1fr;
+    }
+
+    .brand-col {
+      grid-column: 1 / -1;
     }
   }
 </style>

@@ -2,29 +2,29 @@
 import Base from '../layouts/Base.astro';
 import Header from '../components/Header.astro';
 import Hero from '../components/Hero.astro';
-import Steps from '../components/Steps.astro';
-import Features from '../components/Features.astro';
-import Touches from '../components/Touches.astro';
-import Never from '../components/Never.astro';
-import Compare from '../components/Compare.astro';
-import Onboarding from '../components/Onboarding.astro';
+import Story from '../components/Story.astro';
+import Try from '../components/Try.astro';
+import Check from '../components/Check.astro';
+import Safety from '../components/Safety.astro';
 import Pricing from '../components/Pricing.astro';
+import Faq from '../components/Faq.astro';
+import Close from '../components/Close.astro';
 import Footer from '../components/Footer.astro';
 import { SITE_DESCRIPTION, SITE_TITLE } from '../data/site.js';
 ---
 
+<!-- Order: the promise and the product shot, the one-file story, the live demo (editor and terminal), health check, safety, price, questions, a note and the ask. -->
 <Base title={SITE_TITLE} description={SITE_DESCRIPTION}>
-  <div id="top"></div>
   <Header />
   <main id="main">
     <Hero />
-    <Touches />
-    <Steps />
-    <Never />
-    <Features />
-    <Compare />
-    <Onboarding />
+    <Story />
+    <Try />
+    <Check />
+    <Safety />
     <Pricing />
+    <Faq />
+    <Close />
   </main>
   <Footer />
 </Base>

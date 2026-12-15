@@ -1,197 +1,246 @@
 ---
+// Top navigation: wordmark left, section links centre, one blue button right (the page's main action).
+// On small screens the links fold into a menu button; the blue button stays visible.
 import Logo from './Logo.astro';
+import { WAITLIST_URL } from '../data/site.js';
 
-// Links start with the site root so they also work from the privacy and terms pages.
-const home = `${import.meta.env.BASE_URL.replace(/\/$/, '')}/`;
-const NAV = [
-  { label: 'How it works', href: '#how' },
-  { label: 'Features', href: '#features' },
-  { label: 'Privacy', href: '#privacy' },
-  { label: 'Pricing', href: '#pricing' },
+const base = import.meta.env.BASE_URL.replace(/\/$/, '');
+const home = `${base}/`;
+const links = [
+  { href: `${home}#check`, label: 'Health check' },
+  { href: `${home}#safety`, label: 'Safety' },
+  { href: `${home}#pricing`, label: 'Pricing' },
+  { href: `${home}#faq`, label: 'FAQ' },
 ];
+const cta = WAITLIST_URL ? { href: WAITLIST_URL, label: 'Get early access' } : { href: `${home}#try`, label: 'Try the demo' };
 ---
 
-<header class="menubar" data-header>
-  <div class="bar">
-    <a class="app" href={`${home}#top`} aria-label="Tell Once, back to top">
+<header class="nav" data-header>
+  <div class="wrap nav-inner">
+    <a class="brand" href={home} aria-label="Tell Once home">
       <Logo size={24} />
       <span>Tell Once</span>
     </a>
-    <nav aria-label="Main" data-nav>
-      <span class="hover-pill" aria-hidden="true" data-pill></span>
-      {NAV.map((item) => <a href={`${home}${item.href}`}>{item.label}</a>)}
+
+    <nav class="links" aria-label="Main">
+      {links.map((l) => <a href={l.href}>{l.label}</a>)}
     </nav>
+
     <div class="right">
-      <span class="status" data-sync-status aria-hidden="true"><i></i><span data-sync-label>All tools in sync</span></span>
-      <a class="btn btn-primary install" href={`${home}#start`}>Join early access</a>
+      <a class="btn btn-primary btn-sm" href={cta.href}>{cta.label}</a>
+      <button class="menu-btn" type="button" aria-expanded="false" aria-controls="mobile-menu" data-menu-btn>
+        <span class="sr-only">Menu</span>
+        <svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true">
+          <path class="bar bar-top" d="M3 6h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+          <path class="bar bar-bottom" d="M3 12h12" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"></path>
+        </svg>
+      </button>
     </div>
   </div>
+
+  <nav class="mobile" id="mobile-menu" aria-label="Main" inert data-menu>
+    <div class="mobile-clip">
+      <div class="wrap">
+        {links.map((l) => <a href={l.href}>{l.label}</a>)}
+      </div>
+    </div>
+  </nav>
 </header>
 
 <script>
-  // A soft pill glides behind whichever nav link the pointer is over.
-  const nav = document.querySelector<HTMLElement>('[data-nav]');
-  const pill = nav?.querySelector<HTMLElement>('[data-pill]');
-  if (nav && pill) {
-    for (const link of nav.querySelectorAll<HTMLElement>('a')) {
-      link.addEventListener('pointerenter', () => {
-        pill.style.width = `${link.offsetWidth}px`;
-        pill.style.translate = `${link.offsetLeft}px 0`;
-        nav.classList.add('hovering');
-      });
-    }
-    nav.addEventListener('pointerleave', () => nav.classList.remove('hovering'));
+  const btn = document.querySelector<HTMLButtonElement>('[data-menu-btn]');
+  const menu = document.querySelector<HTMLElement>('[data-menu]');
+  if (btn && menu) {
+    // The menu opens and closes by flipping one attribute. The CSS transition starts from wherever
+    // the menu is on screen, so a second tap mid-way reverses it smoothly instead of jumping.
+    const isOpen = () => btn.getAttribute('aria-expanded') === 'true';
+    const set = (open: boolean) => {
+      btn.setAttribute('aria-expanded', String(open));
+      menu.dataset.open = String(open);
+      menu.inert = !open;
+    };
+    btn.addEventListener('click', () => set(!isOpen()));
+    menu.addEventListener('click', (e) => {
+      if (e.target instanceof HTMLAnchorElement) set(false);
+    });
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && isOpen()) {
+        set(false);
+        btn.focus();
+      }
+    });
   }
-
-  // The hero demo announces each sync; the status in the bar follows it.
-  const status = document.querySelector<HTMLElement>('[data-sync-status]');
-  const label = document.querySelector<HTMLElement>('[data-sync-label]');
-  document.addEventListener('tellonce:sync', (event) => {
-    const syncing = (event as CustomEvent<{ syncing: boolean }>).detail.syncing;
-    status?.classList.toggle('syncing', syncing);
-    if (label) label.textContent = syncing ? 'Syncing 4 tools…' : 'All tools in sync';
-  });
 </script>
 
 <style>
-  .menubar {
+  /* A floating layer, not a strip: page colour you can see through, with the page blurred under it.
+     The hairline only appears once content actually scrolls underneath. */
+  .nav {
     position: sticky;
     top: 0;
-    z-index: 60;
-    height: var(--menubar);
-    background: rgb(246 246 244 / 0.72);
-    backdrop-filter: blur(16px) saturate(1.4);
-    -webkit-backdrop-filter: blur(16px) saturate(1.4);
+    z-index: 50;
+    margin-bottom: calc(-1 * var(--nav));
     border-bottom: 1px solid transparent;
-    transition:
-      border-color 0.3s,
-      background 0.3s;
+    background: var(--glass);
+    -webkit-backdrop-filter: var(--glass-blur);
+    backdrop-filter: var(--glass-blur);
+    transition: border-color 0.3s ease;
   }
 
-  .menubar:global(.scrolled) {
-    border-bottom-color: var(--line);
-    background: rgb(255 255 255 / 0.8);
+  .nav:global(.scrolled) {
+    border-bottom-color: var(--hairline);
   }
 
-  .bar {
+  .nav-inner {
     display: flex;
     align-items: center;
-    gap: 2rem;
-    height: 100%;
-    width: min(100% - 2.5rem, 84rem);
-    margin-inline: auto;
-    font-size: 0.9rem;
+    justify-content: space-between;
+    gap: 1.5rem;
+    height: var(--nav);
   }
 
-  .app {
+  .brand {
     display: inline-flex;
     align-items: center;
-    gap: 0.55rem;
-    font-weight: 600;
-    font-size: 1rem;
-    letter-spacing: -0.025em;
-  }
-
-  nav {
-    position: relative;
-    display: flex;
-    align-items: center;
-  }
-
-  nav a {
-    position: relative;
-    z-index: 1;
-    padding: 0.4rem 0.75rem;
-    color: var(--muted);
-    transition: color 0.2s;
-  }
-
-  nav a:hover {
+    gap: 0.5rem;
     color: var(--ink);
+    font-size: var(--fs-small);
+    font-weight: var(--weight-semibold);
+    letter-spacing: var(--track-body);
+    transition: transform 0.3s var(--spring);
   }
 
-  .hover-pill {
-    position: absolute;
-    left: 0;
-    top: 50%;
-    height: 2rem;
-    margin-top: -1rem;
-    border-radius: 999px;
-    background: rgb(12 12 13 / 0.05);
-    opacity: 0;
+  .brand:active {
+    transform: scale(0.97);
+    transition-duration: var(--press);
+  }
+
+  .links {
+    display: flex;
+    gap: 0.25rem;
+  }
+
+  .links a,
+  .mobile a {
+    padding: 0.375rem 0.75rem;
+    border-radius: var(--r-pill);
+    color: var(--mute);
+    font-size: 0.8125rem;
+    font-weight: 400;
+    letter-spacing: var(--track-small);
+    -webkit-tap-highlight-color: transparent;
     transition:
-      translate 0.35s var(--ease-out),
-      width 0.35s var(--ease-out),
-      opacity 0.2s;
+      color 0.15s ease,
+      background-color 0.15s ease;
   }
 
-  nav:global(.hovering) .hover-pill {
-    opacity: 1;
+  .links a:hover,
+  .mobile a:hover {
+    color: var(--ink);
+    background: var(--surface-3);
+  }
+
+  /* Pressed state shows on pointer-down, before the jump happens. */
+  .links a:active,
+  .mobile a:active {
+    color: var(--ink);
+    background: var(--surface-4);
+    transition-duration: 0s;
   }
 
   .right {
     display: flex;
     align-items: center;
-    gap: 1.25rem;
-    margin-left: auto;
-  }
-
-  .status {
-    display: inline-flex;
-    align-items: center;
     gap: 0.5rem;
-    font-family: var(--font-mono);
-    font-size: 0.75rem;
-    color: var(--muted);
   }
 
-  .status i {
-    position: relative;
-    width: 7px;
-    height: 7px;
-    border-radius: 50%;
-    background: var(--ok);
-    transition: background 0.3s;
+  .menu-btn {
+    display: none;
+    place-items: center;
+    width: 2.25rem;
+    height: 2.25rem;
+    border: 0;
+    border-radius: var(--r-md);
+    background: var(--surface-3);
+    color: var(--ink);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    transition: transform 0.3s var(--spring);
   }
 
-  .status i::after {
-    content: '';
-    position: absolute;
-    inset: 0;
-    border-radius: 50%;
-    background: inherit;
-    animation: ping 2.4s var(--ease-out) infinite;
+  .menu-btn:active {
+    transform: scale(0.94);
+    transition-duration: var(--press);
   }
 
-  .status.syncing i {
-    background: var(--signal);
+  /* The two bars turn into a cross, so the button shows where a second tap goes: closed again. */
+  .bar {
+    transform-box: fill-box;
+    transform-origin: center;
+    transition: transform 0.35s var(--spring);
   }
 
-  .status.syncing i::after {
-    animation-duration: 0.9s;
+  .menu-btn[aria-expanded='true'] .bar-top {
+    transform: translateY(3px) rotate(45deg);
   }
 
-  @keyframes ping {
-    0% {
-      scale: 1;
-      opacity: 0.6;
+  .menu-btn[aria-expanded='true'] .bar-bottom {
+    transform: translateY(-3px) rotate(-45deg);
+  }
+
+  /* The menu unfolds down out of the bar and folds back up into it: same path in and out. */
+  .mobile {
+    display: grid;
+    grid-template-rows: 0fr;
+    border-top: 1px solid transparent;
+    transition:
+      grid-template-rows 0.4s var(--spring),
+      border-color 0.2s ease;
+  }
+
+  .mobile[data-open='true'] {
+    grid-template-rows: 1fr;
+    border-top-color: var(--hairline);
+  }
+
+  .mobile-clip {
+    min-height: 0;
+    overflow: hidden;
+  }
+
+  .mobile .wrap {
+    display: grid;
+    padding-block: 0.5rem;
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.2s ease,
+      transform 0.4s var(--spring);
+  }
+
+  .mobile[data-open='true'] .wrap {
+    opacity: 1;
+    transform: none;
+  }
+
+  .mobile a {
+    padding: 0.875rem 0.75rem;
+    border-radius: var(--r-md);
+    font-size: var(--fs-body);
+  }
+
+  @media (max-width: 48rem) {
+    .links {
+      display: none;
     }
-    70%,
-    100% {
-      scale: 2.8;
-      opacity: 0;
+
+    .menu-btn {
+      display: grid;
     }
   }
 
-  .install {
-    min-height: 2.25rem;
-    padding: 0 1rem;
-    font-size: 0.86rem;
-  }
-
-  @media (max-width: 60rem) {
-    nav,
-    .status {
+  @media (min-width: 48.0625rem) {
+    .mobile {
       display: none;
     }
   }
