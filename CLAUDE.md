@@ -31,8 +31,8 @@
   The whole site is always light (paper), whatever the visitor's system appearance, with no switch on the site.
   Only the hero's editor window is dark (`.dark`), as a real product picture. Every colour is a `light-dark()` token; components never hard-code colours.
   Pen and ink: writing paper, text in blue-black ink. No violet or neon
-  gradients: they read as a stock AI site. One royal blue ink accent (the logo dot) for your one file, the lines that
-  carry it, the main button and section labels. Keep it ink blue, never a bright tech blue.
+  gradients: they read as a stock AI site. One cobalt pen ink accent (#365ea6, dark #113984) (the logo dot) for your one file, the lines that
+  carry it, the main button and section labels. Keep it ink blue like a blue ink drawing on cream paper (#f7f1e3), never a bright tech blue.
   Each section opens with a short accent label and one large statement headline that is true of the product.
   Buttons are pill shaped and 44px tall. No icon tiles, no decorative gradients outside the hero glow.
   System San Francisco for all text: 17px reading size, nothing under 13px. System mono only for files and commands.
