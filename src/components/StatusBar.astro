@@ -1,0 +1,99 @@
+---
+// The bottom of the window: a terminal status bar fixed to the foot of the screen. Pink for the program, teal for
+// the machine, violet for where you are on the page (motion.js keeps the path on the section in view).
+// Nothing here is a link; it only shows where you are. Hidden on small screens.
+import { FREE_NOW, PROOF, TERMINAL } from '../data/site.js';
+---
+
+<div class="statusbar mono" aria-hidden="true">
+  <div class="wrap row">
+    <span class="seg pink">
+      <svg viewBox="0 0 16 16"><circle cx="4" cy="3.5" r="1.6" /><circle cx="4" cy="12.5" r="1.6" /><circle cx="12" cy="6" r="1.6" /><path d="M4 5.1v5.8M12 7.6c0 2.4-3 2.4-6.4 3.6" /></svg>
+      tellonce ‹ {PROOF.version} ‹ zsh
+    </span>
+    <span class="seg teal">
+      <svg viewBox="0 0 16 16"><rect x="2.5" y="3.5" width="11" height="7.5" rx="1" /><path d="M1 13h14" /></svg>
+      your-computer.local
+    </span>
+    <span class="seg violet">
+      <svg viewBox="0 0 16 16"><path d="M1.5 4.5v8h13v-7h-7l-1.5-1.5h-4.5z" /></svg>
+      <span data-where>~/tellonce</span>
+    </span>
+    {FREE_NOW && <span class="seg green end">● {TERMINAL.name} is free for early users</span>}
+  </div>
+</div>
+
+<style>
+  .statusbar {
+    position: fixed;
+    inset: auto 0 0 0;
+    z-index: 40;
+    height: var(--status);
+    border-top: 1px solid var(--hairline);
+    background: var(--window-bar);
+    font-size: var(--fs-caption);
+  }
+
+  .row {
+    display: flex;
+    align-items: center;
+    gap: 1.75rem;
+    height: 100%;
+    white-space: nowrap;
+  }
+
+  .seg {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+
+  svg {
+    width: 0.9375rem;
+    height: 0.9375rem;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.2;
+  }
+
+  .pink {
+    color: var(--pink);
+  }
+
+  .teal {
+    color: var(--teal);
+  }
+
+  .violet {
+    color: var(--accent-text);
+  }
+
+  .green {
+    color: var(--green);
+  }
+
+  .end {
+    margin-left: auto;
+  }
+
+  :global(body) {
+    padding-bottom: var(--status);
+  }
+
+  @media (max-width: 56rem) {
+    .teal,
+    .end {
+      display: none;
+    }
+  }
+
+  @media (max-width: 36rem) {
+    .statusbar {
+      display: none;
+    }
+
+    :global(body) {
+      padding-bottom: 0;
+    }
+  }
+</style>

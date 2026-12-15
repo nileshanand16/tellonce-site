@@ -9,12 +9,13 @@ import Logo from './Logo.astro';
 
 <section class="section close" id="start" aria-labelledby="start-title">
   <div class="wrap">
-    <div class="panel" data-reveal>
+    <div class="panel tui" data-reveal>
+      <p class="tui-title">README.md</p>
       <Logo size={56} class="mark" />
       <p class="eyebrow">Why I built this</p>
       <h2 class="title" id="start-title">I got tired of repeating myself.</h2>
-      <blockquote class="note">
-        <p class="hang">
+      <blockquote class="note said">
+        <p>
           “I use Claude Code, Codex and Gemini CLI, and I kept telling each of them the same things. Tell Once is the
           tool I wanted for that. It is just me building it, and it is not out yet.”
         </p>
@@ -46,11 +47,9 @@ import Logo from './Logo.astro';
     max-width: 48rem;
     margin-inline: auto;
     padding: clamp(2.5rem, 6vw, 4.5rem) clamp(1.5rem, 5vw, 4rem);
-    border-radius: var(--r-xl);
     background:
-      radial-gradient(60% 55% at 50% 0%, color-mix(in srgb, var(--pen-4) 55%, transparent), transparent 75%),
-      radial-gradient(45% 40% at 100% 100%, var(--vermilion-glow), transparent 75%),
-      linear-gradient(180deg, var(--accent-wash) 0%, var(--surface) 100%);
+      radial-gradient(60% 45% at 50% 0%, var(--mark-glow), transparent 75%),
+      var(--surface);
     text-align: center;
   }
 
@@ -60,8 +59,10 @@ import Logo from './Logo.astro';
     box-shadow: 0 16px 40px -16px var(--accent-glow);
   }
 
+  /* The maker's words, as a message typed into the terminal. */
   .note {
-    margin: 1.5rem 0 0;
+    margin: 2rem 0 0;
+    text-align: left;
   }
 
   .note p {
@@ -72,6 +73,7 @@ import Logo from './Logo.astro';
 
   .sign {
     margin-top: 1rem;
+    color: var(--green);
     color: var(--mute);
     font-size: var(--fs-small);
   }

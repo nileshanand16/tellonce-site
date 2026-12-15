@@ -50,10 +50,12 @@ const initial = upsertBlock(OWN_NOTES, first);
 
     <div class="app" data-try data-start={START_TEXT} data-own={OWN_NOTES}>
       <div class="titlebar">
-        <span>Tell Once</span>
+        <span class="lights" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span class="t-name">tellonce — demo</span>
         <span class="synced"><span class="ok-dot" aria-hidden="true"></span><span data-synced>Synced</span></span>
       </div>
 
+      <span class="spectrum" aria-hidden="true"></span>
       <div class="panes">
         <div class="pane left">
           <div class="modes" role="tablist" aria-label="How you change the file">
@@ -500,19 +502,32 @@ const initial = upsertBlock(OWN_NOTES, first);
   .app {
     margin-top: 3rem;
     overflow: hidden;
+    border: 1px solid var(--hairline);
     border-radius: var(--r-xl);
     background: var(--surface);
-    box-shadow: var(--shadow-float);
+    box-shadow:
+      0 0 0 1px rgb(0 0 0 / 0.4),
+      0 50px 100px -40px rgb(0 0 0 / 0.85),
+      0 0 120px -40px var(--accent-glow);
   }
 
   .titlebar {
+    position: relative;
     display: flex;
+    align-items: center;
     justify-content: space-between;
-    padding: 0.875rem 1.5rem;
-    background: var(--surface-2);
-    color: var(--ink);
+    padding: 0.75rem 1.25rem;
+    background: var(--window-bar);
+    color: var(--mute);
     font-size: var(--fs-small);
     font-weight: var(--weight-semibold);
+  }
+
+  .t-name {
+    position: absolute;
+    left: 50%;
+    transform: translateX(-50%);
+    font-weight: var(--weight-medium);
   }
 
   .synced {
@@ -839,8 +854,8 @@ const initial = upsertBlock(OWN_NOTES, first);
   }
 
   .out :global(mark) {
-    background: var(--yellow-soft);
-    color: var(--yellow);
+    background: var(--orange-soft);
+    color: var(--orange);
   }
 
   .statusbar {
@@ -865,7 +880,7 @@ const initial = upsertBlock(OWN_NOTES, first);
   }
 
   .warn {
-    color: var(--yellow);
+    color: var(--orange);
   }
 
   .undo {
@@ -941,6 +956,12 @@ const initial = upsertBlock(OWN_NOTES, first);
     .src,
     .add input {
       font-size: 1rem;
+    }
+  }
+
+  @media (max-width: 40rem) {
+    .t-name {
+      display: none;
     }
   }
 </style>
